@@ -331,7 +331,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 11:37 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 11:53 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -341,7 +341,9 @@ function lftrocarUsuario(){ lfusuario=null; lfpin=''; lfgravarLocal('lf_usuario'
 /* ---------- Passo 1 ---------- */
 function lfnovo(){ lfLanc={data:lfhojeISO(), obra:'', tipo:'', colaboradores:[], horas:9, trabalho:'', empreiteiro:'', valor:'', especial:''}; lfpasso1(); }
 
-function lfobrasNormais(){ return lfDados.obras.filter(function(o){ return lfESPECIAIS.indexOf(o)<0; }); }
+function lfobrasNormais(){ var at=lfDados.obrasAtivas||[], l=lfDados.obras.filter(function(o){ return lfESPECIAIS.indexOf(o)<0; });
+  var pos=function(o){ var i=at.indexOf(o); return i<0?9999:i; };
+  return l.map(function(o,i){ return [o,i]; }).sort(function(a,b){ return pos(a[0])-pos(b[0]) || a[1]-b[1]; }).map(function(x){ return x[0]; }); }
 
 function lfpasso1(){
   var aviso = lfavisoOk; lfavisoOk='';
@@ -423,7 +425,7 @@ function lfdesenharEmp(){
 }
 function lflistarEmp(f){
   var q=lfsem(f||''), h='', lista;
-  if(!q){ lista=lfDados.recentes; h='<div class="vazio">Mais usados. Digite para buscar todos.</div>'; }
+  if(!q){ lista=lfDados.recentes; h='<div class="vazio">Usados por último. Digite para buscar todos.</div>'; }
   else lista=lfDados.empreiteiros.filter(function(e){ return lfsem(e).indexOf(q)>=0; }).slice(0,40);
   lista.forEach(function(e){ h+='<button onclick="lfescolherEmp(this.dataset.v)" data-v="'+lfesc(e)+'">'+lfesc(e)+'</button>'; });
   if(q && !lista.length) h='<div class="vazio">Não encontrado. Cadastre o fornecedor no Obra Prima.</div>';
