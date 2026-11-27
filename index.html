@@ -185,7 +185,7 @@ function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></d
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
 var lfpin = lflerLocal('lf_pin');
 function lfchamar(fn, arg, ok, erro){
-  var args = arg === undefined ? [] : (fn==='excluir' && Array.isArray(arg) ? arg : [arg]);
+  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo') && Array.isArray(arg) ? arg : [arg]);
   var falhou = function(m){ (erro||lfmostrarErro)(m); };
   if (window.LF_DEMO) return LF_DEMO(fn, args, ok, falhou);
   var ctl = ('AbortController' in window) ? new AbortController() : null;
@@ -628,7 +628,7 @@ function lftelaResumo(){
   if(lfResCache[k]){ lfdesenharResumo(); }
   else box.innerHTML='<div class="loading" style="min-height:160px"><div class="spin"></div>Somando os lançamentos…</div>';
   lfchamar('getResumo',[p.ini,p.fim],function(r){ lfResCache[k]=r; if(document.getElementById('telaResumo') && lfperiodo().ini===p.ini) lfdesenharResumo(); },
-    function(m){ if(!lfResCache[k] && document.getElementById('resBox')) document.getElementById('resBox').innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
+    function(m){ if(document.getElementById('resBox')) document.getElementById('resBox').innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
 
 function lfcalcResumo(r){
