@@ -1,5 +1,5 @@
 // sempre busca a versão nova; sem internet, usa a última guardada
-var C='lf-v1';
+var C='lf-v2';
 self.addEventListener('install',function(e){ self.skipWaiting(); });
 self.addEventListener('activate',function(e){ e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch',function(e){
