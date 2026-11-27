@@ -153,7 +153,7 @@ input,textarea{font-size:16px}
 .ol b{color:#282828}
 .chip2{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;margin:6px 6px 0 0}
 .ok2{background:#e3f4f1;color:#0E5E57}.at{background:#fdecea;color:var(--err)}.av{background:#fff6e0;color:#7a5600}.nt{background:#eef1f3;color:#5F6C76}
-.tabs4{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.tabs4{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .tabs4 button{flex:none;padding:8px 13px;border-radius:18px;border:1.5px solid var(--ln);background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:var(--sec)}
 .tabs4 button.on{background:var(--tq);border-color:var(--tq);color:#fff}
 .kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -328,7 +328,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento de horas</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
     '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 10:57 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 11:13 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -824,7 +824,7 @@ function lfcardObra(o){
 }
 function lfdesenharObras(){
   var b=document.getElementById('obBox'); if(!b||!lfObras) return;
-  var os=lfObras.obras.slice().sort(function(a,c){ return lfordemObra(a)-lfordemObra(c) || (a.nome<c.nome?-1:1); });
+  var os=lfObras.obras.slice().sort(function(a,c){ return lfordemObra(a)-lfordemObra(c) || ((+c.abertas||0)-(+a.abertas||0)) || ((+c.atrasadas||0)-(+a.atrasadas||0)) || (a.nome<c.nome?-1:1); });
   var ativas=os.filter(function(o){ return lfordemObra(o)<9; }), conc=os.filter(function(o){ return lfordemObra(o)===9; });
   var h=ativas.map(lfcardObra).join('');
   if(conc.length){ h+='<button class="okver" style="margin:6px 0 10px" onclick="lfConcAberto=!lfConcAberto;lfdesenharObras()">Concluídas ('+conc.length+') '+(lfConcAberto?'▴':'▾')+'</button>'; if(lfConcAberto) h+=conc.map(lfcardObra).join(''); }
