@@ -354,7 +354,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 15:21 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 15:29 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -1302,15 +1302,15 @@ function lffinOCnota(ocn){
   var g={}, ordem=[]; ocn.forEach(function(r){ if(!g[r[0]]){ g[r[0]]=[]; ordem.push(r[0]); } g[r[0]].push(r); });
   ordem.sort(function(a,b){ return a<b?1:-1; });
   var h='<div class="fsal">'+ordem.length+' OCs com nota</div>';
-  ordem.forEach(function(oc){ var l=g[oc], r=l[0], tot=lfsoma(l,11), lan=lfnum(r[4]), dif=Math.abs(tot-lan)>1, ab=lfOcnAberto[oc];
+  ordem.forEach(function(oc){ var l=g[oc], r=l[0], tot=lfsoma(l,11), lan=lfnum(r[4]), semNota=/^Obra Prima/.test(r[12]), dif=!semNota && Math.abs(tot-lan)>1, ab=lfOcnAberto[oc];
     var obra=String(r[1]).split(' + ').map(function(o){ return lfcurto(o); }).join(' + ');
     h+='<div class="fcard"><button class="ocb" onclick="lfOcnAberto[\''+oc+'\']=!lfOcnAberto[\''+oc+'\'];lfdesenharFin()">'+
-      '<span><em class="ocn">OC '+lfesc(oc)+' · '+lfdd(String(r[6]))+'</em><b>'+lfesc(r[2])+'</b><em>'+lfesc(obra)+' · '+lfesc(r[5])+'</em></span><i>'+lfmoeda(tot)+'</i><span class="rv">'+(ab?'▾':'▸')+'</span></button>'+
-      (dif?'<span class="chip2 av">Nota '+lfmoeda(tot)+' · lançado '+lfmoeda(lan)+'</span>':'')+(/^Obra Prima/.test(r[12])?'<span class="chip2 nt">Sem nota legível: itens do Obra Prima</span>':'');
+      '<span><em class="ocn">OC '+lfesc(oc)+' · '+lfdd(String(r[6]))+'</em><b>'+lfesc(r[2])+'</b><em>'+lfesc(obra)+' · '+lfesc(r[5])+'</em></span><i>'+lfmoeda(lan)+'</i><span class="rv">'+(ab?'▾':'▸')+'</span></button>'+
+      (dif?'<span class="chip2 av">Papel da pasta soma '+lfmoeda(tot)+' · OC '+lfmoeda(lan)+'</span>':'')+(semNota?'<span class="chip2 at">Falta nota na OC</span>':'');
     if(ab){ h+='<div class="ocit">'; l.forEach(function(x){ var q=lfnum(x[8]); h+='<div class="rdl"><small>'+(q?String(q).replace('.',',')+' '+lfesc(x[9]):'')+'</small><span>'+lfesc(x[7])+(x[10]&&q!==1?'<em>'+lfmoeda(lfnum(x[10]))+' cada</em>':'')+'</span><b>'+lfmoeda(lfnum(x[11]))+'</b></div>'; });
       h+='<div class="ocpe">'+lfesc(r[12])+' · lanç. '+lfesc(r[3])+(r[13]?' · <a href="'+lfesc(r[13])+'" target="_blank" rel="noopener">abrir pasta</a>':'')+'</div></div>'; }
     h+='</div>'; });
-  return h+'<div class="fnota">Itens reais lidos das notas e pedidos da pasta de cada OC no Drive. Em amarelo: total da nota diferente do lançado no Obra Prima.</div>';
+  return h+'<div class="fnota">Itens reais lidos das notas e pedidos da pasta de cada OC no Drive. O valor de cada OC é sempre o do Obra Prima. Em amarelo: papel da pasta com total diferente. Em vermelho: falta nota na pasta (itens do Obra Prima).</div>';
 }
 </script>
 </body>
