@@ -132,6 +132,9 @@ input,textarea{font-size:16px}
 .vimg .ar:disabled{opacity:.2}
 .vinf{padding:14px 16px 20px;background:#1c1c1c;flex:none;max-height:38vh;overflow:auto}.vinf h3{font-family:"Montserrat",-apple-system,Roboto,sans-serif;font-size:15px;margin-bottom:6px;line-height:1.35}.vinf p{font-size:13px;color:#bbb;margin:3px 0}
 .vdr{display:inline-block;margin-top:10px;border:1px solid #18A0B0;color:#5fd0dc;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:600;text-decoration:none}
+.fb{margin-top:8px}.fb button{border:1.5px solid #1e8e5a;color:#1e8e5a;background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.fok{background:#e7f6ee;border-radius:10px;padding:7px 10px;font-size:12.5px;color:#1e6b45;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.fok a{color:#0E7C89;font-weight:700;text-decoration:underline;cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}.sh{background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 22px;width:100%;max-width:520px}.sh h3{font-family:"Montserrat",-apple-system,Roboto,sans-serif;font-size:17px;margin-bottom:6px}.sh p{font-size:14px;color:#3F4A52;margin:6px 0}.sh .bt{display:flex;gap:10px;margin-top:16px}.sh .bt button{flex:1;padding:13px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.sh .c1{background:#fff;border:1.5px solid var(--ln);color:var(--sec)}.sh .c2{background:#1e8e5a;border:none;color:#fff}.sh .c2:disabled{opacity:.6}.tst{font-size:11.5px;color:#9a7a30;background:#fff7e0;border-radius:8px;padding:6px 8px;margin-top:10px}
 .dias{display:flex;gap:8px;margin:2px 0 8px;flex-wrap:wrap;align-items:center}
 .dias button{font-size:13px;font-weight:700;padding:7px 12px;border-radius:16px;border:1.5px solid var(--tq2);color:var(--tq2);background:#fff;font-family:inherit;cursor:pointer}
 .dias button.on{background:var(--tq2);color:#fff}
@@ -243,7 +246,7 @@ function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></d
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
 var lfpin = lflerLocal('lf_pin');
 function lfchamar(fn, arg, ok, erro){
-  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra') && Array.isArray(arg) ? arg : [arg]);
+  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda') && Array.isArray(arg) ? arg : [arg]);
   var falhou = function(m){ (erro||lfmostrarErro)(m); };
   if (window.LF_DEMO) return LF_DEMO(fn, args, ok, falhou);
   var ctl = ('AbortController' in window) ? new AbortController() : null;
@@ -325,10 +328,10 @@ function lftelaInicio(){
   var h = lftopo('App Lagoa Forte','Gestão de obras')+'<div class="body">'+
     '<div class="hello">'+saud+', '+lfesc(lfnomeBonito(lfusuario))+'</div>'+
     '<div class="sub">'+lfesc(lfdiaSemana(lfhojeISO()).replace(/^./,function(c){return c.toUpperCase();}))+', '+lfdataBR(lfhojeISO()).slice(0,5)+' · <a href="#" onclick="lftelaHoje();return false" style="color:var(--tq2)">Hoje: '+lfDados.hoje.length+' lançamento'+(lfDados.hoje.length===1?'':'s')+'</a></div>'+
-    '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento de horas</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
-    '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
+    '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 11:13 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 11:22 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -838,6 +841,7 @@ function lftelaObra(id, aba, forcar){
   var d=lfObraCache[id]; if(!d){ try{ d=JSON.parse(lflerLocal('lf_obra_'+id)||'null'); if(d) lfObraCache[id]=d; }catch(e){} }
   lfrender(lftopo(o.nome,'Situação da obra','lftelaObras()')+'<div class="body" id="telaObra" data-id="'+id+'"><div id="oaBox"></div></div>');
   if(d) lfdesenharObra(id); else document.getElementById('oaBox').innerHTML='<div class="loading" style="min-height:200px"><div class="spin"></div>Abrindo a obra…</div>';
+  lfdemCarregarMarcas(id);
   lfchamar('getObra',[id,!!forcar],function(r){ lfObraCache[id]=r; lfgravarLocal('lf_obra_'+id, JSON.stringify(r)); var t=document.getElementById('telaObra'); if(t && t.dataset.id===id) lfdesenharObra(id); },
     function(m){ var b=document.getElementById('oaBox'); if(b && !lfObraCache[id]) b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
@@ -953,7 +957,7 @@ function lfobDem(d,id){
     var ult=lfdemUltima(x.t);
     h+='<div class="dm" onclick="(lfObraAberto[\''+id+'\']||(lfObraAberto[\''+id+'\']={}))[\''+k+'\']='+(!aberto)+';lfdesenharObra(\''+id+'\')" style="cursor:pointer"><div class="h"><span class="chip2 '+cl+'" style="margin:0">'+lfesc(st)+'</span><span>'+lfesc(x.resp||'-')+(x.prazo?' · prazo '+lfesc(lfcurtaData(x.prazo)):'')+(x.st==='Feita'&&x.concl?' · feita '+lfesc(lfcurtaData(x.concl)):'')+' · nº '+lfesc(x.id)+'</span></div>'+
       '<div class="t">'+lfesc(lfdemTitulo(x.t))+'</div>'+
-      (aberto? '<div class="u" style="white-space:pre-wrap">'+lfesc(x.t)+(x.trava?'\n\nTrava: '+lfesc(x.trava):'')+'</div>' : (ult?'<div class="u">'+lfesc(ult)+'</div>':''))+'</div>'; });
+      (aberto? '<div class="u" style="white-space:pre-wrap">'+lfesc(x.t)+(x.trava?'\n\nTrava: '+lfesc(x.trava):'')+'</div>' : (ult?'<div class="u">'+lfesc(ult)+'</div>':''))+lfdemAcao(id,x)+'</div>'; });
   return h+'</div><div class="qhint">Toque numa demanda para ver o texto completo.</div>';
 }
 function lfdemMover(id,n){ var r=lfDemPer.ref?new Date(lfDemPer.ref):lfhojeD(); if(lfDemPer.modo==='mes') r=new Date(r.getFullYear(),r.getMonth()+n,1); else r.setDate(r.getDate()+(lfDemPer.modo==='dia'?n:7*n)); lfDemPer.ref=+r; lfdesenharObra(id); }
@@ -967,6 +971,29 @@ function lfobDiario(d){
       x.itens.map(function(l){ return '<p>• '+lfesc(l[2])+(l[1]?' <small style="color:var(--sec)">('+lfesc(l[1])+')</small>':'')+'</p>'; }).join('')+'</div>'; });
   return h+'</div>';
 }
+
+/* ---------- Demandas: botão "Feita" (em teste grava só nas cópias DEM do Quadro de teste) ---------- */
+var lfDemTeste={};
+function lfdemCarregarMarcas(id){ lfchamar('getMarcasDem',id,function(r){ lfDemTeste[id]=r||{aba:null,marcas:{}}; var t=document.getElementById('telaObra'); if(t&&t.dataset.id===id&&lfObraAba[id]==='Demandas') lfdesenharObra(id); },function(){}); }
+function lfdemAcao(id,x){
+  var t=lfDemTeste[id]; if(!t||!t.aba||x.st==='Feita') return '';
+  var m=t.marcas&&t.marcas[x.id];
+  if(m) return '<div class="fok" onclick="event.stopPropagation()"><span>✓ Feita (teste) · '+lfesc(lfnomeBonito(m.quem))+(m.hora?', '+lfesc(m.hora):'')+'</span><a onclick="lfdemConfirmar(\''+id+'\',\''+lfesc(x.id)+'\',false)">desfazer</a></div>';
+  return '<div class="fb" onclick="event.stopPropagation()"><button onclick="lfdemConfirmar(\''+id+'\',\''+lfesc(x.id)+'\',true)">✓ Feita</button></div>';
+}
+function lfdemConfirmar(id,did,marcar){
+  var d=lfObraCache[id], x=(d&&d.demandas||[]).filter(function(y){return String(y.id)===String(did);})[0]; if(!x) return;
+  var o=document.createElement('div'); o.className='ov'; o.id='lfOv'; o.onclick=function(e){ if(e.target===o) o.remove(); };
+  o.innerHTML='<div class="sh"><h3>'+(marcar?'Marcar como feita?':'Desfazer o "Feita"?')+'</h3><p><b>'+lfesc(lfdemTitulo(x.t))+'</b></p>'+
+    '<p style="font-size:13px;color:var(--sec)">'+(marcar?'Grava Status "Feita", a data de hoje e "marcado por '+lfesc(lfnomeBonito(lfusuario))+'" no fim do texto. Se estiver no quadro do dia, marca o ✓ lá também.':'Volta a demanda para o status que tinha antes e tira o ✓ do quadro do dia.')+'</p>'+
+    '<div class="tst">Em teste: grava só nas cópias de teste, não na planilha real da obra.</div>'+
+    '<div class="bt"><button class="c1" onclick="document.getElementById(\'lfOv\').remove()">Cancelar</button><button class="c2" id="lfOvOk">'+(marcar?'✓ Marcar feita':'Desfazer')+'</button></div><div class="err" id="lfOvErr" style="display:none;margin-top:10px"></div></div>';
+  document.body.appendChild(o);
+  document.getElementById('lfOvOk').onclick=function(){ var b=this; b.disabled=true; b.textContent='Gravando…';
+    lfchamar('marcarDemanda',[id,String(did),marcar],function(r){ lfDemTeste[id]=r; lfQuadroCacheLimpar(); var ov=document.getElementById('lfOv'); if(ov) ov.remove(); lfdesenharObra(id); },
+      function(m){ b.disabled=false; b.textContent='Tentar de novo'; var e=document.getElementById('lfOvErr'); e.style.display='block'; e.textContent=m; }); };
+}
+function lfQuadroCacheLimpar(){ try{ lfQdias={}; lfcarregarQuadro(); }catch(e){} }
 
 /* ---------- Fotos da obra: só miniaturas, buscadas no Drive na hora, 20 por vez ---------- */
 var lfFtPer={modo:'tudo',ref:null}, lfFtItem='', lfFtN=20, lfFtUrl={}, lfFtVis=[], lfFtPed={};
