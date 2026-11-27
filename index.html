@@ -147,8 +147,8 @@ input,textarea{font-size:16px}
 .vazio2{color:var(--sec);font-size:14px;padding:20px 0;text-align:center}
 /* ---- Obras ---- */
 .ob{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:10px;font:inherit;color:inherit}
-.ob .on{font-family:Montserrat,sans-serif;font-weight:800;font-size:15px}
-.ob .oc{font-size:12px;color:var(--sec);margin-top:1px}
+.ob .on{font-family:Montserrat,sans-serif;font-weight:800;font-size:17px;line-height:1.25}
+.ob .oc{font-size:12.5px;color:var(--sec);margin-top:3px}
 .bar{position:relative;height:10px;background:#e8edf0;border-radius:6px;margin:10px 0 4px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--tq);border-radius:6px}
 .bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#282828}
@@ -331,7 +331,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 11:53 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 13:26 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -813,12 +813,25 @@ function lftelaObras(forcar){
   lfchamar('getObras', !!forcar, function(r){ lfObras=r; lfgravarLocal('lf_obras', JSON.stringify(r)); if(document.getElementById('telaObras')) lfdesenharObras(); },
     function(m){ var b=document.getElementById('obBox'); if(!b) return; if(lfObras){ var a=document.getElementById('obAt'); if(a) a.outerHTML='<div class="err">'+lfesc(m)+'</div>'; } else b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
+// nome da obra (grande) e cliente (embaixo), tirados do título da aba Etapas: "Apelido: obra (cliente)"
+var lfNOME_OBRA={
+  '1Tp_Guc4DGAU4T2uw41yw3z6zimYwsS8-1o0zVnYftts':['Casas José Ribeiro Neto','LF Construtora · bairro Cidade Nova'],
+  '14-_PonK0md_TMkuadq2a_dbioqLY93j-3nM1qgOWPZ0':['Pequenas obras Raízen','Biosev']
+};
+function lfnomeObra(o){
+  if(lfNOME_OBRA[o.id]) return {n:lfNOME_OBRA[o.id][0], c:lfNOME_OBRA[o.id][1]};
+  var t=String(o.titulo||'').trim(); if(!t) return {n:o.nome, c:o.avulsa?'Demandas avulsas, sem cronograma':''};
+  var m=t.match(/^([^()]*?)\s*\(([^)]*)\)/), antes=m?m[1]:t, cli=m?m[2]:'';
+  var k=antes.indexOf(':'); var n=(k>=0?antes.slice(k+1):antes).replace(/,\s*proposta.*$/i,'').trim();
+  if(!n) n=o.nome; n=n.charAt(0).toUpperCase()+n.slice(1);
+  return {n:n, c:cli.trim()};
+}
 function lfcardObra(o){
   if(o.erro) return '<div class="ob"><div class="on">'+lfesc(o.nome)+'</div><div class="oc">Não consegui ler esta planilha.</div></div>';
-  var h='<button class="ob" onclick="lftelaObra(\''+o.id+'\')"><div class="on">'+lfesc(o.nome)+'</div>';
+  var nc=lfnomeObra(o), h='<button class="ob" onclick="lftelaObra(\''+o.id+'\')"><div class="on">'+lfesc(nc.n)+'</div>';
   if(o.avulsa){ return h+'<div class="oc">Demandas avulsas, sem cronograma</div><span class="chip2 '+(o.atrasadas?'at':'nt')+'">'+o.abertas+' aberta'+(o.abertas===1?'':'s')+(o.atrasadas?' · '+o.atrasadas+' atrasada'+(o.atrasadas>1?'s':''):'')+'</span></button>'; }
   var f=lfpct(o.feito), p=lfpct(o.previsto), folga=parseInt(o.folga,10);
-  h+='<div class="oc">'+lfesc(String(o.titulo||'').split(':').slice(1).join(':').trim()||o.titulo||'')+'</div>'+
+  h+=(nc.c?'<div class="oc">'+lfesc(nc.c)+'</div>':'')+
     '<div class="bar"><i style="width:'+f+'%"></i><b style="left:'+Math.min(99.5,p)+'%"></b></div>'+
     '<div class="ol"><span>Feito <b>'+lfesc(o.feito||'-')+'</b> · previsto hoje '+lfesc(o.previsto||'-')+'</span><span>Entrega <b>'+lfesc(lfcurtaData(o.entrega)||'-')+'</b></span></div>';
   var s=o.situacao||''; 
@@ -841,7 +854,7 @@ function lftelaObra(id, aba, forcar){
   var o=(lfObras&&lfObras.obras||[]).filter(function(x){return x.id===id;})[0]||{nome:'Obra'};
   if(aba) lfObraAba[id]=aba;
   var d=lfObraCache[id]; if(!d){ try{ d=JSON.parse(lflerLocal('lf_obra_'+id)||'null'); if(d) lfObraCache[id]=d; }catch(e){} }
-  lfrender(lftopo(o.nome,'Situação da obra','lftelaObras()')+'<div class="body" id="telaObra" data-id="'+id+'"><div id="oaBox"></div></div>');
+  var nc=lfnomeObra(o); lfrender(lftopo(nc.n,nc.c||'Situação da obra','lftelaObras()')+'<div class="body" id="telaObra" data-id="'+id+'"><div id="oaBox"></div></div>');
   if(d) lfdesenharUmaObra(id); else document.getElementById('oaBox').innerHTML='<div class="loading" style="min-height:200px"><div class="spin"></div>Abrindo a obra…</div>';
   lfdemCarregarMarcas(id);
   lfchamar('getObra',[id,!!forcar],function(r){ lfObraCache[id]=r; lfgravarLocal('lf_obra_'+id, JSON.stringify(r)); var t=document.getElementById('telaObra'); if(t && t.dataset.id===id) lfdesenharUmaObra(id); },
@@ -868,8 +881,7 @@ function lfobAtualizar(id){
 function lfdemAbertas(d){ return d.demandas.filter(function(x){ return x.st && x.st!=='Feita'; }); }
 function lfobResumo(d){
   var e=d.etapas, f=lfpct(e.feito), p=lfpct(e.previsto), hoje=lfhojeD(), folga=parseInt(e.folga,10);
-  var tit=String(e.titulo||''), sub=tit.indexOf(':')>0?tit.split(':').slice(1).join(':').trim():'';
-  var h='<div class="card" style="margin:0 0 10px"><div style="font-family:Montserrat,sans-serif;font-weight:800;font-size:16px">'+lfesc(d.nome)+'</div>'+(sub?'<div class="sub" style="margin:0">'+lfesc(sub)+'</div>':'')+
+  var h='<div class="card" style="margin:0 0 10px"><div style="font-family:Montserrat,sans-serif;font-weight:800;font-size:15px">Avanço da obra</div>'+
     '<div class="bar" style="height:14px"><i style="width:'+f+'%"></i><b style="left:'+Math.min(99.5,p)+'%"></b></div><div class="ol"><span>Feito <b>'+lfesc(e.feito||'-')+'</b></span><span>previsto hoje <b>'+lfesc(e.previsto||'-')+'</b></span></div>'+
     (e.situacao?'<span class="chip2 '+lfsitClasse(e.situacao)+'">'+lfesc(e.situacao)+(e.dataSituacao?' desde '+lfesc(lfcurtaData(e.dataSituacao)):'')+'</span>':'')+'</div>';
   var de=parseInt(e.diasEntrega,10);
