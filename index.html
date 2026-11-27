@@ -212,6 +212,26 @@ input,textarea{font-size:16px}
 .rds{font-size:12px;color:var(--sec);padding:6px 0 2px}
 .rdl{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--ln);font-size:13.5px}.rdl:last-child{border:none}
 .rdl small{flex:none;width:48px;color:var(--sec)}.rdl span{flex:1;min-width:0}.rdl em{display:block;font-style:normal;font-size:12px;color:var(--sec)}.rdl b{flex:none;font-size:13px}
+.fcard{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.fh{font-family:Montserrat,sans-serif;font-weight:800;font-size:14.5px;margin-bottom:8px}
+.fcard .kp{margin-bottom:6px}.fcard .kp div{background:var(--cl);border:none}
+.neg{color:var(--err)!important}.pos{color:#0E5E57}
+.fsal{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--sec);margin:4px 0 8px}.fsal b{font-family:Montserrat,sans-serif;font-size:17px;color:var(--esc)}.fsal.neg b{color:var(--err)}
+.fnota{font-size:12px;color:var(--sec);margin-top:6px;line-height:1.35}
+.ftb{width:100%;border-collapse:collapse;font-size:13px}.ftb th{font-size:11.5px;color:var(--sec);font-weight:700;text-align:right;padding:4px 2px}.ftb th:first-child{text-align:left}
+.ftb td{padding:7px 2px;border-top:1px solid var(--ln);text-align:right;white-space:nowrap}.ftb td:first-child{text-align:left;white-space:normal}
+.ftb tr.tot td{font-weight:800}
+.seg{display:flex;background:#e8edf0;border-radius:12px;padding:3px;margin-bottom:10px}.seg button{flex:1;border:none;background:none;padding:9px 4px;border-radius:10px;font:inherit;font-weight:700;font-size:14px;color:var(--sec)}.seg button.on{background:#fff;color:var(--tq2);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fch{margin:0 0 8px}.fch .chip{padding:7px 12px;font-size:13px}.fch .chip.on{background:var(--tq);border-color:var(--tq);color:#fff}
+.fdi{font-size:12px;font-weight:700;color:var(--sec);background:var(--cl);padding:6px 14px;border-bottom:1px solid var(--ln)}
+.fl{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:13.5px}.fl:last-child{border-bottom:none}
+.fcard .fl{padding:9px 0}
+.fl span{flex:1;min-width:0}.fl span b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.fl em{display:block;font-style:normal;font-size:12px;color:var(--sec)}.fl i{font-style:normal;font-weight:700;white-space:nowrap}
+.fl.am{background:#fff6e0;margin:0 -14px;padding-left:14px;padding-right:14px}
+.fvazio{text-align:center;color:var(--sec);padding:30px 0;font-size:14px}
+.fgr{display:flex;gap:6px;margin:10px 0 2px}.fgr div{flex:1;background:var(--cl);border-radius:10px;padding:7px 8px}.fgr span{display:block;font-size:11px;color:var(--sec)}.fgr b{font-family:Montserrat,sans-serif;font-size:14px}
+.fbar{display:block;height:5px;background:#e8edf0;border-radius:3px;margin:5px 0 2px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--tq)}
+.fant{display:block;font-style:normal;font-size:11.5px;color:var(--sec);font-weight:400}
 </style>
 </head>
 <body>
@@ -331,12 +351,13 @@ function lftelaInicio(){
     '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 13:26 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 14:23 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
 }
-function lftrocarUsuario(){ lfusuario=null; lfpin=''; lfgravarLocal('lf_usuario',''); lfgravarLocal('lf_pin',''); lftelaQuem(); }
+function lftrocarUsuario(){ lfusuario=null; lfpin=''; lfFin=null; lfgravarLocal('lf_fin',''); lfgravarLocal('lf_usuario',''); lfgravarLocal('lf_pin',''); lftelaQuem(); }
 
 /* ---------- Passo 1 ---------- */
 function lfnovo(){ lfLanc={data:lfhojeISO(), obra:'', tipo:'', colaboradores:[], horas:9, trabalho:'', empreiteiro:'', valor:'', especial:''}; lfpasso1(); }
@@ -1036,9 +1057,9 @@ function lfobFotos(d,id){
   if(!l.length) return h+'<div class="vazio2">Nenhuma foto aqui.</div>';
   lfFtVis=l; var mostra=l.slice(0,lfFtN), grupos=[], g=null;
   mostra.forEach(function(f,k){ if(!g||g.d!==f.d){ g={d:f.d,n:0,h:''}; grupos.push(g); } g.n++;
-    g.h+='<button class="ft" onclick="lfverFoto('+k+')"><img data-ft="'+lfesc(f.id)+'" alt="" '+(lfFtUrl[f.id]?'src="'+lfesc(lfFtUrl[f.id])+'"':'')+' loading="lazy"><i>'+lfesc(lfdemTitulo(f.l)||'')+'</i></button>'; });
+    g.h+='<button class="ftb" onclick="lfverFoto('+k+')"><img data-ft="'+lfesc(f.id)+'" alt="" '+(lfFtUrl[f.id]?'src="'+lfesc(lfFtUrl[f.id])+'"':'')+' loading="lazy"><i>'+lfesc(lfdemTitulo(f.l)||'')+'</i></button>'; });
   grupos.forEach(function(g){ var tot=l.filter(function(f){return f.d===g.d;}).length;
-    h+='<div class="fdia">'+(g.d?lfesc(g.d.split('-').reverse().slice(0,2).join('/')+' · '+lfdiaSemana(g.d)):'Sem data')+'<span>'+tot+' foto'+(tot===1?'':'s')+'</span></div><div class="fg">'+g.h+'</div>'; });
+    h+='<div class="fdi">'+(g.d?lfesc(g.d.split('-').reverse().slice(0,2).join('/')+' · '+lfdiaSemana(g.d)):'Sem data')+'<span>'+tot+' foto'+(tot===1?'':'s')+'</span></div><div class="fg">'+g.h+'</div>'; });
   if(l.length>lfFtN) h+='<button class="fmais" onclick="lfFtN+=20;lfdesenharUmaObra(\''+id+'\')">Ver mais fotos ('+(l.length-lfFtN)+' anteriores)</button>';
   return h+'<div class="err" id="ftAviso" style="display:none;margin-top:10px"></div><div class="qhint">As fotos ficam no Drive da obra. O app só busca miniaturas, 20 por vez.</div>';
 }
@@ -1104,6 +1125,170 @@ if (location.search.indexOf('demo')>=0) {
 }
 lfiniciar();
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch(e){} }
+/* ---------- Financeiro (só para o Mateus; o servidor também confere) ---------- */
+var lfFin = null, lfFinAba = 'resumo', lfFinSub = 'pagar', lfFinFiltro = 'semana', lfFinMes = '', lfFinAberto = {};
+try { if(String(lfusuario||'').toUpperCase()==='MATEUS') lfFin = JSON.parse(lflerLocal('lf_fin') || 'null'); } catch(e){}
+function lfvemFin(){ return String(lfusuario||'').toUpperCase()==='MATEUS'; }
+function lfnum(s){ if(typeof s==='number') return s; s=String(s||'').replace(/[R$\s]/g,''); var neg=/^-|^\(/.test(s); s=s.replace(/[()\-]/g,'').replace(/\./g,'').replace(',','.'); var n=parseFloat(s); return isNaN(n)?0:(neg?-n:n); }
+function lfmais(iso,d){ var p=iso.split('-'), x=new Date(+p[0],p[1]-1,+p[2]+d); return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2); }
+function lfdd(iso){ var p=String(iso||'').split('-'); return p.length===3?p[2]+'/'+p[1]:iso; }
+function lfdias(a,b){ var p=a.split('-'),q=b.split('-'); return Math.round((new Date(+q[0],q[1]-1,+q[2])-new Date(+p[0],p[1]-1,+p[2]))/864e5); }
+function lfmk(v){ var a=Math.abs(v); return (v<0?'-':'')+(a>=1e6?'R$ '+(a/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':(a>=1e4?'R$ '+Math.round(a/1e3).toLocaleString('pt-BR')+' mil':(a>=1e3?'R$ '+Math.round(a).toLocaleString('pt-BR'):lfmoeda(a)))); }
+function lfsoma(l,i){ return l.reduce(function(s,x){ return s+lfnum(x[i]); },0); }
+var lfMESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function lfnomeMes(ym){ var p=ym.split('-'); return lfMESES[+p[1]-1].replace(/^./,function(c){return c.toUpperCase();})+(p[0]!==lfhojeISO().slice(0,4)?' '+p[0]:''); }
+function lfmesAnt(ym){ var p=ym.split('-'), a=+p[0], m=+p[1]-1; if(m<1){ m=12; a--; } return a+'-'+('0'+m).slice(-2); }
+
+function lftelaFin(forcar){
+  if(!lfvemFin()) return lftelaInicio();
+  var h = lftopo('Financeiro', 'Empresa e obras · só você vê', 'lftelaInicio()')+'<div class="body" id="telaFin">'+
+    '<div class="tabs4" id="finTabs"></div><div id="finBox"></div>'+
+    '<button class="okver" style="margin-top:14px" onclick="lftelaFin(true)">↻ Atualizar</button></div>';
+  lfrender(h);
+  if(lfFin) lfdesenharFin(); else document.getElementById('finBox').innerHTML='<div class="loading" style="min-height:200px"><div class="spin"></div>Lendo o financeiro…<br><small>a primeira vez demora uns segundos</small></div>';
+  if(forcar && lfFin) document.getElementById('finBox').insertAdjacentHTML('afterbegin','<div class="fila" id="finAt">Atualizando…</div>');
+  lfchamar('getFinanceiro', !!forcar, function(r){ lfFin=r; lfgravarLocal('lf_fin', JSON.stringify(r)); if(document.getElementById('telaFin')) lfdesenharFin(); },
+    function(m){ var b=document.getElementById('finBox'); if(!b) return; if(lfFin){ var a=document.getElementById('finAt'); if(a) a.outerHTML='<div class="err">'+lfesc(m)+'</div>'; } else b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
+}
+function lffinAba(a){ lfFinAba=a; lfdesenharFin(); try{ window.scrollTo(0,0); }catch(e){} }
+function lfdesenharFin(){
+  var t=document.getElementById('finTabs'); if(!t) return;
+  t.innerHTML=[['resumo','Resumo'],['lanc','Lançamentos'],['obras','Obras'],['desp','Despesas'],['oc','OC']].map(function(x){ return '<button class="'+(lfFinAba===x[0]?'on':'')+'" onclick="lffinAba(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('');
+  var f={resumo:lffinResumo,lanc:lffinLanc,obras:lffinObras,desp:lffinDesp,oc:lffinOC}[lfFinAba]||lffinResumo;
+  document.getElementById('finBox').innerHTML=f()+'<div class="foot">Dados do Obra Prima de '+lfesc(lfFin.atualizado||'-')+'<br>Obras: planilhas Demandas, lidas '+lfesc(lfFin.lido||'-')+'</div>';
+}
+function lffinCorte(){ return lfmais(lfhojeISO(),-365); }
+function lffinResumo(){
+  var hj=lfhojeISO(), d30=lfmais(hj,30), corte=lffinCorte(), F=lfFin;
+  var pg30=F.pagar.filter(function(x){ return x[0]>=hj && x[0]<=d30; }), rc30=F.receber.filter(function(x){ return x[0]>=hj && x[0]<=d30; });
+  var pgV=F.pagar.filter(function(x){ return x[0]<hj; }), rcV=F.receber.filter(function(x){ return x[0]<hj && x[0]>=corte; }), rcA=F.receber.filter(function(x){ return x[0]<corte; });
+  var e=lfsoma(rc30,5), s=lfsoma(pg30,6), oc=lfsoma(F.oc,5);
+  var h='<div class="fcard"><div class="fh">Próximos 30 dias</div><div class="kp">'+
+    '<div><b>'+lfmk(e)+'</b><span>Entra (a receber)</span></div><div><b class="neg">'+lfmk(s)+'</b><span>Sai (a pagar)</span></div></div>'+
+    '<div class="fsal '+(e-s<0?'neg':'')+'">Diferença <b>'+(e-s<0?'-':'+')+' '+lfmoeda(Math.abs(e-s))+'</b></div>'+
+    (oc?'<div class="fnota">+ '+lfmoeda(oc)+' em ordens de compra sem vencimento (fora da conta acima)</div>':'')+'</div>';
+  h+='<div class="fcard"><div class="fh">Vencidos</div><div class="kp">'+
+    '<div><b class="'+(pgV.length?'neg':'')+'">'+lfmk(lfsoma(pgV,6))+'</b><span>A pagar vencido ('+pgV.length+')</span></div>'+
+    '<div><b>'+lfmk(lfsoma(rcV,5))+'</b><span>A receber vencido ('+rcV.length+')</span></div></div>'+
+    (rcA.length?'<div class="fnota">Fora da conta: '+rcA.length+' a receber antigos (mais de 1 ano) somando '+lfmoeda(lfsoma(rcA,5))+'. Ver em Lançamentos › A receber › Antigos.</div>':'')+'</div>';
+  // semana a semana
+  h+='<div class="fcard"><div class="fh">Semana a semana</div><table class="ftb"><tr><th>Semana</th><th>Entra</th><th>Sai</th><th>Diferença</th></tr>';
+  for(var w=0; w<5; w++){
+    var a=lfmais(hj,7*w), b=lfmais(hj,7*w+6);
+    var ee=lfsoma(F.receber.filter(function(x){ return x[0]>=a && x[0]<=b; }),5), ss=lfsoma(F.pagar.filter(function(x){ return x[0]>=a && x[0]<=b; }),6);
+    h+='<tr><td>'+lfdd(a)+' a '+lfdd(b)+'</td><td>'+lfmk(ee)+'</td><td>'+lfmk(ss)+'</td><td class="'+(ee-ss<0?'neg':'pos')+'">'+lfmk(ee-ss)+'</td></tr>';
+  }
+  h+='</table><div class="fnota">Só o que já está lançado no Obra Prima com vencimento. Vencidos ficam no quadro acima.</div></div>';
+  // mês
+  var ym=hj.slice(0,7), ya=lfmesAnt(ym);
+  function mes(m){ var l=F.mov.filter(function(x){ return String(x[0]).slice(0,7)===m; }); var c=lfsoma(l.filter(function(x){return x[1]==='C';}),5), d=lfsoma(l.filter(function(x){return x[1]==='D';}),5); return {c:c,d:d}; }
+  var m1=mes(ym), m0=mes(ya);
+  h+='<div class="fcard"><div class="fh">Resultado do mês (caixa)</div><table class="ftb"><tr><th></th><th>'+lfnomeMes(ym)+' até hoje</th><th>'+lfnomeMes(ya)+'</th></tr>'+
+    '<tr><td>Recebido</td><td>'+lfmk(m1.c)+'</td><td>'+lfmk(m0.c)+'</td></tr>'+
+    '<tr><td>Pago</td><td>'+lfmk(m1.d)+'</td><td>'+lfmk(m0.d)+'</td></tr>'+
+    '<tr class="tot"><td>Resultado</td><td class="'+(m1.c-m1.d<0?'neg':'pos')+'">'+lfmk(m1.c-m1.d)+'</td><td class="'+(m0.c-m0.d<0?'neg':'pos')+'">'+lfmk(m0.c-m0.d)+'</td></tr></table>'+
+    '<div class="fnota">Entradas e saídas nas contas do Obra Prima. Saldo de banco fica fora (não é confiável pelo Obra Prima).</div></div>';
+  return h;
+}
+function lffinSub(s){ lfFinSub=s; lfdesenharFin(); }
+function lffinFiltro(f){ lfFinFiltro=f; lfdesenharFin(); }
+function lffinLanc(){
+  var hj=lfhojeISO(), F=lfFin;
+  var h='<div class="seg">'+[['pagar','A pagar'],['receber','A receber'],['pagas','Pagas']].map(function(x){ return '<button class="'+(lfFinSub===x[0]?'on':'')+'" onclick="lffinSub(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>';
+  if(lfFinSub==='pagas') return h+lffinPagas();
+  var rec=lfFinSub==='receber', L=rec?F.receber:F.pagar, iv=rec?5:6, corte=lffinCorte();
+  var filtros=[['vencidas','Vencidas'],['semana','Esta semana'],['30','30 dias'],['tudo','Tudo']]; if(rec) filtros.push(['antigos','Antigos']);
+  var flt=lfFinFiltro; if(flt==='antigos' && !rec) flt='tudo';
+  var sel=L.filter(function(x){ var v=x[0];
+    if(flt==='vencidas') return v<hj && (!rec || v>=corte);
+    if(flt==='semana') return v>=hj && v<=lfmais(hj,6);
+    if(flt==='30') return v>=hj && v<=lfmais(hj,30);
+    if(flt==='antigos') return v<corte;
+    return !rec || v>=corte; });
+  sel.sort(function(a,b){ return a[0]<b[0]?-1:(a[0]>b[0]?1:0); });
+  h+='<div class="chips fch">'+filtros.map(function(x){ return '<button class="chip'+(flt===x[0]?' on':'')+'" onclick="lffinFiltro(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>';
+  h+='<div class="fsal">'+sel.length+' lançamento'+(sel.length===1?'':'s')+' <b>'+lfmoeda(lfsoma(sel,iv))+'</b></div>';
+  if(!sel.length) h+='<div class="fvazio">Nada neste filtro.</div>';
+  else { h+='<div class="rl">'; var ult='';
+    sel.forEach(function(x){
+      if(x[0]!==ult){ ult=x[0]; var dd=lfdias(hj,x[0]); h+='<div class="fdi'+(x[0]<hj?' neg':'')+'">'+lfdataBR(x[0])+' · '+(dd===0?'hoje':(dd<0?(-dd)+' dia'+(dd===-1?'':'s')+' vencido':lfdiaSemana(x[0])))+'</div>'; }
+      var tit=rec?x[1]:x[1], sub=rec?lfcurto(x[2]):(x[2]+' · '+lfcurto(String(x[3]).replace(/\s*\(.*$/,'')));
+      h+='<div class="fl"><span><b>'+lfesc(tit)+'</b><em>'+lfesc(sub)+' · lanç. '+lfesc(x[rec?3:4])+'</em></span><i>'+lfmoeda(lfnum(x[iv]))+'</i></div>';
+    }); h+='</div>'; }
+  if(!rec){ var lan=lfsoma(F.pagar,6), oc=lfsoma(F.oc,5);
+    h+='<div class="fcard" style="margin-top:12px"><table class="ftb"><tr><td>Lançado a pagar (tudo)</td><td>'+lfmoeda(lan)+'</td></tr><tr><td>Em ordem de compra</td><td>'+lfmoeda(oc)+'</td></tr><tr class="tot"><td>Total comprometido</td><td>'+lfmoeda(lan+oc)+'</td></tr></table></div>'; }
+  return h;
+}
+function lffinMeses(){ var m={}; lfFin.mov.forEach(function(x){ m[String(x[0]).slice(0,7)]=1; }); return Object.keys(m).sort().reverse(); }
+function lffinMesSel(m){ lfFinMes=m; lfdesenharFin(); }
+function lffinMesBtns(){ var ms=lffinMeses(); if(!lfFinMes || ms.indexOf(lfFinMes)<0) lfFinMes=ms[0]||lfhojeISO().slice(0,7);
+  return '<div class="chips fch">'+ms.map(function(m){ return '<button class="chip'+(m===lfFinMes?' on':'')+'" onclick="lffinMesSel(\''+m+'\')">'+lfnomeMes(m)+'</button>'; }).join('')+'</div>'; }
+function lffinPagas(){
+  var h=lffinMesBtns(), sel=lfFin.mov.filter(function(x){ return x[1]==='D' && String(x[0]).slice(0,7)===lfFinMes; });
+  sel.sort(function(a,b){ return a[0]<b[0]?1:(a[0]>b[0]?-1:0); });
+  h+='<div class="fsal">'+sel.length+' pagamentos <b>'+lfmoeda(lfsoma(sel,5))+'</b></div><div class="rl">'; var ult='';
+  sel.forEach(function(x){ if(x[0]!==ult){ ult=x[0]; h+='<div class="fdi">'+lfdataBR(x[0])+' · '+lfdiaSemana(x[0])+'</div>'; }
+    h+='<div class="fl"><span><b>'+lfesc(x[2])+'</b><em>'+lfesc(x[4])+' · lanç. '+lfesc(x[7])+'</em></span><i>'+lfmoeda(lfnum(x[5]))+'</i></div>'; });
+  return h+'</div>';
+}
+function lffinDesp(){
+  var h=lffinMesBtns(), ant=lfmesAnt(lfFinMes);
+  function grupos(m){ var g={}; lfFin.mov.forEach(function(x){ if(x[1]!=='D'||String(x[0]).slice(0,7)!==m) return; var k=(x[3]?x[3]+' ':'')+(x[4]||'Sem conta'); (g[k]=g[k]||{v:0,l:[]}); g[k].v+=lfnum(x[5]); g[k].l.push(x); }); return g; }
+  var g=grupos(lfFinMes), ga=grupos(ant), tot=0; Object.keys(g).forEach(function(k){ tot+=g[k].v; });
+  var ks=Object.keys(g).sort(function(a,b){ return g[b].v-g[a].v; });
+  var tAnt=0; Object.keys(ga).forEach(function(k){ tAnt+=ga[k].v; });
+  h+='<div class="fsal">Pago em '+lfnomeMes(lfFinMes)+(lfFinMes===lfhojeISO().slice(0,7)?' (até hoje)':'')+' <b>'+lfmoeda(tot)+'</b></div>'+(tAnt?'<div class="fnota" style="margin:-4px 0 8px">'+lfnomeMes(ant)+': '+lfmoeda(tAnt)+'</div>':'');
+  h+='<div class="rl">';
+  ks.forEach(function(k,i){ var p=tot?g[k].v/tot*100:0, ab=lfFinAberto['d'+k];
+    h+='<button class="ri" onclick="lfFinAberto[\'d\'+this.dataset.k]=!lfFinAberto[\'d\'+this.dataset.k];lfdesenharFin()" data-k="'+lfesc(k)+'"><span class="rn">'+lfesc(k)+'<span class="fbar"><i style="width:'+p.toFixed(1)+'%"></i></span><em class="fant">'+p.toFixed(0)+'% do mês'+(ga[k]?' · '+lfnomeMes(ant)+' '+lfmk(ga[k].v):'')+'</em></span><b>'+lfmk(g[k].v)+'</b><span class="rv">'+(ab?'▾':'▸')+'</span></button>';
+    if(ab){ h+='<div class="rd">'; g[k].l.sort(function(a,b){ return lfnum(b[5])-lfnum(a[5]); }).forEach(function(x){ h+='<div class="rdl"><small>'+lfdd(x[0])+'</small><span>'+lfesc(x[2])+'<em>lanç. '+lfesc(x[7])+'</em></span><b>'+lfmoeda(lfnum(x[5]))+'</b></div>'; }); h+='</div>'; }
+  });
+  return h+'</div><div class="fnota">Só o que já foi pago, separado pela conta gerencial do Obra Prima. Ordens de compra não entram aqui.</div>';
+}
+function lffinOCdaObra(op){ var n=lfsem(op||''); return lfFin.oc.filter(function(x){ return n && lfsem(x[1])===n; }); }
+function lffinInd(o){
+  var r={}; (o.ind||[]).forEach(function(p){ var a=p[0], v=p[1];
+    if(/^(Vendido|Valor de venda)/.test(a)) r.vend=v; else if(/^Faturado até agora|^Recebido da venda/.test(a)) r.fat=v;
+    else if(/^Custo lançado no Obra Prima/.test(a)) r.custo=v; else if(/^Margem projetada/.test(a)) r.margem=v;
+    else if(/^Resultado projetado/.test(a)) r.res=v; else if(/^Parcelas a pagar/.test(a)) r.apagar=v; else if(/^Avanço físico/.test(a)) r.av=v; else if(/^Falta faturar/.test(a)) r.falta=v; });
+  return r;
+}
+function lffinObras(){
+  var L=(lfFin.obras||[]).filter(function(o){ return o.ind && o.ind.length; });
+  if(!L.length) return '<div class="fvazio">Nenhuma obra com a aba Financeiro preenchida.</div>';
+  var h='';
+  L.forEach(function(o){ var r=lffinInd(o), oc=lfsoma(lffinOCdaObra(o.op),5), nc=lfnomeObra(o), c=lfnum(r.custo), mg=lfpct(r.margem);
+    h+='<button class="ob" onclick="lffinObra(\''+o.id+'\')"><div class="on">'+lfesc(nc.n)+'</div>'+(nc.c?'<div class="oc">'+lfesc(nc.c)+'</div>':'')+
+      '<div class="fgr"><div><span>Vendido</span><b>'+lfmk(lfnum(r.vend))+'</b></div><div><span>Faturado</span><b>'+lfmk(lfnum(r.fat))+'</b></div><div><span>Custo + OC</span><b>'+lfmk(c+oc)+'</b></div></div>'+
+      (r.av?'<span class="chip2 nt">Avanço '+lfesc(r.av)+'</span>':'')+(r.margem?'<span class="chip2 '+(mg<0?'at':(mg<10?'av':'ok2'))+'">Margem projetada '+lfesc(r.margem)+'</span>':'')+(oc?'<span class="chip2 av">'+lfmk(oc)+' em OC</span>':'')+'</button>';
+  });
+  return h+'<div class="fnota">Números da aba Financeiro de cada planilha Demandas. OC = ordens de compra em aberto no Obra Prima.</div>';
+}
+function lffinObra(id){
+  var o=(lfFin.obras||[]).filter(function(x){ return x.id===id; })[0]; if(!o) return;
+  var r=lffinInd(o), ocs=lffinOCdaObra(o.op), oc=lfsoma(ocs,5), nc=lfnomeObra(o), c=lfnum(r.custo);
+  var h=lftopo(nc.n, 'Financeiro da obra', 'lftelaFin()')+'<div class="body">'+
+    '<div class="kp"><div><b>'+lfmk(lfnum(r.vend))+'</b><span>Vendido</span></div><div><b>'+lfmk(lfnum(r.fat))+'</b><span>Faturado</span></div>'+
+    '<div><b>'+lfmk(c)+'</b><span>Custo lançado</span></div><div><b>'+lfmk(c+oc)+'</b><span>Custo + OC ('+lfmk(oc)+')</span></div>'+
+    '<div><b class="'+(lfnum(r.res)<0?'neg':'')+'">'+lfmk(lfnum(r.res))+'</b><span>Resultado projetado</span></div><div><b>'+lfesc(r.margem||'-')+'</b><span>Margem projetada</span></div></div>';
+  if(o.grupos && o.grupos.length){ h+='<div class="fcard"><div class="fh">Gasto × previsto pelo avanço</div><table class="ftb"><tr><th>Grupo</th><th>Previsto</th><th>Gasto</th><th></th></tr>';
+    o.grupos.forEach(function(g){ var p=lfpct(g[3]); h+='<tr><td>'+lfesc(g[0])+'</td><td>'+lfmk(lfnum(g[1]))+'</td><td>'+lfmk(lfnum(g[2]))+'</td><td>'+(g[3]?'<span class="chip2 '+(p>100?'at':(p>90?'av':'ok2'))+'" style="margin:0">'+lfesc(g[3])+'</span>':'')+'</td></tr>'; });
+    h+='</table><div class="fnota">Acima de 100%: gastou mais do que o avanço justifica.</div></div>'; }
+  if(ocs.length){ h+='<div class="fcard"><div class="fh">Ordens de compra em aberto</div>'; ocs.forEach(function(x){ h+=lffinLinhaOC(x); }); h+='</div>'; }
+  h+='<div class="fcard"><div class="fh">Todos os indicadores</div><table class="ftb">'; (o.ind||[]).forEach(function(p){ h+='<tr><td>'+lfesc(p[0])+'</td><td>'+lfesc(p[1])+'</td></tr>'; });
+  lfrender(h+'</table></div></div>');
+}
+function lffinLinhaOC(x){ var hj=lfhojeISO(), d=x[0]?lfdias(x[0],hj):0, velha=d>30;
+  return '<div class="fl'+(velha?' am':'')+'"><span><b>'+lfesc(x[2])+'</b><em>'+lfesc(x[4]||x[3])+' · OC '+lfesc(x[6])+'</em><em>'+(!x[0]?'sem data':(d>=0?'de '+lfdd(x[0])+' · '+d+' dia'+(d===1?'':'s')+' em aberto':'previsto '+lfdd(x[0])))+'</em></span><i>'+lfmoeda(lfnum(x[5]))+'</i></div>'; }
+function lffinOC(){
+  var g={}; lfFin.oc.forEach(function(x){ (g[x[1]]=g[x[1]]||[]).push(x); });
+  var ks=Object.keys(g).sort(function(a,b){ return lfsoma(g[b],5)-lfsoma(g[a],5); });
+  var h='<div class="fsal">'+lfFin.oc.length+' itens em aberto <b>'+lfmoeda(lfsoma(lfFin.oc,5))+'</b></div>';
+  if(!ks.length) return h+'<div class="fvazio">Nenhuma ordem de compra em aberto.</div>';
+  ks.forEach(function(k){ var l=g[k].sort(function(a,b){ return a[0]<b[0]?-1:1; });
+    h+='<div class="fcard"><div class="fh" style="display:flex;gap:8px;justify-content:space-between"><span>'+lfesc(lfcurto(k))+'</span><b style="white-space:nowrap">'+lfmk(lfsoma(l,5))+'</b></div>'; l.forEach(function(x){ h+=lffinLinhaOC(x); }); h+='</div>'; });
+  return h+'<div class="fnota">Ordens de compra lançadas no Obra Prima e ainda não recebidas. Em amarelo: mais de 30 dias em aberto. Só aparecem obras com orçamento ativo no Obra Prima.</div>';
+}
 </script>
 </body>
 </html>
