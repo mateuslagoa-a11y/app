@@ -269,7 +269,7 @@ function lftelaInicio(){
     '<div class="sub">'+lfesc(lfdiaSemana(lfhojeISO()).replace(/^./,function(c){return c.toUpperCase();}))+', '+lfdataBR(lfhojeISO()).slice(0,5)+' · <a href="#" onclick="lftelaHoje();return false" style="color:var(--tq2)">Hoje: '+lfDados.hoje.length+' lançamento'+(lfDados.hoje.length===1?'':'s')+'</a></div>'+
     '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento de horas</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 08:56<br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -627,6 +627,8 @@ function lftelaResumo(){
   var k=p.ini+'|'+p.fim, box=document.getElementById('resBox');
   if(lfResCache[k]){ lfdesenharResumo(); }
   else box.innerHTML='<div class="loading" style="min-height:160px"><div class="spin"></div>Somando os lançamentos…</div>';
+  setTimeout(function(){ var b=document.getElementById('resBox'); if(b && !lfResCache[k] && lfperiodo().ini===p.ini && b.querySelector('.spin'))
+    b.innerHTML='<div class="err">A planilha está demorando para responder.</div><button class="okver" onclick="lftelaResumo()">Tentar de novo</button>'; }, 30000);
   lfchamar('getResumo',[p.ini,p.fim],function(r){ lfResCache[k]=r; if(document.getElementById('telaResumo') && lfperiodo().ini===p.ini) lfdesenharResumo(); },
     function(m){ if(document.getElementById('resBox')) document.getElementById('resBox').innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
