@@ -269,7 +269,7 @@ function lftelaInicio(){
     '<div class="sub">'+lfesc(lfdiaSemana(lfhojeISO()).replace(/^./,function(c){return c.toUpperCase();}))+', '+lfdataBR(lfhojeISO()).slice(0,5)+' · <a href="#" onclick="lftelaHoje();return false" style="color:var(--tq2)">Hoje: '+lfDados.hoje.length+' lançamento'+(lfDados.hoje.length===1?'':'s')+'</a></div>'+
     '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento de horas</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 08:58 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 09:11 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -404,6 +404,7 @@ function lfresumo(l){
 }
 /* Depois de salvar: volta direto para o passo 1 (mesma data) com aviso verde */
 function lfposSalvar(l){
+  lfResCache={};
   lfLanc={data:l.data, obra:'', tipo:'', colaboradores:[], horas:9, trabalho:'', empreiteiro:'', valor:'', especial:''};
   lfavisoOk = (l.substituir?'(corrigido) ':'')+lfresumo(l)+' · por '+lfnomeBonito(l.por);
   lfpasso1();
@@ -436,7 +437,7 @@ function lfapagar(i,el){
   if(!el.classList.contains('conf')){ el.classList.add('conf'); el.textContent='Toque de novo p/ apagar';
     clearTimeout(lfapagarTimer); lfapagarTimer=setTimeout(function(){ el.classList.remove('conf'); el.textContent='Apagar'; },4000); return; }
   el.disabled=true; el.textContent='Apagando…';
-  lfchamar('excluir', [x.ref, lfusuario], function(d){ lfDados=d; lfgravarLocal('lf_dados',JSON.stringify(d)); lftelaHoje(); },
+  lfResCache={}; lfchamar('excluir', [x.ref, lfusuario], function(d){ lfDados=d; lfgravarLocal('lf_dados',JSON.stringify(d)); lftelaHoje(); },
     function(m){ el.disabled=false; el.classList.remove('conf'); el.textContent='Não apagou. Tentar de novo'; });
 }
 
@@ -626,14 +627,15 @@ function lftelaResumo(){
     '<button class="seta" onclick="lfresMover(1)" aria-label="Próximo"'+(p.fim>=lfhojeISO()?' disabled':'')+'>›</button></div>'+
     '<div class="dias" style="justify-content:center"><button class="'+(lfRes.modo==='semana'?'on':'')+'" onclick="lfresModo(\'semana\')">Semana</button>'+
     '<button class="'+(lfRes.modo==='mes'?'on':'')+'" onclick="lfresModo(\'mes\')">Mês</button></div>'+
-    '<div id="resBox"></div></div>';
+    '<div id="resBox"></div>'+
+    '<button class="okver" style="margin-top:14px" onclick="lfResCache={};lftelaResumo()">↻ Atualizar resumo</button></div>';
   lfrender(h);
   var k=p.ini+'|'+p.fim, box=document.getElementById('resBox');
   if(lfResCache[k]){ lfdesenharResumo(); }
   else box.innerHTML='<div class="loading" style="min-height:160px"><div class="spin"></div>Somando os lançamentos…</div>';
   setTimeout(function(){ var b=document.getElementById('resBox'); if(b && !lfResCache[k] && lfperiodo().ini===p.ini && b.querySelector('.spin'))
     b.innerHTML='<div class="err">A planilha está demorando para responder.</div><button class="okver" onclick="lftelaResumo()">Tentar de novo</button>'; }, 30000);
-  lfchamar('getResumo',[p.ini,p.fim],function(r){ lfResCache[k]=r; if(document.getElementById('telaResumo') && lfperiodo().ini===p.ini) lfdesenharResumo(); },
+  lfchamar('getResumo',[p.ini,p.fim],function(r){ r.hora=lfagoraHora(); lfResCache[k]=r; if(document.getElementById('telaResumo') && lfperiodo().ini===p.ini) lfdesenharResumo(); },
     function(m){ if(document.getElementById('resBox')) document.getElementById('resBox').innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
 
@@ -722,7 +724,7 @@ function lfdesenharResumo(){
       }
     });
   }
-  h+='</div><div class="foot">Lançamentos pela data do apontamento · por quem lançou: Forms ou app</div>';
+  h+='</div><div class="foot">Atualizado às '+lfesc(r.hora||'')+' · lançamentos pela data do apontamento</div>';
   box.innerHTML=h;
 }
 
