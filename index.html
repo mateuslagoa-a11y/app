@@ -92,6 +92,31 @@ input,textarea{font-size:16px}
 .okbar .okt{font-family:"Montserrat",-apple-system,Roboto,sans-serif;font-size:18px;font-weight:800;margin-bottom:4px}
 .okbar{font-weight:600}
 
+
+/* ---- Reunião ---- */
+.rprog{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sec);margin:0 2px 4px}
+.rpb{flex:1;height:8px;background:#e1e7eb;border-radius:4px;overflow:hidden}.rpb i{display:block;height:100%;background:var(--tq)}
+.rcard{background:#fff;border:1px solid var(--ln);border-radius:14px;margin-top:10px;overflow:hidden}
+.rcard.open{border:2px solid var(--tq2)}.rcard.done{opacity:.6}
+.rchd{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.rnm{flex:1;min-width:0}.rnm b{display:block;font-family:"Montserrat",-apple-system,Roboto,sans-serif;font-size:16px;line-height:1.2}.rnm span{font-size:12px;color:var(--sec)}
+.rcnt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:160px}
+.rpill{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;background:#eef1f3;color:#3F4A52;white-space:nowrap}
+.rpill.r{background:#fdecea;color:var(--err)}.rpill.b{background:#e7effa;color:#1E5BB8}.rpill.g{background:#e3f4f1;color:#0E5E57}
+.rar{color:var(--tq2);font-size:18px;flex:none}
+.rblk{border-top:1px solid var(--ln);padding:10px 14px 10px}
+.rbt{font-family:"Montserrat",-apple-system,Roboto,sans-serif;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--tq2);display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;align-items:baseline}
+.rbt small{text-transform:none;letter-spacing:0;color:var(--sec);font-weight:600;font-size:12px}
+.rln{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--ln);align-items:flex-start;cursor:pointer}.rln:last-child{border:none}
+.rck{flex:none;width:20px;height:20px;border:2px solid #9aa3aa;border-radius:5px;margin-top:1px;font-size:13px;font-weight:900;line-height:16px;text-align:center}
+.rck.on{background:var(--tq2);border-color:var(--tq2);color:#fff}
+.rdot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px}
+.rtx{flex:1;min-width:0;font-size:14px;line-height:1.3}.rtx em{display:block;font-style:normal;font-size:12px;color:var(--sec);margin-top:2px}
+.rtx.riscado{color:#9aa3aa}
+.rpc{flex:none;text-align:right;font-weight:800;font-size:14px;min-width:50px}.rpc small{display:block;font-size:10.5px;font-weight:700}
+.rvz{font-size:13px;color:var(--sec);padding:6px 0}
+.rfim{display:block;width:100%;padding:12px;border-radius:12px;border:none;background:var(--tq2);color:#fff;font:inherit;font-weight:700;font-size:14.5px;margin-top:6px;cursor:pointer}
+.tabs button{font-size:13.5px}
 /* ---- Quadro do dia ---- */
 .mod{position:relative}
 .badge{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:#C62828;color:#fff;font-weight:700;font-size:14px;border-radius:14px;padding:4px 10px}
@@ -226,6 +251,7 @@ input,textarea{font-size:16px}
 .seg{display:flex;background:#e8edf0;border-radius:12px;padding:3px;margin-bottom:10px}.seg button{flex:1;border:none;background:none;padding:9px 4px;border-radius:10px;font:inherit;font-weight:700;font-size:14px;color:var(--sec)}.seg button.on{background:#fff;color:var(--tq2);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .fch{margin:0 0 8px}.fch .chip{padding:7px 12px;font-size:13px}.fch .chip.on{background:var(--tq);border-color:var(--tq);color:#fff}
 .fdi{font-size:12px;font-weight:700;color:var(--sec);background:var(--cl);padding:6px 14px;border-bottom:1px solid var(--ln)}
+.fdi{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.fdi small{font-size:11.5px;font-weight:600;color:var(--sec);white-space:nowrap}
 .fl{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:13.5px}.fl:last-child{border-bottom:none}
 .fcard .fl{padding:9px 0}
 .fl span{flex:1;min-width:0}.fl span b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.fl em{display:block;font-style:normal;font-size:12px;color:var(--sec)}.fl i{font-style:normal;font-weight:700;white-space:nowrap}
@@ -354,7 +380,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 27/11 15:29 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 28/11 09:28 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -582,12 +608,15 @@ function lftelaQuadro(aba){
     '<div class="body qbody" id="telaQuadro">'+
     '<div class="tabs"><button class="'+(lfAba==='minhas'?'on':'')+'" onclick="lftelaQuadro(\'minhas\')">Minhas ('+nMeus+')</button>'+
     '<button class="'+(lfAba==='todas'?'on':'')+'" onclick="lftelaQuadro(\'todas\')">Todas ('+nTodas+')</button>'+
-    '<button class="'+(lfAba==='feitas'?'on':'')+'" onclick="lfDiaFeitas=null;lftelaQuadro(\'feitas\')">Feitas ('+nFeitas+')</button></div>'+
+    '<button class="'+(lfAba==='feitas'?'on':'')+'" onclick="lfDiaFeitas=null;lftelaQuadro(\'feitas\')">Feitas ('+nFeitas+')</button>'+
+    '<button class="'+(lfAba==='reuniao'?'on':'')+'" onclick="lftelaQuadro(\'reuniao\')">Reunião</button></div>'+
     '<div id="filaBox">'+lffilaHtml()+'</div>';
   if(lfAba==='feitas') h += '<div id="feitasBox"></div>';
+  else if(lfAba==='reuniao') h += '<div id="reuBox"></div>';
   else h += lfquadroHtml(lfAba==='minhas'? meus : lfQ.itens);
   lfrender(h+'</div>');
   if(lfAba==='feitas') lfdesenharFeitas();
+  if(lfAba==='reuniao') lfabrirReuniao(false);
 }
 function lffilaHtml(){
   if(!lfFila.length) return '';
@@ -655,6 +684,92 @@ function lfenviarFila(){
 window.addEventListener('online', function(){ lfenviarFila(); });
 setInterval(function(){ lfenviarFila(); }, 20000);
 
+
+/* ---- aba Reunião: roteiro da reunião do dia (só leitura; marcações ficam só no celular) ---- */
+var lfReu=null, lfReuEst=null;
+function lfreuEstado(){
+  if(!lfReuEst){ try{ lfReuEst=JSON.parse(lflerLocal('lf_reuniao')||'null'); }catch(e){ lfReuEst=null; } }
+  if(!lfReuEst || lfReuEst.dia!==lfhojeISO()) lfReuEst={dia:lfhojeISO(), falada:{}, ck:{}, aberta:null};
+  return lfReuEst;
+}
+function lfreuSalvar(){ lfgravarLocal('lf_reuniao', JSON.stringify(lfReuEst)); }
+function lfabrirReuniao(forcar){
+  var box=document.getElementById('reuBox'); if(!box) return;
+  if(!lfReu){ try{ lfReu=JSON.parse(lflerLocal('lf_reu_dados')||'null'); }catch(e){} }
+  if(lfReu && !forcar) lfdesenharReuniao();
+  else box.innerHTML='<div class="loading" style="min-height:160px"><div class="spin"></div><div>Juntando as obras…</div></div>';
+  lfchamar('getReuniao', [!!forcar], function(r){ lfReu=r; lfgravarLocal('lf_reu_dados', JSON.stringify(r)); lfdesenharReuniao(); },
+    function(m){ var b=document.getElementById('reuBox'); if(b && !lfReu) b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
+}
+function lfreuOrdem(o){ var s=lfsem(o.situacao||''); return o.avulsa?8:(s.indexOf('conclu')>=0?9:1); }
+function lfreuLista(){ return lfReu.obras.filter(function(o){ return !o.erro; }).slice().sort(function(a,b){ return lfreuOrdem(a)-lfreuOrdem(b) || (a.nome<b.nome?-1:1); }); }
+function lfreuCor(d){ var a=lfsem(d.alerta||''), u=lfsem(d.urg||''); if(a.indexOf('atras')>=0) return '#C62828'; if(u.indexOf('hoje')>=0) return '#1E5BB8'; return '#222'; }
+function lfreuCurto(t,n){ t=String(t||''); var m=t.match(/^(.{6,}?)(,\s|;\s|\s\(|$)/); t=m?m[1]:t; return t.length>n? t.slice(0,n-1)+'…' : t; }
+function lfreuCk(k){ var e=lfreuEstado(); return e.ck[k]; }
+function lfreuLinha(k,txt,sub,dot,dir){
+  var on=lfreuCk(k);
+  return '<div class="rln" onclick="lfreuMarcar(\''+lfesc(k)+'\')"><div class="rck'+(on?' on':'')+'">'+(on?'✓':'')+'</div>'+(dot?'<span class="rdot" style="background:'+dot+'"></span>':'')+
+    '<div class="rtx'+(on?' riscado':'')+'">'+txt+(sub?'<em>'+sub+'</em>':'')+'</div>'+(dir||'')+'</div>';
+}
+function lfreuMarcar(k){ var e=lfreuEstado(); if(e.ck[k]) delete e.ck[k]; else e.ck[k]=1; lfreuSalvar(); lfdesenharReuniao(); }
+function lfreuAbrir(id){ var e=lfreuEstado(); e.aberta=(e.aberta===id?'-':id); lfreuSalvar(); lfdesenharReuniao(id); }
+function lfreuTerminar(id,prox){ var e=lfreuEstado(); e.falada[id]=lfagoraHora(); e.aberta=prox||'-'; lfreuSalvar(); lfdesenharReuniao(prox); }
+function lfreuReabrir(){ var e=lfreuEstado(); e.falada={}; e.ck={}; e.aberta=null; lfreuSalvar(); lfdesenharReuniao(); }
+function lfreuNome(o){ var t=String(o.titulo||''), k=t.indexOf(':'); if(k>0 && k<30) return t.slice(0,k).trim(); return o.avulsa? 'Avulsas' : lfnomeObra(o).n; }
+function lfdesenharReuniao(rolarPara){
+  var box=document.getElementById('reuBox'); if(!box||!lfReu) return;
+  var e=lfreuEstado(), os=lfreuLista(), nFal=os.filter(function(o){ return e.falada[o.id]; }).length;
+  var aberta=e.aberta; if(aberta===null){ var pr=os.filter(function(o){ return !e.falada[o.id]; })[0]; aberta=pr?pr.id:'-'; }
+  var hj=lfhojeD();
+  var h='<div class="rprog"><span>Reunião de hoje</span><div class="rpb"><i style="width:'+(os.length?nFal/os.length*100:0).toFixed(0)+'%"></i></div><span><b>'+nFal+' de '+os.length+'</b> obras</span></div>';
+  if(!os.length) h+='<div class="vazio2">Nenhuma obra com pauta ou cronograma agora.</div>';
+  os.forEach(function(o,idx){
+    var fal=e.falada[o.id], ab=(o.id===aberta), nc=lfnomeObra(o);
+    var atras=o.cron.filter(function(c){ var ia=lfdBR(c.ia); return !(ia&&ia>hj) && parseInt(c.dv,10)>0; }).length;
+    var pills='';
+    if(fal) pills='<span class="rpill g">✓ '+lfesc(fal)+'</span>';
+    else { if(o.pauta.length) pills+='<span class="rpill">'+o.pauta.length+' na pauta</span>'; if(o.abrir.length) pills+='<span class="rpill b">'+o.abrir.length+' a abrir</span>'; if(atras) pills+='<span class="rpill r">'+atras+' atrás</span>'; }
+    var sub=o.avulsa? 'demandas avulsas' : lfnomeObra(o).n+' · '+(lfsem(o.situacao||'').indexOf('conclu')>=0? 'concluída' : 'entrega '+lfcurtaData(o.entrega)+(parseInt(o.folga,10)<0?' · atrasada':''));
+    h+='<div class="rcard'+(ab?' open':'')+(fal&&!ab?' done':'')+'" id="reu_'+o.id+'"><div class="rchd" onclick="lfreuAbrir(\''+o.id+'\')"><div class="rnm"><b>'+(fal?'✓ ':'')+lfesc(lfreuNome(o))+'</b><span>'+lfesc(sub)+'</span></div><div class="rcnt">'+pills+'</div><span class="rar">'+(ab?'⌃':'⌄')+'</span></div>';
+    if(ab){
+      // 1 pauta
+      h+='<div class="rblk"><div class="rbt">1 · Pauta <small>foi feito? mudou prazo?</small></div>';
+      if(!o.pauta.length) h+='<div class="rvz">Nenhuma demanda aberta.</div>';
+      var noQ={}; if(lfQ && o.aba) lfQ.itens.forEach(function(i){ if(i.aba===o.aba && i.id) String(i.id).split(/[,;\s]+/).forEach(function(x){ if(x) noQ[x]=i.texto; }); });
+      o.pauta.slice().sort(function(a,b){ var ca=lfreuCor(a), cb=lfreuCor(b), r={'#C62828':0,'#1E5BB8':1,'#222':2}; return r[ca]-r[cb] || ((lfdBR(a.prazo)||9e15)-(lfdBR(b.prazo)||9e15)); }).forEach(function(d){
+        var tit=noQ[d.id] || lfdemTitulo(d.t);
+        var sub=[d.resp, d.prazo?('prazo '+lfcurtaData(d.prazo)):'', d.st && d.st!=='A fazer'? d.st.toLowerCase():'', d.alerta||''].filter(String).join(' · ');
+        h+=lfreuLinha(o.id+'|p|'+d.id, lfesc(tit), lfesc(sub+' · nº '+d.id), lfreuCor(d));
+      });
+      h+='</div>';
+      // 2 a abrir
+      if(!o.avulsa){
+        h+='<div class="rblk"><div class="rbt">2 · Demandas a abrir <small>começam logo e não têm demanda</small></div>';
+        if(!o.abrir.length) h+='<div class="rvz">Nada novo começando nos próximos dias.</div>';
+        o.abrir.forEach(function(x){ var dd=lfdBR(x.ia); h+=lfreuLinha(o.id+'|a|'+x.i, lfesc(x.i+' '+lfreuCurto(x.d,48)), 'começa '+(dd?lfdiaSemana(lfiso(dd)).slice(0,3)+' ':'')+lfesc(lfcurtaData(x.ia))+' · precisa de material, equipe ou terceiro?'); });
+        h+='</div>';
+        // 3 cronograma
+        h+='<div class="rblk"><div class="rbt">3 · Cronograma da semana <small>até '+lfcurtaData(lfdataBR(lfiso(new Date(+hj+7*864e5))))+'</small></div>';
+        if(!o.cron.length) h+='<div class="rvz">Nenhum serviço previsto para esta semana.</div>';
+        o.cron.forEach(function(c){
+          var ia=lfdBR(c.ia), comeca=ia&&ia>hj, atr=!comeca && parseInt(c.dv,10)>0;
+          var cor=comeca?'#1E5BB8':(atr?'#B3261E':'#0E5E57'), et=comeca?'começa':(atr?'atrás':'no prazo');
+          var sub=comeca? 'começa '+lfdiaSemana(lfiso(ia)).slice(0,3)+' '+lfcurtaData(c.ia)+' · fim '+lfcurtaData(c.fa) : ((atr?parseInt(c.dv,10)+(parseInt(c.dv,10)>1?' dias úteis':' dia útil')+' de atraso · ':'')+'fim '+lfcurtaData(c.fa));
+          h+=lfreuLinha(o.id+'|c|'+c.i, lfesc(c.i+' '+lfreuCurto(c.d,48)), lfesc(sub), '', '<div class="rpc" style="color:'+cor+'">'+(String(c.pc).replace('.',','))+'%<small>'+et+'</small></div>');
+        });
+        h+='</div>';
+      }
+      var prox=null; for(var j=1;j<=os.length;j++){ var c2=os[(idx+j)%os.length]; if(c2.id!==o.id && !e.falada[c2.id]){ prox=c2; break; } }
+      h+='<div class="rblk" style="border:none;padding-top:0"><button class="rfim" onclick="lfreuTerminar(\''+o.id+'\','+(prox?'\''+prox.id+'\'':'null')+')">✓ Terminei '+lfesc(lfreuNome(o))+(prox?' · próxima: '+lfesc(lfreuNome(prox)):'')+'</button></div>';
+    }
+    h+='</div>';
+  });
+  if(nFal===os.length && os.length) h+='<div class="rok" style="margin-top:12px">✓ Reunião completa. Todas as obras foram faladas.</div>';
+  h+='<div class="qhint">Toque numa obra para abrir. O quadradinho é só para riscar o que já foi falado: fica no celular e zera amanhã.<br>Dados de '+lfesc(lfReu.em||'')+' · <a href="#" onclick="lfabrirReuniao(true);return false" style="color:var(--tq2)">↻ Atualizar</a>'+(nFal?' · <a href="#" onclick="lfreuReabrir();return false" style="color:var(--tq2)">recomeçar</a>':'')+'</div>';
+  box.innerHTML=h;
+  if(rolarPara){ var el=document.getElementById('reu_'+rolarPara); if(el) try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(x){ el.scrollIntoView(); } }
+}
+function lfiso(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 /* ---- aba Feitas ---- */
 function lfmenosUmDia(iso){ var p=iso.split('-'); var d=new Date(p[0],p[1]-1,p[2]-1); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function lfdesenharFeitas(){
@@ -1059,7 +1174,7 @@ function lfobFotos(d,id){
   if(!l.length) return h+'<div class="vazio2">Nenhuma foto aqui.</div>';
   lfFtVis=l; var mostra=l.slice(0,lfFtN), grupos=[], g=null;
   mostra.forEach(function(f,k){ if(!g||g.d!==f.d){ g={d:f.d,n:0,h:''}; grupos.push(g); } g.n++;
-    g.h+='<button class="ftb" onclick="lfverFoto('+k+')"><img data-ft="'+lfesc(f.id)+'" alt="" '+(lfFtUrl[f.id]?'src="'+lfesc(lfFtUrl[f.id])+'"':'')+' loading="lazy"><i>'+lfesc(lfdemTitulo(f.l)||'')+'</i></button>'; });
+    g.h+='<button class="ft" onclick="lfverFoto('+k+')"><img data-ft="'+lfesc(f.id)+'" alt="" '+(lfFtUrl[f.id]?'src="'+lfesc(lfFtUrl[f.id])+'"':'')+' loading="lazy"><i>'+lfesc(lfdemTitulo(f.l)||'')+'</i></button>'; });
   grupos.forEach(function(g){ var tot=l.filter(function(f){return f.d===g.d;}).length;
     h+='<div class="fdi">'+(g.d?lfesc(g.d.split('-').reverse().slice(0,2).join('/')+' · '+lfdiaSemana(g.d)):'Sem data')+'<span>'+tot+' foto'+(tot===1?'':'s')+'</span></div><div class="fg">'+g.h+'</div>'; });
   if(l.length>lfFtN) h+='<button class="fmais" onclick="lfFtN+=20;lfdesenharUmaObra(\''+id+'\')">Ver mais fotos ('+(l.length-lfFtN)+' anteriores)</button>';
@@ -1228,8 +1343,9 @@ function lffinMesBtns(){ var ms=lffinMeses(); if(!lfFinMes || ms.indexOf(lfFinMe
 function lffinPagas(){
   var h=lffinMesBtns(), sel=lfFin.mov.filter(function(x){ return x[1]==='D' && String(x[0]).slice(0,7)===lfFinMes; });
   sel.sort(function(a,b){ return a[0]<b[0]?1:(a[0]>b[0]?-1:0); });
-  h+='<div class="fsal">'+sel.length+' pagamentos <b>'+lfmoeda(lfsoma(sel,5))+'</b></div><div class="rl">'; var ult='';
-  sel.forEach(function(x){ if(x[0]!==ult){ ult=x[0]; h+='<div class="fdi">'+lfdataBR(x[0])+' · '+lfdiaSemana(x[0])+'</div>'; }
+  h+='<div class="fsal">'+sel.length+' pagamentos <b>'+lfmoeda(lfsoma(sel,5))+'</b></div><div class="rl">'; var ult='', pdia={}, ndia={};
+  sel.forEach(function(x){ pdia[x[0]]=(pdia[x[0]]||0)+lfnum(x[5]); ndia[x[0]]=(ndia[x[0]]||0)+1; });
+  sel.forEach(function(x){ if(x[0]!==ult){ ult=x[0]; h+='<div class="fdi"><span>'+lfdataBR(x[0])+' · '+lfdiaSemana(x[0])+'</span><small>'+ndia[x[0]]+(ndia[x[0]]===1?' pagamento · ':' pagamentos · ')+lfmoeda(pdia[x[0]])+'</small></div>'; }
     h+='<div class="fl"><span><b>'+lfesc(x[2])+'</b><em>'+lfesc(x[4])+' · lanç. '+lfesc(x[7])+'</em></span><i>'+lfmoeda(lfnum(x[5]))+'</i></div>'; });
   return h+'</div>';
 }
