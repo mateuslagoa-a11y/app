@@ -380,7 +380,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 28/11 09:28 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 28/11 09:31 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -702,7 +702,10 @@ function lfabrirReuniao(forcar){
     function(m){ var b=document.getElementById('reuBox'); if(b && !lfReu) b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
 function lfreuOrdem(o){ var s=lfsem(o.situacao||''); return o.avulsa?8:(s.indexOf('conclu')>=0?9:1); }
-function lfreuLista(){ return lfReu.obras.filter(function(o){ return !o.erro; }).slice().sort(function(a,b){ return lfreuOrdem(a)-lfreuOrdem(b) || (a.nome<b.nome?-1:1); }); }
+// ordem: a obra com mais itens no quadro do dia primeiro; empate = mais demandas abertas; concluídas no fim
+function lfreuNoQuadro(o){ if(!lfQ||!o.aba) return 0; return lfQ.itens.filter(function(i){ return i.aba===o.aba; }).length; }
+function lfreuLista(){ return lfReu.obras.filter(function(o){ return !o.erro; }).slice().sort(function(a,b){ var ca=lfreuOrdem(a)===9, cb=lfreuOrdem(b)===9;
+  return (ca-cb) || (lfreuNoQuadro(b)-lfreuNoQuadro(a)) || (b.pauta.length-a.pauta.length) || (a.nome<b.nome?-1:1); }); }
 function lfreuCor(d){ var a=lfsem(d.alerta||''), u=lfsem(d.urg||''); if(a.indexOf('atras')>=0) return '#C62828'; if(u.indexOf('hoje')>=0) return '#1E5BB8'; return '#222'; }
 function lfreuCurto(t,n){ t=String(t||''); var m=t.match(/^(.{6,}?)(,\s|;\s|\s\(|$)/); t=m?m[1]:t; return t.length>n? t.slice(0,n-1)+'…' : t; }
 function lfreuCk(k){ var e=lfreuEstado(); return e.ck[k]; }
