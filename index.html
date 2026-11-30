@@ -184,6 +184,12 @@ input,textarea{font-size:16px}
 .tabs4{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .tabs4 button{flex:none;padding:8px 13px;border-radius:18px;border:1.5px solid var(--ln);background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:var(--sec)}
 .tabs4 button.on{background:var(--tq);border-color:var(--tq);color:#fff}
+.chip2.arqt{background:#ECEFF1;color:#5F6C76}.arqw .ob{background:#F7F7F7;border-style:dashed}.okver.arqg.on{background:var(--tq2);color:#fff}
+.arqban{background:#ECEFF1;border-radius:12px;padding:10px 12px;font-size:13px;color:#3F4A52;margin-bottom:10px}
+.arqbt{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1.5px solid var(--ln);background:#fff;color:#8A4B00;font:inherit;font-weight:700;font-size:14.5px}
+.arqre{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:none;background:var(--tq2);color:#fff;font:inherit;font-weight:700;font-size:15px}
+.arqdlg{background:#fff;border:1.5px solid #8A4B00;border-radius:16px;padding:16px;margin-top:10px}.arqdlg .t{font-family:Montserrat,sans-serif;font-weight:800;font-size:17px;margin-bottom:6px}.arqdlg p{font-size:14px;color:#3F4A52;line-height:1.4}
+.arqdlg .bt{display:flex;gap:10px;margin-top:12px}.arqdlg .bt button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--ln);background:#fff;font:inherit;font-weight:700}.arqdlg .bt .ar{background:#8A4B00;color:#fff;border-color:#8A4B00}.arqdlg .bt .re{background:var(--tq2);color:#fff;border-color:var(--tq2)}
 .abck{font-size:13px;color:var(--sec)}.abcbig{font-family:Montserrat,sans-serif;font-weight:800;font-size:26px;color:var(--tq2)}.abck2{font-size:13px}
 .abccap{font-size:11.5px;color:var(--sec);text-align:center;margin-top:4px}.abcleg{font-size:12px;color:var(--sec);margin:0 2px 8px}
 .abcch{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;font-weight:800;font-size:12px;font-family:Montserrat,sans-serif;flex:none}
@@ -347,7 +353,7 @@ function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></d
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
 var lfpin = lflerLocal('lf_pin');
 function lfchamar(fn, arg, ok, erro){
-  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='getFotos'||fn==='getAbc') && Array.isArray(arg) ? arg : [arg]);
+  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra') && Array.isArray(arg) ? arg : [arg]);
   var falhou = function(m){ (erro||lfmostrarErro)(m); };
   if (window.LF_DEMO) return LF_DEMO(fn, args, ok, falhou);
   var ctl = ('AbortController' in window) ? new AbortController() : null;
@@ -433,7 +439,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     (lfvemObras()?'<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>':'')+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 30/11 09:00 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 30/11 09:15 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -1033,14 +1039,18 @@ function lfcardObra(o){
   if(s && lfsem(s).indexOf('execu')<0) h+='<span class="chip2 '+lfsitClasse(s)+'">'+lfesc(s)+'</span>';
   if(!isNaN(folga) && lfsem(s).indexOf('conclu')<0) h+='<span class="chip2 '+(folga<0?'at':(folga<=2?'av':'ok2'))+'">'+(folga<0? (-folga)+' dias úteis de atraso' : (folga===0?'sem folga':'folga '+folga+' dias'))+'</span>';
   if(o.abertas) h+='<span class="chip2 '+(o.atrasadas?'at':'nt')+'">'+o.abertas+' demanda'+(o.abertas>1?'s':'')+(o.atrasadas?' · '+o.atrasadas+' atrasada'+(o.atrasadas>1?'s':''):'')+'</span>';
+  if(o.arq) h+='<span class="chip2 arqt">arquivada em '+lfesc(String(o.arq).slice(0,5))+' · só você vê</span>';
   return h+'</button>';
 }
+var lfArqAberto=false, lfArqConf=null;
 function lfdesenharObras(){
   var b=document.getElementById('obBox'); if(!b||!lfObras) return;
-  var os=lfObras.obras.slice().sort(function(a,c){ return lfordemObra(a)-lfordemObra(c) || ((+c.abertas||0)-(+a.abertas||0)) || ((+c.atrasadas||0)-(+a.atrasadas||0)) || (a.nome<c.nome?-1:1); });
+  var arqs=lfObras.obras.filter(function(o){ return o.arq; });
+  var os=lfObras.obras.filter(function(o){ return !o.arq; }).sort(function(a,c){ return lfordemObra(a)-lfordemObra(c) || ((+c.abertas||0)-(+a.abertas||0)) || ((+c.atrasadas||0)-(+a.atrasadas||0)) || (a.nome<c.nome?-1:1); });
   var ativas=os.filter(function(o){ return lfordemObra(o)<9; }), conc=os.filter(function(o){ return lfordemObra(o)===9; });
   var h=ativas.map(lfcardObra).join('');
   if(conc.length){ h+='<button class="okver" style="margin:6px 0 10px" onclick="lfConcAberto=!lfConcAberto;lfdesenharObras()">Concluídas ('+conc.length+') '+(lfConcAberto?'▴':'▾')+'</button>'; if(lfConcAberto) h+=conc.map(lfcardObra).join(''); }
+  if(arqs.length){ h+='<button class="okver arqg'+(lfArqAberto?' on':'')+'" style="margin:6px 0 10px" onclick="lfArqAberto=!lfArqAberto;lfdesenharObras()">🗄 Arquivadas ('+arqs.length+') '+(lfArqAberto?'▴':'▾')+'</button>'; if(lfArqAberto) h+='<div class="arqw">'+arqs.map(lfcardObra).join('')+'</div>'; }
   h+='<div class="foot">Dados das planilhas de demandas · lidos às '+lfesc(lfObras.em||'')+'</div>';
   b.innerHTML=h;
 }
@@ -1060,11 +1070,17 @@ function lfabasObra(d){ var e=d.etapas, fim=(d.historico.length?['Diário']:[]).
 function lfdesenharUmaObra(id){
   var d=lfObraCache[id], box=document.getElementById('oaBox'); if(!d||!box) return;
   var abas=lfabasObra(d), aba=lfObraAba[id]; if(abas.indexOf(aba)<0) aba=abas[0];
-  var h='<div class="tabs4">'+abas.map(function(a){ return '<button class="'+(a===aba?'on':'')+'" onclick="lfObraAba[\''+id+'\']=\''+a+'\';lfdesenharUmaObra(\''+id+'\');window.scrollTo(0,0)">'+a+'</button>'; }).join('')+'</div>';
+  var ob=(lfObras&&lfObras.obras||[]).filter(function(x){return x.id===id;})[0]||{}, arq=ob.arq;
+  var h=(arq?'<div class="arqban">🗄 <b>Obra arquivada em '+lfesc(String(arq).slice(0,5))+'.</b> Só você vê. Para o Lelis e a equipe ela não aparece.</div>':'')+'<div class="tabs4">'+abas.map(function(a){ return '<button class="'+(a===aba?'on':'')+'" onclick="lfObraAba[\''+id+'\']=\''+a+'\';lfdesenharUmaObra(\''+id+'\');window.scrollTo(0,0)">'+a+'</button>'; }).join('')+'</div>';
   if(aba==='Resumo') h+=lfobResumo(d); else if(aba==='Orçamento') h+=lfobOrc(d,id); else if(aba==='Cronograma') h+=lfobCrono(d,id);
   else if(aba==='Demandas') h+=lfobDem(d,id); else if(aba==='Fotos') h+=lfobFotos(d,id); else if(aba==='Curva ABC') h+=lfobAbc(id); else h+=lfobDiario(d);
   var ab=lfAbcCache[id];
   h+='<button class="okver" style="margin-top:14px" id="obAtu" onclick="lfobAtualizar(\''+id+'\')">↻ Atualizar</button><div class="foot">'+(aba==='Curva ABC'?'Aba Despesas da planilha de demandas'+(ab?' · lida às '+lfesc(ab.em||''):'')+' · só Mateus e Lelis veem':'Lido da planilha às '+lfesc(d.em||'')+' · sem valores financeiros')+'</div>';
+  if(lfvemArq()){
+    if(lfArqConf===id) h+='<div class="arqdlg"><div class="t">'+(arq?'Reativar esta obra?':'Arquivar esta obra?')+'</div><p>'+(arq?'Ela volta para a lista de Obras de todo mundo.':'Ela some da lista de Obras para todo mundo (o Lelis deixa de ver). Só você continua vendo, no grupo Arquivadas, e pode reativar quando quiser. Nada é apagado da planilha.')+'</p>'+
+      '<div class="bt"><button onclick="lfArqConf=null;lfdesenharUmaObra(\''+id+'\')">Cancelar</button><button class="'+(arq?'re':'ar')+'" id="arqOk" onclick="lfarquivar(\''+id+'\','+(!arq)+')">'+(arq?'Reativar':'Arquivar')+'</button></div></div>';
+    else h+='<button class="'+(arq?'arqre':'arqbt')+'" onclick="lfArqConf=\''+id+'\';lfdesenharUmaObra(\''+id+'\')">'+(arq?'↩ Reativar obra':'🗄 Arquivar obra')+'</button>';
+  }
   box.innerHTML=h;
   if(aba==='Fotos') lfftCarregar(id);
 }
@@ -1078,6 +1094,14 @@ function lfobAtualizar(id){
 var lfAbcCache={}, lfAbcAberto={}, lfAbcTodos={}, lfAbcCarregando={};
 function lfsemAc(u){ return String(u||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase(); }
 function lfvemAbc(){ return ['MATEUS','LELIS'].indexOf(lfsemAc(lfusuario))>=0; }
+function lfvemArq(){ return lfsemAc(lfusuario)==='MATEUS'; }
+function lfarquivar(id,arquivar){
+  var b=document.getElementById('arqOk'); if(b){ b.disabled=true; b.textContent='Gravando…'; }
+  lfchamar('arquivarObra',[id,arquivar],function(){
+    lfArqConf=null; (lfObras.obras||[]).forEach(function(o){ if(o.id===id) o.arq=arquivar?lfdataBR(lfhojeISO()):''; });
+    lfgravarLocal('lf_obras', JSON.stringify(lfObras)); lfArqAberto=!!arquivar; lftelaObras(true);
+  },function(m){ if(b){ b.disabled=false; b.textContent='Tentar de novo ('+m+')'; } });
+}
 function lfvemObras(){ return ['PATRICIA'].indexOf(lfsemAc(lfusuario))<0; }
 function lfreal(v){ return 'R$ '+Math.round(+v||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
 function lfabcCarregar(id,forcar){
