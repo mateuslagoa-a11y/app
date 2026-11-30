@@ -439,7 +439,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     (lfvemObras()?'<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>':'')+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 30/11 09:15 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 30/11 10:00 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -1104,9 +1104,20 @@ function lfarquivar(id,arquivar){
 }
 function lfvemObras(){ return ['PATRICIA'].indexOf(lfsemAc(lfusuario))<0; }
 function lfreal(v){ return 'R$ '+Math.round(+v||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+// código do item que a planilha transformou em data (ex.: 2.2 virou 02/02) volta a ser "2.2"; junta itens repetidos
+function lfabcCod(c){ c=String(c||'').trim(); var m=c.match(/^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) \d{4}/), ms=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if(m&&ms.indexOf(m[1])>=0) return (+m[2])+'.'+(ms.indexOf(m[1])+1);
+  m=c.match(/^\d{4}-(\d{2})-(\d{2})T/); if(m) return (+m[2])+'.'+(+m[1]);
+  m=c.match(/^(\d{1,2})\/(\d{1,2})\/\d{4}$/); if(m) return (+m[1])+'.'+(+m[2]);
+  return c; }
+function lfabcNorm(r){ if(!r||!r.itens) return r; var mp={}, out=[];
+  r.itens.forEach(function(x){ var c=lfabcCod(x.c), it=mp[c]; if(!it){ it=mp[c]={c:c,s:x.s,v:0,ins:{}}; out.push(it); } if(!it.s) it.s=x.s; it.v+=x.v;
+    (x.ins||[]).forEach(function(z){ var k=z[0]+'\t'+z[1]; it.ins[k]=(it.ins[k]||0)+z[2]; }); });
+  out.forEach(function(it){ it.v=Math.round(it.v*100)/100; it.ins=Object.keys(it.ins).map(function(k){ var p=k.split('\t'); return [p[0],p[1],Math.round(it.ins[k]*100)/100]; }).sort(function(a,b){return b[2]-a[2];}); });
+  r.itens=out.sort(function(a,b){return b.v-a.v;}); return r; }
 function lfabcCarregar(id,forcar){
   if(lfAbcCarregando[id]) return; lfAbcCarregando[id]=1;
-  lfchamar('getAbc',[id,!!forcar],function(r){ lfAbcCarregando[id]=0; lfAbcCache[id]=r; var t=document.getElementById('telaObra'); if(t&&t.dataset.id===id&&lfObraAba[id]==='Curva ABC') lfdesenharUmaObra(id); },
+  lfchamar('getAbc',[id,!!forcar],function(r){ lfAbcCarregando[id]=0; lfAbcCache[id]=lfabcNorm(r); var t=document.getElementById('telaObra'); if(t&&t.dataset.id===id&&lfObraAba[id]==='Curva ABC') lfdesenharUmaObra(id); },
     function(m){ lfAbcCarregando[id]=0; var b=document.getElementById('abcBox'); if(b) b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
 function lfobAbc(id){
