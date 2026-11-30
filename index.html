@@ -1529,9 +1529,10 @@ function lffinLanc(){
   h+='<div class="chips fch">'+filtros.map(function(x){ return '<button class="chip'+(flt===x[0]?' on':'')+'" onclick="lffinFiltro(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>';
   h+='<div class="fsal">'+sel.length+' lançamento'+(sel.length===1?'':'s')+' <b>'+lfmoeda(lfsoma(sel,iv))+'</b></div>';
   if(!sel.length) h+='<div class="fvazio">Nada neste filtro.</div>';
-  else { h+='<div class="rl">'; var ult='';
+  else { h+='<div class="rl">'; var ult='', sdia={}, ndia={};
+    sel.forEach(function(x){ sdia[x[0]]=(sdia[x[0]]||0)+lfnum(x[iv]); ndia[x[0]]=(ndia[x[0]]||0)+1; });
     sel.forEach(function(x){
-      if(x[0]!==ult){ ult=x[0]; var dd=lfdias(hj,x[0]); h+='<div class="fdi'+(x[0]<hj?' neg':'')+'">'+lfdataBR(x[0])+' · '+(dd===0?'hoje':(dd<0?(-dd)+' dia'+(dd===-1?'':'s')+' vencido':lfdiaSemana(x[0])))+'</div>'; }
+      if(x[0]!==ult){ ult=x[0]; var dd=lfdias(hj,x[0]); h+='<div class="fdi'+(x[0]<hj?' neg':'')+'"><span>'+lfdataBR(x[0])+' · '+(dd===0?'hoje':(dd<0?(-dd)+' dia'+(dd===-1?'':'s')+' vencido':lfdiaSemana(x[0])))+'</span><small>'+ndia[x[0]]+(ndia[x[0]]===1?' lançamento · ':' lançamentos · ')+lfmoeda(sdia[x[0]])+'</small></div>'; }
       var tit=rec?x[1]:x[1], sub=rec?lfcurto(x[2]):(x[2]+' · '+lfcurto(String(x[3]).replace(/\s*\(.*$/,'')));
       h+='<div class="fl"><span><b>'+lfesc(tit)+'</b><em>'+lfesc(sub)+' · lanç. '+lfesc(x[rec?3:4])+'</em></span><i>'+lfmoeda(lfnum(x[iv]))+'</i></div>';
     }); h+='</div>'; }
