@@ -1224,7 +1224,8 @@ function lfobCrono(d,id){
 function lfdemTitulo(t){ t=String(t||''); var m=t.match(/^(.{10,160}?)(\.\s|:\s|\s\d{2}\/\d{2}[\s(:])/); return (m?m[1]:t.slice(0,140)).replace(/[.:]\s*$/,''); }
 function lfdemUltima(t){ t=String(t||''); var re=/(\d{2}\/\d{2}(?:\/\d{4})?\s*(?:\([^)]*\))?\s*:)/g, last=-1, m; while((m=re.exec(t))) last=m.index; return last>20? t.slice(last).slice(0,220)+(t.length-last>220?'…':'') : ''; }
 function lfobDem(d,id){
-  var todas=d.demandas.filter(function(x){return x.t;}), ab=todas.filter(function(x){ return x.st!=='Feita'; }), fe=todas.filter(function(x){ return x.st==='Feita'; });
+  var mq=(lfDemTeste[id]&&lfDemTeste[id].marcas)||{}, mf=function(x){ return x.st!=='Feita' && !!mq[x.id]; };
+  var todas=d.demandas.filter(function(x){return x.t;}), ab=todas.filter(function(x){ return x.st!=='Feita'; }), fe=todas.filter(function(x){ return x.st==='Feita'; }), nab=ab.filter(function(x){ return !mf(x); }).length;
   var perH='';
   if(lfDemFiltro==='feitas'){
     var r=lfDemPer.ref?new Date(lfDemPer.ref):lfhojeD(), pi, pf, rot;
@@ -1238,13 +1239,15 @@ function lfobDem(d,id){
       '<div class="dias" style="justify-content:center">'+[['dia','Dia'],['semana','Semana'],['mes','Mês'],['tudo','Tudo']].map(function(m){ return '<button class="'+(lfDemPer.modo===m[0]?'on':'')+'" onclick="lfDemPer={modo:\''+m[0]+'\',ref:null};lfdesenharUmaObra(\''+id+'\')">'+m[1]+'</button>'; }).join('')+'</div>';
   }
   var lista = lfDemFiltro==='feitas'? fe.slice().sort(function(a,b){ return (lfdBR(b.concl)||0)-(lfdBR(a.concl)||0); }) : (lfDemFiltro==='todas'? todas.slice().reverse() : ab);
-  if(lfDemFiltro==='abertas') lista=lista.slice().sort(function(a,b){ return (/atras/i.test(b.alerta)?1:0)-(/atras/i.test(a.alerta)?1:0) || (lfdBR(a.prazo)||9e15)-(lfdBR(b.prazo)||9e15); });
+  if(lfDemFiltro==='abertas') lista=lista.slice().sort(function(a,b){ return (mf(a)?1:0)-(mf(b)?1:0) || (/atras/i.test(b.alerta)?1:0)-(/atras/i.test(a.alerta)?1:0) || (lfdBR(a.prazo)||9e15)-(lfdBR(b.prazo)||9e15); });
+  var qdF=function(x){ if(mf(x)){ var h=String(mq[x.id].hora||'').match(/(\d{2})\/(\d{2})(?:\s+(\d{2}):(\d{2}))?/); return h? +new Date(lfhojeD().getFullYear(),+h[2]-1,+h[1],+(h[3]||0),+(h[4]||0)) : 0; } return +(lfdBR(x.concl)||0); };
+  if(lfDemFiltro==='todas') lista=lista.filter(function(x){ return x.st!=='Feita' && !mf(x); }).concat(lista.filter(function(x){ return x.st==='Feita' || mf(x); }).sort(function(a,b){ return qdF(b)-qdF(a); }));
   var bt=function(k,t){ return '<button class="'+(lfDemFiltro===k?'on':'')+'" onclick="lfDemFiltro=\''+k+'\';lfdesenharUmaObra(\''+id+'\')">'+t+'</button>'; };
-  var h='<div class="dias">'+bt('abertas','Abertas ('+ab.length+')')+bt('feitas','Feitas')+bt('todas','Todas')+'</div>'+perH;
+  var h='<div class="dias">'+bt('abertas','Abertas ('+nab+')')+bt('feitas','Feitas')+bt('todas','Todas')+'</div>'+perH;
   if(!lista.length) return h+'<div class="vazio2">Nenhuma demanda aqui.</div>';
   h+='<div class="box">';
   lista.forEach(function(x){ var k='d'+x.id, aberto=(lfObraAberto[id]||{})[k];
-    var st = x.st==='Feita'?'Feita':(/atras/i.test(x.alerta)?'Atrasada':x.st), cl = st==='Feita'?'ok2':(st==='Atrasada'||x.st==='Travada'?'at':(x.st==='Em andamento'?'av':'nt'));
+    var st = (x.st==='Feita'||mf(x))?'Feita':(/atras/i.test(x.alerta)?'Atrasada':x.st), cl = st==='Feita'?'ok2':(st==='Atrasada'||x.st==='Travada'?'at':(x.st==='Em andamento'?'av':'nt'));
     var ult=lfdemUltima(x.t);
     h+='<div class="dm" onclick="(lfObraAberto[\''+id+'\']||(lfObraAberto[\''+id+'\']={}))[\''+k+'\']='+(!aberto)+';lfdesenharUmaObra(\''+id+'\')" style="cursor:pointer"><div class="h"><span class="chip2 '+cl+'" style="margin:0">'+lfesc(st)+'</span><span>'+lfesc(x.resp||'-')+(x.prazo?' · prazo '+lfesc(lfcurtaData(x.prazo)):'')+(x.st==='Feita'&&x.concl?' · feita '+lfesc(lfcurtaData(x.concl)):'')+' · nº '+lfesc(x.id)+'</span></div>'+
       '<div class="t">'+lfesc(lfdemTitulo(x.t))+'</div>'+
@@ -1269,7 +1272,7 @@ function lfdemCarregarMarcas(id){ lfchamar('getMarcasDem',id,function(r){ lfDemT
 function lfdemAcao(id,x){
   var t=lfDemTeste[id]; if(!t||!t.aba||x.st==='Feita') return '';
   var m=t.marcas&&t.marcas[x.id];
-  if(m) return '<div class="fok" onclick="event.stopPropagation()"><span>✓ Feita (teste) · '+lfesc(lfnomeBonito(m.quem))+(m.hora?', '+lfesc(m.hora):'')+'</span><a onclick="lfdemConfirmar(\''+id+'\',\''+lfesc(x.id)+'\',false)">desfazer</a></div>';
+  if(m) return '<div class="fok" onclick="event.stopPropagation()"><span>✓ Feita · '+lfesc(lfnomeBonito(m.quem))+(m.hora?', '+lfesc(m.hora):'')+'</span><a onclick="lfdemConfirmar(\''+id+'\',\''+lfesc(x.id)+'\',false)">desfazer</a></div>';
   return '<div class="fb" onclick="event.stopPropagation()"><button onclick="lfdemConfirmar(\''+id+'\',\''+lfesc(x.id)+'\',true)">✓ Feita</button></div>';
 }
 function lfdemConfirmar(id,did,marcar){
@@ -1277,7 +1280,6 @@ function lfdemConfirmar(id,did,marcar){
   var o=document.createElement('div'); o.className='ov'; o.id='lfOv'; o.onclick=function(e){ if(e.target===o) o.remove(); };
   o.innerHTML='<div class="sh"><h3>'+(marcar?'Marcar como feita?':'Desfazer o "Feita"?')+'</h3><p><b>'+lfesc(lfdemTitulo(x.t))+'</b></p>'+
     '<p style="font-size:13px;color:var(--sec)">'+(marcar?'Grava Status "Feita", a data de hoje e "marcado por '+lfesc(lfnomeBonito(lfusuario))+'" no fim do texto. Se estiver no quadro do dia, marca o ✓ lá também.':'Volta a demanda para o status que tinha antes e tira o ✓ do quadro do dia.')+'</p>'+
-    '<div class="tst">Em teste: grava só nas cópias de teste, não na planilha real da obra.</div>'+
     '<div class="bt"><button class="c1" onclick="document.getElementById(\'lfOv\').remove()">Cancelar</button><button class="c2" id="lfOvOk">'+(marcar?'✓ Marcar feita':'Desfazer')+'</button></div><div class="err" id="lfOvErr" style="display:none;margin-top:10px"></div></div>';
   document.body.appendChild(o);
   document.getElementById('lfOvOk').onclick=function(){ var b=this; b.disabled=true; b.textContent='Gravando…';
