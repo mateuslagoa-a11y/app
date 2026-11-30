@@ -260,6 +260,49 @@ input,textarea{font-size:16px}
 .fgr{display:flex;gap:6px;margin:10px 0 2px}.fgr div{flex:1;background:var(--cl);border-radius:10px;padding:7px 8px}.fgr span{display:block;font-size:11px;color:var(--sec)}.fgr b{font-family:Montserrat,sans-serif;font-size:14px}
 .fbar{display:block;height:5px;background:#e8edf0;border-radius:3px;margin:5px 0 2px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--tq)}
 .fant{display:block;font-style:normal;font-size:11.5px;color:var(--sec);font-weight:400}
+/* Tema de Natal: só vale com body.lfnatal */
+body.lfnatal,body.lfnatal .app{background:linear-gradient(180deg,#0B2E22 0%,#0F3B2C 55%,#123F33 100%)}
+body.lfnatal .app{position:relative;overflow:hidden}
+body.lfnatal .body{padding-bottom:120px;position:relative;z-index:2}
+body.lfnatal .hello{color:#fff}body.lfnatal .sub{color:#CFE3D8}body.lfnatal .sub a{color:#F3D77A!important}
+body.lfnatal .foot,body.lfnatal .foot a{color:#A9C4B6!important}
+body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:relative;z-index:2}
+.ngar{margin:-3px 0 0;position:relative;z-index:6;height:58px}
+.ngar .l1{animation:lfnpisca 1.2s steps(1) infinite}.ngar .l2{animation:lfnpisca 1.2s steps(1) -.6s infinite}
+@keyframes lfnpisca{0%{opacity:1}50%{opacity:.18}}
+.nneve{position:fixed;top:0;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;pointer-events:none;z-index:1;overflow:hidden}
+.nneve span{position:absolute;top:-20px;color:#fff;line-height:1;animation:lfncai linear infinite}
+@keyframes lfncai{from{transform:translateY(0) rotate(0)}to{transform:translateY(105vh) rotate(200deg)}}
+.nbase{position:absolute;left:0;bottom:0;width:100%;height:120px;z-index:1;pointer-events:none}
+.nfk{position:absolute;pointer-events:none;line-height:1;color:#fff}
+.nbanner{position:relative;overflow:hidden;border-radius:18px;margin:34px 0 4px;height:148px;border:1.5px solid #D9B54A;display:block;width:100%;text-align:left;font:inherit;cursor:pointer;padding:0;color:inherit;background:radial-gradient(circle at 75% 20%,#1E5A44 0,#0E3A2B 70%)}
+.nbanner .tx{position:absolute;left:16px;top:10px;z-index:3;width:64%}
+.nbanner h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:38px;line-height:1;white-space:nowrap;color:#F3D77A;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.nbanner .tree{position:absolute;right:2px;bottom:-3px;z-index:2;transform:scale(.72);transform-origin:bottom right}
+.nbanner .chao{position:absolute;left:0;bottom:0;width:100%;height:16px;z-index:1}
+.placa{position:relative;display:inline-block;margin-top:20px;transform:rotate(-2deg)}
+.placa .co{position:absolute;top:-24px;width:3px;height:28px;background:repeating-linear-gradient(180deg,#E8D7A8 0 3px,#B89A5A 3px 5px);border-radius:2px}
+.placa .co.e{left:22px;transform:rotate(14deg)}.placa .co.d{right:22px;transform:rotate(-14deg)}
+.placa .tb{position:relative;display:block;padding:8px 14px;border-radius:7px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,#B5793F,#8A5226 60%,#73431D);border:2px solid #5A3214;box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.placa .tb:before{content:'';position:absolute;left:-3px;right:-3px;top:-7px;height:10px;background:#fff;border-radius:8px 10px 6px 9px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.placa .tb:after{content:'';position:absolute;left:18px;top:1px;width:22px;height:9px;background:#fff;border-radius:0 0 10px 10px}
+.placa .tt{font-family:Montserrat,sans-serif;font-weight:800;font-size:12.5px;color:#FFE9B0;text-shadow:0 1px 0 #4A2A10;letter-spacing:.2px;white-space:nowrap}
+.placa .pr{position:absolute;right:-9px;top:-14px;font-size:20px;transform:rotate(14deg)}
+.nhero{position:relative;overflow:hidden;border-radius:20px;padding:18px 18px 20px;background:radial-gradient(circle at 80% 10%,#1E5A44 0,#0E3A2B 75%);border:1.5px solid #D9B54A;color:#E8F1EC;margin-top:6px}
+.nhero h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:50px;color:#F3D77A;line-height:1.05}
+.nhero p{font-size:14.5px;line-height:1.45;margin-top:6px;position:relative;z-index:2}
+.ntiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.ntl{background:#fff;border-radius:16px;padding:12px 12px 13px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ntl i{font-style:normal;font-size:20px}
+.ntl b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:27px;color:#0E7C89;line-height:1.1;margin-top:4px}
+.ntl span{font-size:12.5px;color:#5F6C76;line-height:1.25;display:block}
+.ndest{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ndest .dl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9a7a20}
+.ndest .dn{font-family:Montserrat,sans-serif;font-weight:800;font-size:19px;margin-top:3px}
+.ndest .eq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ndest .eq span{background:#dff2f4;color:#0E7C89;font-weight:700;font-size:13px;border-radius:999px;padding:5px 10px}
+.ndest .dt{font-size:13px;color:#5F6C76;margin-top:8px}
+.nfim{text-align:center;color:#E8F1EC;margin:22px 0 8px}.nfim .sc{font-family:'Great Vibes',cursive;font-size:44px;color:#F3D77A;line-height:1}.nfim p{font-size:15px;margin-top:2px}.nfim b{display:block;margin-top:10px;font-family:Montserrat,sans-serif;color:#fff;font-size:14px}
+.nnota{font-size:11px;color:#A9C4B6;text-align:center;margin:14px 8px 0}
 </style>
 </head>
 <body>
@@ -288,7 +331,7 @@ function lftopo(titulo, sub, voltar){
   return '<div class="top">'+(voltar?'<button class="back" onclick="'+voltar+'" aria-label="Voltar">‹</button>':'')+
     '<img src="'+LOGO+'" alt="Lagoa Forte" onclick="lftelaInicio()" title="Tela inicial"><div><div class="t">'+lfesc(titulo)+'</div><div class="s">'+lfesc(sub||'')+'</div></div></div>';
 }
-function lfrender(html){ try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){} document.getElementById('app').innerHTML = html; try{ window.scrollTo(0,0); var b=document.querySelector('.body'); if(b) b.scrollTop=0; }catch(e){} }
+function lfrender(html){ try{ document.body.classList.remove('lfnatal'); }catch(e){} try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){} document.getElementById('app').innerHTML = html; try{ window.scrollTo(0,0); var b=document.querySelector('.body'); if(b) b.scrollTop=0; }catch(e){} }
 function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></div>'+lfesc(msg||'Carregando…')+'</div>'); }
 
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
@@ -380,10 +423,11 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     '<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>'+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 28/11 09:31 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 30/11 08:30 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
+  if(lfnatalAtivo()) lfnatalInicio();
 }
 function lftrocarUsuario(){ lfusuario=null; lfpin=''; lfFin=null; lfgravarLocal('lf_fin',''); lfgravarLocal('lf_usuario',''); lfgravarLocal('lf_pin',''); lftelaQuem(); }
 
@@ -1243,6 +1287,76 @@ if (location.search.indexOf('demo')>=0) {
     return runner(function(){},function(){});
   })()}};
 }
+/* ---------- Tema de Natal (liga sozinho de 14/12/2026 a 06/01/2027; prévia: ?natal=1) ---------- */
+function lfnatalAtivo(){
+  try { if (/[?&]natal=1/.test(location.search)) return true; } catch(e){}
+  var d=new Date(), n=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  return n>=20261214 && n<=20270106;
+}
+var lfNatalSd=7;
+function lfnR(){ lfNatalSd=(lfNatalSd*9301+49297)%233280; return lfNatalSd/233280; }
+var LF_NATAL_DEFS='<defs><radialGradient id="ngr" cx=".35" cy=".35"><stop offset="0" stop-color="#F0645A"/><stop offset=".7" stop-color="#B3221A"/><stop offset="1" stop-color="#7A120D"/></radialGradient>'+
+ '<radialGradient id="ngg" cx=".35" cy=".35"><stop offset="0" stop-color="#FFF0B0"/><stop offset=".6" stop-color="#D9AE36"/><stop offset="1" stop-color="#8E6A12"/></radialGradient>'+
+ '<radialGradient id="ngb" cx=".35" cy=".35"><stop offset="0" stop-color="#8FD3E0"/><stop offset=".6" stop-color="#18A0B0"/><stop offset="1" stop-color="#0B5E68"/></radialGradient>'+
+ '<radialGradient id="nglow"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="ntr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E8B4E"/><stop offset="1" stop-color="#0E4A27"/></linearGradient></defs>';
+function lfnBola(x,y,r,c){ return '<line x1="'+x+'" y1="'+(y-r-6)+'" x2="'+x+'" y2="'+(y-r)+'" stroke="#C9A227" stroke-width="1"/><rect x="'+(x-r*.35)+'" y="'+(y-r-3)+'" width="'+(r*.7)+'" height="4" rx="1" fill="#D9B54A"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#ng'+c+')"/><ellipse cx="'+(x-r*.35)+'" cy="'+(y-r*.35)+'" rx="'+(r*.28)+'" ry="'+(r*.18)+'" fill="#fff" opacity=".55" transform="rotate(-35 '+(x-r*.35)+' '+(y-r*.35)+')"/>'; }
+function lfnGuirlanda(){
+  lfNatalSd=7; var W=390,H=58,sag=18,sw=3,seg=W/sw,s='',L='',O='',i,n,k;
+  var verdes=['#0E4A27','#16603A','#1F7A43','#2C8F52','#0B3B1F'];
+  for(i=0;i<=W;i+=2){ var y=6+Math.sin(Math.PI*((i%seg)/seg))*sag; for(n=0;n<4;n++){ var a=lfnR()*Math.PI*2,l=6+lfnR()*8; s+='<line x1="'+i+'" y1="'+y.toFixed(1)+'" x2="'+(i+Math.cos(a)*l).toFixed(1)+'" y2="'+(y+Math.sin(a)*l*.8).toFixed(1)+'" stroke="'+verdes[(lfnR()*5)|0]+'" stroke-width="'+(1.4+lfnR()*1.2).toFixed(1)+'" stroke-linecap="round"/>'; } }
+  for(i=0;i<W;i+=26){ var yy=6+Math.sin(Math.PI*((i%seg)/seg))*sag, c=['#FF5A4A','#FFD23F','#5BE08A','#5AB8FF'][(i/26|0)%4];
+    L+='<g class="lz '+((i/26|0)%2?'l2':'l1')+'"><circle cx="'+(i+8)+'" cy="'+(yy+7).toFixed(1)+'" r="9" fill="'+c+'" opacity=".35"/><ellipse cx="'+(i+8)+'" cy="'+(yy+8).toFixed(1)+'" rx="3.2" ry="4.4" fill="'+c+'"/></g>'; }
+  for(k=0;k<=sw;k++){ var x=k*seg; O+='<g transform="translate('+x+',8)"><path d="M0 0 C-14 -10 -16 8 0 2 C16 8 14 -10 0 0Z" fill="#C8241B" stroke="#8E120C" stroke-width=".8"/><path d="M0 2 L-6 18 L-2 16 L0 19 Z M0 2 L6 18 L2 16 L0 19Z" fill="#B3221A"/><circle r="3" fill="#E0342A"/></g>';
+    if(k<sw){ var mx=x+seg/2,my=6+sag; O+=lfnBola(mx,my+22,8,k%2?'g':'r')+lfnBola(mx-22,my+12,5.5,'g')+lfnBola(mx+22,my+14,5.5,k%2?'r':'b'); } }
+  return '<div class="ngar"><svg width="100%" height="'+H+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="display:block">'+LF_NATAL_DEFS+s+L+O+'</svg></div>';
+}
+function lfnArvore(){
+  var t='<svg width="150" height="170" viewBox="0 0 150 170">'+LF_NATAL_DEFS+'<circle cx="75" cy="18" r="26" fill="url(#nglow)"/><rect x="68" y="138" width="14" height="14" fill="#6B3E1E"/>';
+  [[75,22,40,70],[75,48,54,102],[75,78,66,140]].forEach(function(p){ t+='<path d="M'+p[0]+' '+p[1]+' L'+(p[0]+p[2])+' '+p[3]+' Q'+p[0]+' '+(p[3]+10)+' '+(p[0]-p[2])+' '+p[3]+' Z" fill="url(#ntr)"/>'; });
+  t+='<path d="M48 66 Q75 80 104 62 M36 98 Q75 116 116 94 M24 134 Q75 152 132 130" stroke="#E8C860" stroke-width="2" fill="none"/>';
+  [[62,56,'r'],[90,60,'b'],[52,90,'g'],[80,96,'r'],[104,86,'g'],[40,124,'r'],[66,128,'b'],[96,126,'g'],[118,122,'r']].forEach(function(p){ t+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="url(#ng'+p[2]+')"/>'; });
+  t+='<path d="M75 2 l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5-9.4-5-9.4 5 1.8-10.5-7.7-7.5 10.6-1.5z" fill="#FFE07A" stroke="#C9A227" stroke-width="1.2"/>';
+  t+='<g transform="translate(14,140)"><rect width="30" height="24" fill="#C8241B"/><rect x="12" width="6" height="24" fill="#E8C860"/><rect y="9" width="30" height="5" fill="#E8C860"/><path d="M15 0 C6 -10 0 -2 15 0 C30 -2 24 -10 15 0" fill="#E8C860"/></g>';
+  t+='<g transform="translate(104,146)"><rect width="26" height="18" fill="#18A0B0"/><rect x="10" width="5" height="18" fill="#fff"/><path d="M12.5 0 C4 -8 0 -1 12.5 0 C25 -1 21 -8 12.5 0" fill="#fff"/></g>';
+  t+='<g transform="translate(86,152)"><rect width="18" height="13" fill="#E8C860"/><rect x="7" width="4" height="13" fill="#C8241B"/></g>';
+  return t+'</svg>';
+}
+function lfnFlocos(n,x0,x1,y0,y1,op){ var s=''; for(var i=0;i<n;i++){ s+='<span class="nfk" style="left:'+(x0+lfnR()*(x1-x0)).toFixed(1)+'%;top:'+(y0+lfnR()*(y1-y0)).toFixed(1)+'%;font-size:'+(7+lfnR()*9).toFixed(1)+'px;opacity:'+(op+lfnR()*.4).toFixed(2)+'">❄</span>'; } return s; }
+function lfnNeve(){ // neve caindo (fica atrás dos botões)
+  var s='<div class="nneve">'; for(var i=0;i<36;i++){ var d=9+lfnR()*10; s+='<span style="left:'+(lfnR()*100).toFixed(1)+'%;font-size:'+(8+lfnR()*9).toFixed(1)+'px;opacity:'+(.3+lfnR()*.5).toFixed(2)+';animation-duration:'+d.toFixed(1)+'s;animation-delay:-'+(lfnR()*d).toFixed(1)+'s">❄</span>'; } return s+'</div>'; }
+function lfnChao(){ var b='<svg class="nbase" viewBox="0 0 390 120" preserveAspectRatio="none">';
+  [[20,60],[60,40],[330,55],[365,38],[300,30]].forEach(function(p){ b+='<path d="M'+p[0]+' '+(90-p[1])+' l'+(p[1]*.35)+' '+p[1]+' h-'+(p[1]*.7)+'z" fill="#0A2A1E"/>'; });
+  return b+'<path d="M0 86 Q100 70 200 84 T390 78 V120 H0Z" fill="#E9F1F4"/><path d="M0 98 Q120 88 240 98 T390 94 V120 H0Z" fill="#fff"/></svg>'; }
+function lfnLigar(){
+  document.body.classList.add('lfnatal');
+  if(!document.getElementById('nfonte')){ var lk=document.createElement('link'); lk.id='nfonte'; lk.rel='stylesheet'; lk.href='https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap'; document.head.appendChild(lk); }
+  var app=document.getElementById('app'), top=app.querySelector('.top');
+  if(top) top.insertAdjacentHTML('afterend', lfnGuirlanda());
+  app.insertAdjacentHTML('afterbegin', lfnNeve());
+  app.insertAdjacentHTML('beforeend', lfnChao());
+}
+function lfnatalInicio(){
+  lfnLigar(); lfNatalSd=11;
+  var f=document.querySelector('#app .foot'); if(!f) return;
+  f.insertAdjacentHTML('beforebegin','<button class="nbanner" onclick="lftelaNosso2026()">'+lfnFlocos(10,2,98,4,80,.35)+
+    '<div class="tx"><h2>Feliz Natal</h2><span class="placa"><i class="co e"></i><i class="co d"></i><span class="tb"><span class="tt">Veja como foi nosso 2026 ›</span></span><span class="pr">🎁</span></span></div>'+
+    '<svg class="chao" viewBox="0 0 390 26" preserveAspectRatio="none"><path d="M0 14 Q90 0 190 12 T390 8 V26 H0Z" fill="#F4F8FA"/></svg><div class="tree">'+lfnArvore()+'</div></button>');
+}
+function lftelaNosso2026(){
+  var tiles=[['🏗️','21','obras trabalhadas no ano'],['✨','8','obras novas começadas'],['🧾','1.955','pagamentos feitos'],['📦','484','ordens de compra'],['🤝','189','fornecedores e parceiros'],['🔨','24','empreiteiros na obra*'],['⏱️','3.763','horas da equipe LF*'],['✅','168','demandas concluídas*']];
+  var eq=['Dalton','Felipe Arthur','Fernando','Jaime','Jonathas','Márcio','Timóteo'];
+  lfNatalSd=13;
+  var h=lftopo('Nosso 2026','Retrospectiva Lagoa Forte','lftelaInicio()')+'<div class="body">'+
+    '<div class="nhero">'+lfnFlocos(10,60,98,2,28,.3)+'<h1>Feliz Natal!</h1><p>2026 foi um ano de muito trabalho e muitas entregas. Obrigado a cada um que vestiu a camisa da Lagoa Forte. Olha só o que a gente fez junto:</p></div>'+
+    '<div class="ntiles">'+tiles.map(function(t){ return '<div class="ntl"><i>'+t[0]+'</i><b>'+t[1]+'</b><span>'+t[2]+'</span></div>'; }).join('')+'</div>'+
+    '<div class="ndest"><div class="dl">🏆 Obra com mais movimento</div><div class="dn">Casas José Ribeiro</div></div>'+
+    '<div class="ndest"><div class="dl">💪 Nossa equipe de campo</div><div class="eq">'+eq.map(function(n){ return '<span>'+n+'</span>'; }).join('')+'</div><div class="dt">Obrigado por cada dia de obra!</div></div>'+
+    '<div class="nfim"><div class="sc">Boas festas</div><p>e um 2027 de muitas obras!</p><b>Mateus e equipe Lagoa Forte</b></div>'+
+    '<div class="nnota">* Contado desde que começamos a anotar (horas e empreiteiros desde setembro, demandas desde outubro).</div></div>';
+  lfrender(h); lfnLigar();
+}
+
 lfiniciar();
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch(e){} }
 /* ---------- Financeiro (só para o Mateus; o servidor também confere) ---------- */
