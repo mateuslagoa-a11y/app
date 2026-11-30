@@ -439,7 +439,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     (lfvemObras()?'<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>':'')+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 30/11 10:00 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 30/11 10:05 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -1073,7 +1073,7 @@ function lfdesenharUmaObra(id){
   var ob=(lfObras&&lfObras.obras||[]).filter(function(x){return x.id===id;})[0]||{}, arq=ob.arq;
   var h=(arq?'<div class="arqban">🗄 <b>Obra arquivada em '+lfesc(String(arq).slice(0,5))+'.</b> Só você vê. Para o Lelis e a equipe ela não aparece.</div>':'')+'<div class="tabs4">'+abas.map(function(a){ return '<button class="'+(a===aba?'on':'')+'" onclick="lfObraAba[\''+id+'\']=\''+a+'\';lfdesenharUmaObra(\''+id+'\');window.scrollTo(0,0)">'+a+'</button>'; }).join('')+'</div>';
   if(aba==='Resumo') h+=lfobResumo(d); else if(aba==='Orçamento') h+=lfobOrc(d,id); else if(aba==='Cronograma') h+=lfobCrono(d,id);
-  else if(aba==='Demandas') h+=lfobDem(d,id); else if(aba==='Fotos') h+=lfobFotos(d,id); else if(aba==='Curva ABC') h+=lfobAbc(id); else h+=lfobDiario(d);
+  else if(aba==='Demandas') h+=lfobDem(d,id); else if(aba==='Fotos') h+=lfobFotos(d,id); else if(aba==='Curva ABC') h+=lfobAbc(id,d); else h+=lfobDiario(d);
   var ab=lfAbcCache[id];
   h+='<button class="okver" style="margin-top:14px" id="obAtu" onclick="lfobAtualizar(\''+id+'\')">↻ Atualizar</button><div class="foot">'+(aba==='Curva ABC'?'Aba Despesas da planilha de demandas'+(ab?' · lida às '+lfesc(ab.em||''):'')+' · só Mateus e Lelis veem':'Lido da planilha às '+lfesc(d.em||'')+' · sem valores financeiros')+'</div>';
   if(lfvemArq()){
@@ -1120,8 +1120,11 @@ function lfabcCarregar(id,forcar){
   lfchamar('getAbc',[id,!!forcar],function(r){ lfAbcCarregando[id]=0; lfAbcCache[id]=lfabcNorm(r); var t=document.getElementById('telaObra'); if(t&&t.dataset.id===id&&lfObraAba[id]==='Curva ABC') lfdesenharUmaObra(id); },
     function(m){ lfAbcCarregando[id]=0; var b=document.getElementById('abcBox'); if(b) b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
-function lfobAbc(id){
+function lfobAbc(id,d){
   var r=lfAbcCache[id];
+  // nome do item: se a aba Despesas veio vazia ou com erro (#REF!), usa o nome da aba Etapas
+  if(r&&r.itens&&d&&d.etapas&&d.etapas.itens){ var nm={}; d.etapas.itens.forEach(function(it){ nm[String(it.i).trim()]=it.d; });
+    r.itens.forEach(function(x){ if((!x.s||/^#/.test(x.s))&&x.c!=='G') x.s=nm[x.c]||''; }); }
   if(!r){ lfabcCarregar(id,false); return '<div id="abcBox"><div class="loading" style="min-height:160px"><div class="spin"></div>Somando as despesas da obra…</div></div>'; }
   if(!r.itens||!r.itens.length) return '<div id="abcBox" class="card" style="margin:0">Esta obra ainda não tem despesas ligadas aos itens do orçamento na aba Despesas da planilha de demandas.</div>';
   var tot=r.total||1, acc=0, its=r.itens.map(function(x){ var ant=acc; acc+=x.v/tot*100; return {x:x,p:x.v/tot*100,acc:acc,cl:ant<80?'A':(ant<95?'B':'C')}; });
