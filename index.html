@@ -319,6 +319,51 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .ndest .dt{font-size:13px;color:#5F6C76;margin-top:8px}
 .nfim{text-align:center;color:#E8F1EC;margin:22px 0 8px}.nfim .sc{font-family:'Great Vibes',cursive;font-size:44px;color:#F3D77A;line-height:1}.nfim p{font-size:15px;margin-top:2px}.nfim b{display:block;margin-top:10px;font-family:Montserrat,sans-serif;color:#fff;font-size:14px}
 .nnota{font-size:11px;color:#A9C4B6;text-align:center;margin:14px 8px 0}
+
+/* relatório e recibos A4 (01/12) */
+.pgdica{font-size:13px;color:var(--sec);margin:8px 2px 12px}
+.pgs{width:794px;transform-origin:0 0}
+.pg{width:210mm;min-height:297mm;background:#fff;margin:0 0 14px;box-shadow:0 1px 6px rgba(0,0,0,.18);color:#282828;font-family:Helvetica,Arial,sans-serif;position:relative;overflow:hidden}
+.pg.rel{padding:7mm 12mm 14mm}
+.rcab{display:flex;gap:6mm;align-items:center;border-bottom:1.4pt solid #18A0B0;padding-bottom:3mm;margin-bottom:3mm}
+.rcab img{height:17mm}.rtit{font-size:14pt;font-weight:700}.rsub{font-size:8.5pt;color:#5F6C76;margin-top:1mm}.rsub2{font-size:7.5pt;color:#5F6C76;margin-top:.8mm}
+.rcards{display:flex;border:.4pt solid #D5DDE3;margin-bottom:1mm}.rcards div{flex:1;border-top:2.2pt solid #282828;padding:1.2mm 2mm;border-right:.4pt solid #D5DDE3}.rcards div.t{border-top-color:#0E7C89}
+.rcards span{display:block;font-size:6.3pt;font-weight:700;color:#3F4A52}.rcards b{font-size:11pt}.rcards small{font-size:6.5pt;color:#5F6C76;font-weight:700}
+.pg h4{font-size:8.5pt;margin:2.6mm 0 1mm}
+.pg table{width:100%;border-collapse:collapse;font-size:6.8pt}
+.pg th{background:#CDD3D8;font-size:6.3pt;text-align:left;padding:.55mm 1mm;border-bottom:.7pt solid #A9B2B9}
+.pg td{padding:.55mm 1mm}.pg tr:nth-child(odd) td{background:#F3F6F8}
+.pg .d{text-align:right}.pg .c{text-align:center}.pg tr.tot td{background:#0E7C89;color:#fff;font-weight:700}
+.pg table.dd td{font-size:6.4pt}.pg .fal{color:#C62828}
+.rnota{font-size:6.5pt;color:#5F6C76;margin-top:2mm}
+.rrod{position:absolute;left:12mm;right:12mm;bottom:5mm;border-top:.6pt solid #D5DDE3;padding-top:1mm;display:flex;justify-content:space-between;font-size:6.5pt;color:#5F6C76}
+.pg.recs{padding:0}
+.rec{height:99mm;padding:5mm 11mm 0;border-bottom:.4pt dashed #A9B2B9;overflow:hidden}
+.rec:nth-child(3){border-bottom:none}
+.rc1{display:flex;align-items:center;gap:4mm;border-bottom:1pt solid #18A0B0;padding-bottom:2mm;margin-bottom:3.2mm}
+.rc1 img{height:12mm}.rc1>div:nth-child(2){flex:1}
+.rct{font-size:17pt;font-weight:700}.rct span{font-size:9.5pt;font-weight:400;color:#5F6C76;margin-left:3mm}.rce{font-size:8pt;color:#5F6C76}
+.rcv{background:#0E7C89;color:#fff;font-weight:700;font-size:16pt;border-radius:1.5mm;width:52mm;height:11mm;display:flex;align-items:center;justify-content:flex-end;padding-right:3mm}
+.rcv.b{background:#fff;color:#282828;border:.8pt solid #0E7C89;justify-content:flex-start;padding-left:3mm;font-size:13pt}
+.rcl{display:flex;align-items:flex-end;min-height:7.4mm}.rcl i{font-style:normal;font-size:9.2pt;color:#3F4A52;width:32mm;flex:none;padding-bottom:1mm}
+.rcl b{flex:1;font-size:11pt;border-bottom:.4pt solid #9AA5AE;padding:0 0 .6mm 1mm;min-height:5mm}
+.rcl.sem b{border-bottom:none}.rcl.ass b{border-bottom:.6pt solid #282828}.rcl.ass{min-height:10.5mm}
+.rit{margin:0 0 0 31mm;width:calc(100% - 31mm)!important;border-collapse:collapse}
+.rit td{font-size:10pt!important;padding:1.2mm 2mm!important}.rit tr:nth-child(odd) td{background:#EEF2F4!important}.rit tr:nth-child(even) td{background:#fff!important}
+.rit .h{text-align:right;color:#5F6C76;width:18mm}.rit .v{text-align:right;font-weight:700;width:30mm;white-space:nowrap}
+.rpres{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4mm}.rpres i{font-style:normal;font-size:9.2pt;color:#3F4A52}.rpres span{font-size:10.2pt}
+ .rcl2{display:flex;gap:4mm} .rcl2 .rcl:first-child{flex:1.8} .rcl2 .doc{flex:1} .rcl2 .doc i{width:15mm}
+@media print{
+  @page{size:A4;margin:0}
+  html,body,.app{background:#fff!important;min-height:0}
+  .app{max-width:none!important;margin:0!important}
+  .noprint{display:none!important}
+  .pgbody{padding:0!important}
+  .pgs{zoom:1!important;width:auto}
+  .pg{box-shadow:none;margin:0;page-break-after:always;break-after:page;height:297mm}
+  .pg:last-child{page-break-after:auto;break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -353,7 +398,7 @@ function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></d
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
 var lfpin = lflerLocal('lf_pin');
 function lfchamar(fn, arg, ok, erro){
-  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra') && Array.isArray(arg) ? arg : [arg]);
+  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra'||fn==='getRelatorio'||fn==='numerarRecibos') && Array.isArray(arg) ? arg : [arg]);
   var falhou = function(m){ (erro||lfmostrarErro)(m); };
   if (window.LF_DEMO) return LF_DEMO(fn, args, ok, falhou);
   var ctl = ('AbortController' in window) ? new AbortController() : null;
@@ -522,7 +567,7 @@ function lftelaEmpreit(){
   var h = lftopo('Empreiteiro', lfcurto(lfLanc.obra)+' · '+lfdataBR(lfLanc.data).slice(0,5), 'lfpasso1()')+'<div class="body">'+
     '<div class="lbl">Empreiteiro <span class="tag">OBRA PRIMA</span></div><div id="empBox"></div>'+
     '<div class="lbl">Valor a pagar</div><input id="valor" class="big-money" type="text" inputmode="decimal" placeholder="Ex.: 2500 ou 1798,87" value="'+(lfLanc.valor?String(lfLanc.valor).replace('.',','):'')+'" oninput="lfmascara(this)"><div id="valorTxt" style="margin-top:6px;color:var(--tq2);font-weight:700">'+(lfLanc.valor?lfmoeda(lfLanc.valor):'')+'</div>'+
-    '<div class="lbl">Trabalho desempenhado</div><textarea placeholder="Ex.: Assentamento de pisos" oninput="lfLanc.trabalho=this.value">'+lfesc(lfLanc.trabalho)+'</textarea>'+
+    '<div class="lbl">Trabalho desempenhado <span class="tag">SAI NO RECIBO</span></div><div class="dica" style="font-size:12.5px;color:var(--sec);margin:-2px 0 6px;line-height:1.35">Diga <b>o que</b> foi feito, <b>onde</b> e <b>qual parte</b>. Ex.: <i>Forro de gesso dos 4 quartos e corredor, 2ª medição</i></div><textarea id="trabE" placeholder="Ex.: Assentamento de piso cerâmico da cozinha e área de serviço (60 m²)" oninput="lfLanc.trabalho=this.value">'+lfesc(lfLanc.trabalho)+'</textarea>'+
     '<div id="e3"></div></div><div class="btnbar"><button class="btn" id="bs" onclick="lfsalvarEmpreit()">Salvar</button></div>';
   lfrender(h); lfdesenharEmp();
 }
@@ -555,6 +600,7 @@ function lfmascara(el){
 function lfsalvarEmpreit(){
   if(!lfLanc.empreiteiro) return lferroEm('e3','Escolha o empreiteiro.');
   if(!(lfLanc.valor>0)) return lferroEm('e3','Informe o valor.');
+  var sv=String(lfLanc.trabalho||'').trim(); if(sv.length<15 || sv.split(/\s+/).length<3) return lferroEm('e3','Descreva melhor o serviço: o que foi feito, onde e qual parte. Esse texto sai no recibo do empreiteiro.');
   lfenviar({data:lfLanc.data, obra:lfLanc.obra, tipo:'EMPREIT', empreiteiro:lfLanc.empreiteiro, valor:lfLanc.valor, trabalho:lfLanc.trabalho, por:lfusuario, substituir:lfLanc.substituir||null});
 }
 
@@ -893,7 +939,8 @@ function lftelaResumo(){
     '<div class="dias" style="justify-content:center"><button class="'+(lfRes.modo==='semana'?'on':'')+'" onclick="lfresModo(\'semana\')">Semana</button>'+
     '<button class="'+(lfRes.modo==='mes'?'on':'')+'" onclick="lfresModo(\'mes\')">Mês</button></div>'+
     '<div id="resBox"></div>'+
-    '<button class="okver" style="margin-top:14px" onclick="lfResCache={};lftelaResumo()">↻ Atualizar resumo</button></div>';
+    '<button class="okver" style="margin-top:14px" onclick="lfResCache={};lftelaResumo()">↻ Atualizar resumo</button>'+
+    (lfvemRel()?'<button class="btn" style="margin-top:12px" onclick="lfRel.ref=null;lfRelCache={};lftelaRel()">📄 Relatório e recibos (PDF)</button>':'')+'</div>';
   lfrender(h);
   var k=p.ini+'|'+p.fim, box=document.getElementById('resBox');
   if(lfResCache[k]){ lfdesenharResumo(); }
@@ -993,6 +1040,157 @@ function lfdesenharResumo(){
   box.innerHTML=h;
 }
 
+
+/* ---------- Relatório semanal e recibos (só Mateus e Patrícia; tem R$) — 01/12 ---------- */
+function lfvemRel(){ return ['MATEUS','PATRICIA'].indexOf(lfsemAc(lfusuario))>=0; }
+var lfRel={ref:null}, lfRelCache={};
+function lfrelPer(){ var r=lfdt(lfRel.ref||lfhojeISO()), ini=new Date(r); ini.setDate(r.getDate()-((r.getDay()+1)%7)); var fim=new Date(ini); fim.setDate(ini.getDate()+6); return {ini:lfiso(ini), fim:lfiso(fim)}; }
+function lfrelMover(n){ var r=lfdt(lfrelPer().ini); r.setDate(r.getDate()+7*n); lfRel.ref=lfiso(r); lftelaRel(); }
+function lftelaRel(){
+  if(!lfvemRel()) return lftelaResumo();
+  if(!lfRel.ref && lfRes.modo!=='mes' && lfRes.ref) lfRel.ref=lfRes.ref;
+  var p=lfrelPer();
+  lfrender(lftopo('Relatório e recibos','Semana de sábado a sexta','lftelaResumo()')+'<div class="body">'+
+    '<div class="per"><button class="seta" onclick="lfrelMover(-1)" aria-label="Anterior">‹</button>'+
+    '<div class="pt"><b>'+lfdataBR(p.ini).slice(0,5)+' a '+lfdataBR(p.fim)+'</b><span>semana sáb a sex</span></div>'+
+    '<button class="seta" onclick="lfrelMover(1)" aria-label="Próxima"'+(p.fim>=lfhojeISO()?' disabled':'')+'>›</button></div>'+
+    '<button class="mod" onclick="lfrelAbrir(\'rel\')"><div class="ic">📄</div><div><div class="n">Relatório da semana</div><div class="d">Equipe, dia a dia, horas por obra, empreiteiros e custo · 1 folha A4</div></div></button>'+
+    '<button class="mod" onclick="lfrelAbrir(\'rec\')"><div class="ic">🧾</div><div><div class="n">Recibos da semana</div><div class="d">Um por colaborador e por empreiteiro · 3 por folha, numerados</div></div></button>'+
+    '<button class="mod" onclick="lfrelAbrir(\'branco\')"><div class="ic">✍️</div><div><div class="n">Recibo em branco</div><div class="d">Para preencher à mão · 3 por folha</div></div></button>'+
+    '<div class="foot">Calculado dos lançamentos do app e da aba CADASTRO. Só Mateus e Patrícia veem esta tela.</div></div>');
+}
+function lfrelAbrir(tipo){
+  if(tipo==='branco') return lfrelVer('branco', null);
+  var p=lfrelPer(), k=p.ini;
+  lfcarregando(tipo==='rel'?'Montando o relatório…':'Montando os recibos…');
+  var seguir=function(r){ if(tipo==='rel') return lfrelVer('rel', r);
+    var lista=lfrelRecibos(r).map(function(x){ return {k:x.k, v:Math.round(x.total*100)/100}; });
+    if(!lista.length) return lfrelVer('rec', r, {});
+    lfchamar('numerarRecibos',[p.ini, lista], function(nums){ lfrelVer('rec', r, nums||{}); }, function(m){ lfmostrarErro(m); }); };
+  if(lfRelCache[k]) return seguir(lfRelCache[k]);
+  lfchamar('getRelatorio',[p.ini,p.fim], function(r){ lfRelCache[k]=r; seguir(r); }, function(m){ lfmostrarErro(m); });
+}
+function lfrelObra(o){ if(/^ADM LF$/i.test(String(o).trim())) return 'ADM LF'; var ps=String(o||'').split(' - ').map(function(s){return s.trim();}).filter(Boolean); if(!ps.length) return ''; var c=ps.reduce(function(a,b){ return b.length<a.length?b:a; }); return c.toLowerCase().replace(/(^|\s|\()(\S)/g,function(m,a,b){ return a+b.toUpperCase(); }).replace(/\b(De|Do|Da|Dos|Das|E)\b/g,function(m){return m.toLowerCase();}); }
+function lfrelR(v){ return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function lfrelH(n){ return n? String(Math.round(n*10)/10).replace('.',',') : '-'; }
+function lfrelDoc(d){ d=String(d||'').trim(); var n=d.replace(/\D/g,''); if(n.length===11) return n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'); if(n.length===14) return n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'); return d; }
+function lfrelDataLonga(iso){ var p=iso.split('-'); return (+p[2])+' de '+MESES[+p[1]-1]+' de '+p[0]; }
+/* calcula a semana: por colaborador horas normais (obras + ADM LF), atestado e feriado, faltas, valores */
+function lfrelCalc(r){
+  var R=lfcalcResumo(r), pes={}, cs=[];
+  (r.pessoas||[]).forEach(function(p){ pes[lfsemAc(p.ap)]=p; });
+  Object.keys(R.col).forEach(function(k){ var x=R.col[k]; if(!x.itens.length) return;
+    var p=pes[lfsemAc(x.nome)]||{ap:x.nome,cargo:'',nome:'',doc:''}, tx=(r.cargos||{})[p.cargo]||{base:0,atest:0,fer:0,assid:0};
+    var c={ap:x.nome, cargo:p.cargo, nome:p.nome||x.nome, doc:p.doc, tx:tx, hN:0, hA:0, hF:0, falta:0, faltas:[], dias:{}, obras:{}};
+    x.itens.forEach(function(l){ var o=l[1], h=l[4], d=l[0];
+      (c.dias[d]=c.dias[d]||[]).push(o==='FALTA'?{falta:1}:{h:h,o:o});
+      if(o==='FALTA'){ c.falta++; c.faltas.push(d); return; }
+      if(o==='ATESTADO'){ c.hA+=h; return; }
+      if(o==='FERIADO'){ c.hF+=h; return; }
+      c.hN+=h; c.obras[o]=(c.obras[o]||0)+h; });
+    c.vH=c.hN*tx.base+c.hF*tx.fer; c.vA=c.hA*tx.atest;
+    c.assid=(!c.falta && (c.hN+c.hA+c.hF)>0)?tx.assid:0; c.total=c.vH+c.vA+c.assid; cs.push(c); });
+  cs.sort(function(a,b){ return a.ap<b.ap?-1:1; });
+  var emp=r.linhas.filter(function(l){ return l[2]==='E'; }).sort(function(a,b){ return a[6]<b[6]?-1:a[6]>b[6]?1:(a[0]<b[0]?-1:1); });
+  return {cs:cs, emp:emp, R:R};
+}
+function lfrelRecibos(r){
+  var C=lfrelCalc(r), out=[], per='Semana de '+lfdataBR(r.ini).slice(0,5)+' a '+lfdataBR(r.fim);
+  C.cs.forEach(function(c){ if(c.total<=0) return;
+    var it=[]; if(c.hN+c.hF) it.push(['Horas trabalhadas na semana', lfrelH(c.hN+c.hF)+' h', c.vH]);
+    if(c.hA) it.push(['Atestado', lfrelH(c.hA)+' h', c.vA]);
+    it.push(['Assiduidade','',c.assid]);
+    out.push({k:'C|'+c.ap, total:c.total, titulo:per+' · '+(c.cargo||'COLABORADOR'), itens:it, nome:c.nome, doc:lfrelDoc(c.doc)}); });
+  var g={}, ord=[];
+  C.emp.forEach(function(l){ var n=l[6]; if(!g[n]){ g[n]={k:'E|'+n, total:0, titulo:per+' · EMPREITEIRO', itens:[], nome:String(n).split(' - ')[0], doc:lfrelDoc((r.empDoc||{})[n])}; ord.push(n); }
+    g[n].total+=l[7]; g[n].itens.push([lfrelObra(l[1])+(l[5]?' · '+l[5]:''),'',l[7]]); });
+  ord.forEach(function(n){ if(g[n].total>0) out.push(g[n]); });
+  return out;
+}
+/* valor por extenso (reais e centavos) */
+function lfextenso(v){
+  var u=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  var d=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  var c=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  function ate999(n){ if(n===100) return 'cem'; var p=[], ce=Math.floor(n/100), r=n%100; if(ce) p.push(c[ce]); if(r){ if(r<20) p.push(u[r]); else { p.push(d[Math.floor(r/10)]+(r%10?' e '+u[r%10]:'')); } } return p.join(' e '); }
+  function inteiro(n){ if(!n) return 'zero'; var mi=Math.floor(n/1e6), mil=Math.floor(n/1000)%1000, r=n%1000, p=[];
+    if(mi) p.push(mi===1?'um milhão':ate999(mi)+' milhões'); if(mil) p.push(mil===1?'mil':ate999(mil)+' mil');
+    if(r){ p.push(((mi||mil)&&(r<100||r%100===0)?'e ':'')+ate999(r)); }
+    return p.join(p.length>1&&r&&!(r<100||r%100===0)?', ':' ').replace(/ ,/g,','); }
+  var cent=Math.round(v*100), re=Math.floor(cent/100), ct=cent%100, s='';
+  if(re) s=inteiro(re)+(re===1?' real':(re%1e6===0?' de reais':' reais'));
+  if(ct) s+=(re?' e ':'')+ate999(ct)+(ct===1?' centavo':' centavos');
+  return (s||'zero reais').toUpperCase();
+}
+function lfrelVer(tipo, r, nums){
+  var p=r?{ini:r.ini,fim:r.fim}:lfrelPer(), pags='', nomeArq;
+  if(tipo==='rel'){ pags=lfrelPagRel(r); nomeArq='Relatorio semanal LF '+lfdataBR(p.ini).slice(0,5).replace('/','-')+' a '+lfdataBR(p.fim).replace(/\//g,'-'); }
+  else if(tipo==='rec'){ var rs=lfrelRecibos(r); pags=lfrelPagRecibos(rs.map(function(x){ x.num=nums[x.k]; return x; }), lfrelDataLonga(p.fim)); nomeArq='Recibos LF '+lfdataBR(p.ini).slice(0,5).replace('/','-')+' a '+lfdataBR(p.fim).replace(/\//g,'-');
+    if(!rs.length) pags='<div class="vazio2" style="background:#fff;padding:30px">Nenhum valor a pagar nesta semana.</div>'; }
+  else { pags=lfrelPagRecibos([null,null,null]); nomeArq='Recibo em branco LF'; }
+  lfrender('<div class="top noprint"><button class="back" onclick="document.title=\'App Lagoa Forte\';lftelaRel()" aria-label="Voltar">‹</button><img src="'+LOGO+'" alt="Lagoa Forte" onclick="document.title=\'App Lagoa Forte\';lftelaInicio()"><div><div class="t">'+(tipo==='rel'?'Relatório da semana':tipo==='rec'?'Recibos da semana':'Recibo em branco')+'</div><div class="s">'+(tipo==='branco'?'3 por folha A4':lfdataBR(p.ini).slice(0,5)+' a '+lfdataBR(p.fim))+'</div></div></div>'+
+    '<div class="body pgbody"><button class="btn noprint" onclick="window.print()">⤓ Salvar PDF / Imprimir</button>'+
+    '<div class="pgdica noprint">Na janela que abrir, escolha <b>Salvar como PDF</b> (ou a impressora). Tamanho A4, escala 100%.</div>'+
+    '<div class="pgs" id="pgs">'+pags+'</div></div>');
+  document.title=nomeArq;
+  var z=function(){ var b=document.getElementById('pgs'); if(b) b.style.zoom=Math.min(1,(b.parentNode.clientWidth-4)/794); }; z(); setTimeout(z,50);
+}
+function lfrelPagRel(r){
+  var C=lfrelCalc(r), cs=C.cs, e=lfesc, ini=r.ini, dias=[], d=lfdt(ini);
+  for(var i=0;i<7;i++){ dias.push(lfiso(d)); d.setDate(d.getDate()+1); }
+  var th=0,tvh=0,tas=0,tt=0,tf=0,ta=0,tfe=0, fal=[];
+  cs.forEach(function(c){ th+=c.hN+c.hA+c.hF; tvh+=c.vH+c.vA; tas+=c.assid; tt+=c.total; tf+=c.falta; ta+=c.hA; tfe+=c.hF; c.faltas.forEach(function(f){ fal.push(lfnomeBonito(c.ap)+', '+lfdataBR(f).slice(0,5)); }); });
+  var te=C.emp.reduce(function(s,l){return s+l[7];},0);
+  var h='<div class="pg rel"><div class="rcab"><img src="'+LOGO+'"><div><div class="rtit">Relatório semanal de horas</div><div class="rsub">Equipe LF e empreiteiros · semana de sábado '+lfdataBR(ini).slice(0,5)+' a sexta '+lfdataBR(r.fim)+'</div><div class="rsub2">Posição em '+lfdataBR(r.hoje)+' '+e(lfagoraHora())+' · gerado pelo App Lagoa Forte ('+e(lfnomeBonito(lfusuario))+')</div></div></div>';
+  h+='<div class="rcards"><div><span>HORAS DA EQUIPE</span><b>'+lfrelH(th)+' h</b></div><div class="t"><span>TOTAL A PAGAR EQUIPE</span><b>'+lfrelR(tt)+'</b></div><div><span>EMPREITEIROS</span><b>'+lfrelR(te)+'</b></div><div><span>FALTAS NA SEMANA</span><b>'+tf+' <small>'+e(fal.join(' · '))+'</small></b></div></div>';
+  h+='<h4>1. Equipe LF: horas e valor a pagar</h4><table><tr><th>COLABORADOR</th><th>CARGO</th><th class="d">HORAS</th><th class="d">FALTAS</th><th class="d">ATESTADO</th><th class="d">FERIADO</th><th class="d">VALOR HORA</th><th class="d">HORAS (R$)</th><th class="d">ASSIDUIDADE</th><th class="d">TOTAL</th></tr>';
+  cs.forEach(function(c){ h+='<tr><td>'+e(c.ap)+'</td><td>'+e(lfnomeBonito(c.cargo))+'</td><td class="d">'+lfrelH(c.hN+c.hA+c.hF)+'</td><td class="d">'+(c.falta||'-')+'</td><td class="d">'+(c.hA?lfrelH(c.hA)+' h':'-')+'</td><td class="d">'+(c.hF?lfrelH(c.hF)+' h':'-')+'</td><td class="d">'+lfrelR(c.tx.base)+'</td><td class="d">'+lfrelR(c.vH+c.vA)+'</td><td class="d">'+lfrelR(c.assid)+'</td><td class="d">'+lfrelR(c.total)+'</td></tr>'; });
+  h+='<tr class="tot"><td>Total</td><td></td><td class="d">'+lfrelH(th)+'</td><td class="d">'+(tf||'-')+'</td><td class="d">'+(ta?lfrelH(ta)+' h':'-')+'</td><td class="d">'+(tfe?lfrelH(tfe)+' h':'-')+'</td><td></td><td class="d">'+lfrelR(tvh)+'</td><td class="d">'+lfrelR(tas)+'</td><td class="d">'+lfrelR(tt)+'</td></tr></table>';
+  h+='<h4>2. Onde cada um trabalhou, dia a dia</h4><table class="dd"><tr><th>COLABORADOR</th>'+dias.map(function(x){ return '<th class="c">'+e(lfdiaCurto(x).toUpperCase())+'</th>'; }).join('')+'<th class="d">TOTAL</th></tr>';
+  cs.forEach(function(c){ h+='<tr><td>'+e(c.ap)+'</td>'+dias.map(function(x){ var it=c.dias[x]; if(!it) return '<td class="c">-</td>';
+      return '<td class="c">'+it.map(function(t){ return t.falta?'<b class="fal">FALTA</b>':lfrelH(t.h)+' h · '+e(lfrelObra(t.o)); }).join('<br>')+'</td>'; }).join('')+'<td class="d">'+lfrelH(c.hN+c.hA+c.hF)+' h</td></tr>'; });
+  h+='</table>';
+  // horas por obra
+  var obras={}; cs.forEach(function(c){ Object.keys(c.obras).forEach(function(o){ (obras[o]=obras[o]||{})[c.ap]=c.obras[o]; }); });
+  var ol=Object.keys(obras).sort(function(a,b){ var sa=0,sb=0; for(var k in obras[a]) sa+=obras[a][k]; for(var k2 in obras[b]) sb+=obras[b][k2]; return sb-sa; });
+  var ab=function(n){ var w=String(n).split(' '); return w.length>1&&n.length>9? w[0]+' '+w[1].charAt(0)+'.' : n; };
+  h+='<h4>3. Horas da equipe por obra</h4><table><tr><th>OBRA</th>'+cs.map(function(c){ return '<th class="d">'+e(ab(c.ap))+'</th>'; }).join('')+'<th class="d">TOTAL</th></tr>';
+  var tg=0; ol.forEach(function(o){ var s=0; h+='<tr><td>'+e(o)+'</td>'+cs.map(function(c){ var v=obras[o][c.ap]||0; s+=v; return '<td class="d">'+(v?lfrelH(v):'')+'</td>'; }).join('')+'<td class="d">'+lfrelH(s)+' h</td></tr>'; tg+=s; });
+  h+='<tr class="tot"><td>Total</td>'+cs.map(function(c){ return '<td class="d">'+lfrelH(c.hN)+'</td>'; }).join('')+'<td class="d">'+lfrelH(tg)+' h</td></tr></table>';
+  if(!ol.length) h=h.replace(/<h4>3\.[\s\S]*$/,'')+'';
+  // empreiteiros
+  h+='<h4>4. Empreiteiros: quem, onde e quanto</h4><table><tr><th>EMPREITEIRO (NOME NO OBRA PRIMA)</th><th>OBRA</th><th>SERVIÇO</th><th class="d">VALOR</th></tr>';
+  if(!C.emp.length) h+='<tr><td colspan="4">Nenhum empreiteiro lançado na semana.</td></tr>';
+  C.emp.forEach(function(l){ h+='<tr><td>'+e(l[6])+'</td><td>'+e(lfrelObra(l[1]))+'</td><td>'+e(l[5])+'</td><td class="d">'+lfrelR(l[7])+'</td></tr>'; });
+  h+='<tr class="tot"><td>Total</td><td></td><td></td><td class="d">'+lfrelR(te)+'</td></tr></table>';
+  // custo por obra (sem assiduidade)
+  var cu={}; cs.forEach(function(c){ Object.keys(c.obras).forEach(function(o){ var x=cu[o]||(cu[o]={lf:0,ep:0}); x.lf+=c.obras[o]*c.tx.base; }); });
+  C.emp.forEach(function(l){ var x=cu[l[1]]||(cu[l[1]]={lf:0,ep:0}); x.ep+=l[7]; });
+  var ck=Object.keys(cu).sort(function(a,b){ return (cu[b].lf+cu[b].ep)-(cu[a].lf+cu[a].ep); }), tl=0, tep=0; ck.forEach(function(k){ tl+=cu[k].lf; tep+=cu[k].ep; });
+  h+='<h4>5. Custo da semana por obra (sem assiduidade)</h4><table><tr><th>OBRA</th><th class="d">EQUIPE LF (HORAS)</th><th class="d">EMPREITEIROS</th><th class="d">TOTAL</th><th class="d">PESO</th></tr>';
+  ck.forEach(function(k){ var v=cu[k].lf+cu[k].ep; h+='<tr><td>'+e(lfrelObra(k))+'</td><td class="d">'+lfrelR(cu[k].lf)+'</td><td class="d">'+lfrelR(cu[k].ep)+'</td><td class="d">'+lfrelR(v)+'</td><td class="d">'+((tl+tep)?(100*v/(tl+tep)).toFixed(1).replace('.',','):'0')+'%</td></tr>'; });
+  h+='<tr class="tot"><td>Total</td><td class="d">'+lfrelR(tl)+'</td><td class="d">'+lfrelR(tep)+'</td><td class="d">'+lfrelR(tl+tep)+'</td><td class="d">100%</td></tr></table>';
+  h+='<div class="rnota">Semana de sábado a sexta. Assiduidade por semana, tudo ou nada: falta na semana zera (atestado não zera). Valores da equipe pelo cargo da aba CADASTRO. Atestado e feriado pelo valor da hora de cada um.</div>';
+  h+='<div class="rrod"><span>Lagoa Forte Engenharia Ltda | Lançamentos do app (planilha HH LF - REV2)</span><span>'+lfdataBR(r.hoje)+'</span></div></div>';
+  return h;
+}
+function lfrelPagRecibos(lista, data){
+  var e=lfesc, h='', pg='';
+  lista.forEach(function(x,i){
+    var b=!x, n=b?'':String(x.num||'');
+    var rec='<div class="rec"><div class="rc1"><img src="'+LOGO+'"><div><div class="rct">RECIBO <span>Nº '+(b?'_______':e(n))+'</span></div><div class="rce">Lagoa Forte Engenharia Ltda</div></div><div class="rcv'+(b?' b':'')+'">'+(b?'R$':lfrelR(x.total))+'</div></div>'+
+      '<div class="rcl"><i>Recebi(emos) de</i><b>LAGOA FORTE ENGENHARIA LTDA</b></div>'+
+      '<div class="rcl"><i>a quantia de</i><b>'+(b?'':e(lfextenso(x.total)))+'</b></div>'+
+      (b?'<div class="rcl"><i>Correspondente a</i><b></b></div><div class="rcl"><i></i><b></b></div><div class="rcl"><i></i><b></b></div>'
+        :'<div class="rcl sem"><i>Correspondente a</i><b>'+e(x.titulo)+'</b></div><table class="rit">'+x.itens.map(function(t){ return '<tr><td>'+e(t[0])+'</td><td class="h">'+e(t[1])+'</td><td class="v">'+lfrelR(t[2])+'</td></tr>'; }).join('')+'</table>')+
+      '<div class="rpres"><i>e para clareza firmo(amos) o presente.</i><span>Lagoa da Prata, '+(b?'_____ de ____________________ de ________':e(data))+'</span></div>'+
+      '<div class="rcl ass"><i>Assinatura</i><b></b></div>'+
+      '<div class="rcl2"><div class="rcl"><i>Nome</i><b>'+(b?'':e(x.nome))+'</b></div><div class="rcl doc"><i>CPF/RG</i><b>'+(b?'':e(x.doc||''))+'</b></div></div></div>';
+    pg+=rec;
+    if(i%3===2 || i===lista.length-1){ h+='<div class="pg recs">'+pg+'</div>'; pg=''; }
+  });
+  return h;
+}
 
 /* ---------- Módulo Obras (situação das obras, sem financeiro) ---------- */
 var lfDemPer={modo:'semana',ref:null};
