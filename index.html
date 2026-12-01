@@ -353,7 +353,7 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .rit td{font-size:10pt!important;padding:1.2mm 2mm!important}.rit tr:nth-child(odd) td{background:#EEF2F4!important}.rit tr:nth-child(even) td{background:#fff!important}
 .rit .h{text-align:right;color:#5F6C76;width:18mm}.rit .v{text-align:right;font-weight:700;width:30mm;white-space:nowrap}
 .rpres{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4mm}.rpres i{font-style:normal;font-size:9.2pt;color:#3F4A52}.rpres span{font-size:10.2pt}
- .rcl2{display:flex;gap:4mm} .rcl2 .rcl:first-child{flex:1.8} .rcl2 .doc{flex:1} .rcl2 .doc i{width:15mm}
+ .rcl2{display:flex;gap:4mm} .rcl2 .rcl:first-child{flex:1.55} .rcl2 .doc{flex:1} .rcl2 .doc i{width:24mm} .rcl2 .doc b{font-size:10pt}
 @media print{
   @page{size:A4;margin:0}
   html,body,.app{background:#fff!important;min-height:0}
@@ -485,7 +485,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     (lfvemObras()?'<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>':'')+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 01/12 10:46 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 01/12 11:04 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -1186,7 +1186,7 @@ function lfrelPagRecibos(lista, data){
         :'<div class="rcl sem"><i>Correspondente a</i><b>'+e(x.titulo)+'</b></div><table class="rit">'+x.itens.map(function(t){ return '<tr><td>'+e(t[0])+'</td><td class="h">'+e(t[1])+'</td><td class="v">'+lfrelR(t[2])+'</td></tr>'; }).join('')+'</table>')+
       '<div class="rpres"><i>e para clareza firmo(amos) o presente.</i><span>Lagoa da Prata, '+(b?'_____ de ____________________ de ________':e(data))+'</span></div>'+
       '<div class="rcl ass"><i>Assinatura</i><b></b></div>'+
-      '<div class="rcl2"><div class="rcl"><i>Nome</i><b>'+(b?'':e(x.nome))+'</b></div><div class="rcl doc"><i>CPF/RG</i><b>'+(b?'':e(x.doc||''))+'</b></div></div></div>';
+      '<div class="rcl2"><div class="rcl"><i>Nome</i><b>'+(b?'':e(x.nome))+'</b></div><div class="rcl doc"><i>CPF/RG/CNPJ</i><b>'+(b?'':e(x.doc||''))+'</b></div></div></div>';
     pg+=rec;
     if(i%3===2 || i===lista.length-1){ h+='<div class="pg recs">'+pg+'</div>'; pg=''; }
   });
