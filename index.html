@@ -385,6 +385,16 @@ function lfesc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){re
 function lfsem(t){ return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
 function lfhojeISO(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
 function lfdataBR(iso){ var p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function lfamanhaISO(){ var d=new Date(); d.setDate(d.getDate()+1); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function lfrotuloDia(iso){ if(iso===lfhojeISO()) return 'Hoje'; if(iso===lfamanhaISO()) return 'Amanhã'; if(iso===lfmenosUmDia(lfhojeISO())) return 'Ontem'; return lfdataBR(iso).slice(0,5); }
+/* Quadro mais recente: a rotina das 20h07 grava o quadro de AMANHÃ. Pede amanhã e o último até hoje juntos; se amanhã já existe, mostra amanhã. */
+function lfbuscarQuadro(ok, erro){
+  var am=null, ul=null, n=0, falhas=0, msg='';
+  function fim(){ if(++n<2) return; if(am && am.itens && am.itens.length) return ok(am); if(ul) return ok(ul); if(am) return ok(am); (erro||lfmostrarErro)(msg); }
+  function falha(m){ msg=m; fim(); }
+  lfchamar('getQuadro', lfamanhaISO(), function(q){ am=q; fim(); }, falha);
+  lfchamar('getQuadro', '', function(q){ ul=q; fim(); }, falha);
+}
 function lfdiaSemana(iso){ var p=iso.split('-'); return ['domingo','segunda','terça','quarta','quinta','sexta','sábado'][new Date(p[0],p[1]-1,p[2]).getDay()]; }
 function lfmoeda(v){ return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function lfcurto(o){ return String(o).split(' - ')[0]; }
@@ -443,7 +453,7 @@ function lfiniciar(){
 /* Atualiza o quadro por trás (sem travar a tela) */
 function lfquadroFundo(){
   lfenviarFila();
-  lfchamar('getQuadro', '', function(q){
+  lfbuscarQuadro(function(q){
     var mudou = !lfQ || lfQ.dia!==q.dia || lfQ.itens.length!==q.itens.length || Object.keys(lfQ.marcas).length!==Object.keys(q.marcas).length;
     lfQ=lfaplicarFila(q); lfgravarLocal('lf_quadro', JSON.stringify(lfQ));
     if(document.querySelector('.hello') && lfusuario) lftelaInicio();
@@ -699,11 +709,12 @@ function lfbadgeQuadro(){
   return n? '<span class="badge">'+n+'</span>' : '';
 }
 function lfcarregarQuadro(depois){
-  lfchamar('getQuadro', '', function(q){
+  lfbuscarQuadro(function(q){
     lfQ=lfaplicarFila(q); lfgravarLocal('lf_quadro', JSON.stringify(lfQ));
     if(depois) depois();
   }, function(m){ if(depois && !lfQ) lfmostrarErro(m); });
 }
+function lfquadroQuando(){ var d=lfQ.dia, b=lfdataBR(d).slice(0,5); if(d===lfhojeISO()) return 'hoje '+b; if(d===lfamanhaISO()) return 'amanhã, '+lfdiaSemana(d)+' '+b; return b+' (último quadro)'; }
 function lfnaTelaQuadro(){ return !!document.getElementById('telaQuadro'); }
 
 function lftelaQuadro(aba){
@@ -713,7 +724,7 @@ function lftelaQuadro(aba){
   var nMeus = meus.filter(function(i){ return !lfQ.marcas[i.k]; }).length;
   var nTodas = lfQ.itens.filter(function(i){ return !lfQ.marcas[i.k]; }).length;
   var nFeitas = Object.keys(lfQ.marcas).length;
-  var h = lftopo('Quadro do dia', lfnomeBonito(lfusuario)+' · '+lfdataBR(lfQ.dia).slice(0,5)+(lfQ.dia!==lfhojeISO()?' (último quadro)':''), 'lftelaInicio()')+
+  var h = lftopo('Quadro do dia', lfnomeBonito(lfusuario)+' · '+lfquadroQuando(), 'lftelaInicio()')+
     '<div class="body qbody" id="telaQuadro">'+
     '<div class="tabs"><button class="'+(lfAba==='minhas'?'on':'')+'" onclick="lftelaQuadro(\'minhas\')">Minhas ('+nMeus+')</button>'+
     '<button class="'+(lfAba==='todas'?'on':'')+'" onclick="lftelaQuadro(\'todas\')">Todas ('+nTodas+')</button>'+
@@ -742,8 +753,8 @@ function lftag(resp){
     return '<span class="qtag '+c+'">'+lfesc(r.trim().toUpperCase())+'</span>'; }).join('');
 }
 function lfquadroHtml(itens){
-  if(!itens.length) return '<div class="vazio2">'+(lfAba==='minhas'?'Nada no quadro com o seu nome hoje. 👍':'Quadro vazio.')+'</div>';
-  var h='<div class="quadro"><div class="h">OBRAS: <small>Quadro da pauta '+lfdataBR(lfQ.dia).slice(0,5)+'</small></div><div class="qg">';
+  if(!itens.length) return '<div class="vazio2">'+(lfAba==='minhas'?'Nada no quadro com o seu nome '+(lfQ.dia===lfamanhaISO()?'amanhã':'hoje')+'. 👍':'Quadro vazio.')+'</div>';
+  var h='<div class="quadro"><div class="h">OBRAS: <small>Quadro da pauta '+(lfQ.dia===lfamanhaISO()?'de AMANHÃ · ':'')+lfdiaSemana(lfQ.dia)+' '+lfdataBR(lfQ.dia).slice(0,5)+'</small></div><div class="qg">';
   lfagrupar(itens).forEach(function(g){
     h+='<div class="qc"><div class="qo">'+lfesc(g.obra)+'</div>'+(g.info?'<div class="qe">'+lfesc(g.info)+'</div>':'');
     g.itens.forEach(function(i){
@@ -887,8 +898,8 @@ function lfmenosUmDia(iso){ var p=iso.split('-'); var d=new Date(p[0],p[1]-1,p[2
 function lfdesenharFeitas(){
   var box=document.getElementById('feitasBox'); if(!box) return;
   var dia = lfDiaFeitas || lfQ.dia, ontem = lfmenosUmDia(lfQ.dia);
-  var h='<div class="dias"><button class="'+(dia===lfQ.dia?'on':'')+'" onclick="lfverDia(\''+lfQ.dia+'\')">'+(lfQ.dia===lfhojeISO()?'Hoje':lfdataBR(lfQ.dia).slice(0,5))+'</button>'+
-    '<button class="'+(dia===ontem?'on':'')+'" onclick="lfverDia(\''+ontem+'\')">'+(lfQ.dia===lfhojeISO()?'Ontem':lfdataBR(ontem).slice(0,5))+'</button>'+
+  var h='<div class="dias"><button class="'+(dia===lfQ.dia?'on':'')+'" onclick="lfverDia(\''+lfQ.dia+'\')">'+lfrotuloDia(lfQ.dia)+'</button>'+
+    '<button class="'+(dia===ontem?'on':'')+'" onclick="lfverDia(\''+ontem+'\')">'+lfrotuloDia(ontem)+'</button>'+
     '<input type="date" value="'+dia+'" max="'+lfhojeISO()+'" onchange="if(this.value) lfverDia(this.value)"></div>';
   var q = dia===lfQ.dia ? lfQ : lfQdias[dia];
   if(!q){ box.innerHTML=h+'<div class="loading" style="min-height:120px"><div class="spin"></div></div>';
