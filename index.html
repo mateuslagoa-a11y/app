@@ -485,7 +485,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     (lfvemObras()?'<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>':'')+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 01/12 11:04 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 01/12 11:08 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -1078,7 +1078,8 @@ function lfrelDoc(d){ d=String(d||'').trim(); var n=d.replace(/\D/g,''); if(n.le
 function lfrelDataLonga(iso){ var p=iso.split('-'); return (+p[2])+' de '+MESES[+p[1]-1]+' de '+p[0]; }
 /* calcula a semana: por colaborador horas normais (obras + ADM LF), atestado e feriado, faltas, valores */
 function lfrelCalc(r){
-  var R=lfcalcResumo(r), pes={}, cs=[];
+  var R=lfcalcResumo(r), pes={}, cs=[], uteisSem=[], dd=lfdt(r.ini);
+  for(var q=0;q<7;q++){ if(dd.getDay()>=1&&dd.getDay()<=5) uteisSem.push(lfiso(dd)); dd.setDate(dd.getDate()+1); }
   (r.pessoas||[]).forEach(function(p){ pes[lfsemAc(p.ap)]=p; });
   Object.keys(R.col).forEach(function(k){ var x=R.col[k]; if(!x.itens.length) return;
     var p=pes[lfsemAc(x.nome)]||{ap:x.nome,cargo:'',nome:'',doc:''}, tx=(r.cargos||{})[p.cargo]||{base:0,atest:0,fer:0,assid:0};
@@ -1090,7 +1091,10 @@ function lfrelCalc(r){
       if(o==='FERIADO'){ c.hF+=h; return; }
       c.hN+=h; c.obras[o]=(c.obras[o]||0)+h; });
     c.vH=c.hN*tx.base+c.hF*tx.fer; c.vA=c.hA*tx.atest;
-    c.assid=(!c.falta && (c.hN+c.hA+c.hF)>0)?tx.assid:0; c.total=c.vH+c.vA+c.assid; cs.push(c); });
+    // assiduidade (Mateus 01/12): só se tiver lançamento em TODOS os dias de segunda a sexta da semana
+    // (trabalho, atestado ou feriado contam) e nenhuma falta. Semana ainda incompleta = sem assiduidade.
+    c.semDia=uteisSem.filter(function(u){ return !c.dias[u]; });
+    c.assid=(!c.falta && !c.semDia.length)?tx.assid:0; c.total=c.vH+c.vA+c.assid; cs.push(c); });
   cs.sort(function(a,b){ return a.ap<b.ap?-1:1; });
   var emp=r.linhas.filter(function(l){ return l[2]==='E'; }).sort(function(a,b){ return a[6]<b[6]?-1:a[6]>b[6]?1:(a[0]<b[0]?-1:1); });
   return {cs:cs, emp:emp, R:R};
@@ -1171,7 +1175,7 @@ function lfrelPagRel(r){
   h+='<h4>5. Custo da semana por obra (sem assiduidade)</h4><table><tr><th>OBRA</th><th class="d">EQUIPE LF (HORAS)</th><th class="d">EMPREITEIROS</th><th class="d">TOTAL</th><th class="d">PESO</th></tr>';
   ck.forEach(function(k){ var v=cu[k].lf+cu[k].ep; h+='<tr><td>'+e(lfrelObra(k))+'</td><td class="d">'+lfrelR(cu[k].lf)+'</td><td class="d">'+lfrelR(cu[k].ep)+'</td><td class="d">'+lfrelR(v)+'</td><td class="d">'+((tl+tep)?(100*v/(tl+tep)).toFixed(1).replace('.',','):'0')+'%</td></tr>'; });
   h+='<tr class="tot"><td>Total</td><td class="d">'+lfrelR(tl)+'</td><td class="d">'+lfrelR(tep)+'</td><td class="d">'+lfrelR(tl+tep)+'</td><td class="d">100%</td></tr></table>';
-  h+='<div class="rnota">Semana de sábado a sexta. Assiduidade por semana, tudo ou nada: falta na semana zera (atestado não zera). Valores da equipe pelo cargo da aba CADASTRO. Atestado e feriado pelo valor da hora de cada um.</div>';
+  h+='<div class="rnota">Semana de sábado a sexta. Assiduidade só para quem tem lançamento em todos os dias de segunda a sexta (trabalho, atestado ou feriado) e nenhuma falta. Valores da equipe pelo cargo da aba CADASTRO. Atestado e feriado pelo valor da hora de cada um.</div>';
   h+='<div class="rrod"><span>Lagoa Forte Engenharia Ltda | Lançamentos do app (planilha HH LF - REV2)</span><span>'+lfdataBR(r.hoje)+'</span></div></div>';
   return h;
 }
