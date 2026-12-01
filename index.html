@@ -1376,11 +1376,11 @@ if (location.search.indexOf('demo')>=0) {
     return runner(function(){},function(){});
   })()}};
 }
-/* ---------- Tema de Natal (liga sozinho de 07/12/2026 a 06/01/2027; prévia: ?natal=1) ---------- */
+/* ---------- Tema de Natal (liga sozinho de 07/12/2026 a 03/01/2027; prévia: ?natal=1) ---------- */
 function lfnatalAtivo(){
   try { if (/[?&]natal=1/.test(location.search)) return true; } catch(e){}
   var d=new Date(), n=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-  return n>=20261207 && n<=20270106;
+  return n>=20261207 && n<=20270103;
 }
 var lfNatalSd=7;
 function lfnR(){ lfNatalSd=(lfNatalSd*9301+49297)%233280; return lfNatalSd/233280; }
