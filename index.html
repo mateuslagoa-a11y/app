@@ -316,6 +316,7 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .ndest .dl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9a7a20}
 .ndest .dn{font-family:Montserrat,sans-serif;font-weight:800;font-size:19px;margin-top:3px}
 .ndest .eq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ndest .eq span{background:#dff2f4;color:#0E7C89;font-weight:700;font-size:13px;border-radius:999px;padding:5px 10px}
+.ndest .dm{font-size:14.5px;line-height:1.5;color:#3F4A52;margin:6px 0 0;padding:0;border:none;background:none}
 .ndest .dt{font-size:13px;color:#5F6C76;margin-top:8px}
 .nfim{text-align:center;color:#E8F1EC;margin:22px 0 8px}.nfim .sc{font-family:'Great Vibes',cursive;font-size:44px;color:#F3D77A;line-height:1}.nfim p{font-size:15px;margin-top:2px}.nfim b{display:block;margin-top:10px;font-family:Montserrat,sans-serif;color:#fff;font-size:14px}
 .nnota{font-size:11px;color:#A9C4B6;text-align:center;margin:14px 8px 0}
@@ -1375,11 +1376,11 @@ if (location.search.indexOf('demo')>=0) {
     return runner(function(){},function(){});
   })()}};
 }
-/* ---------- Tema de Natal (liga sozinho de 14/12/2026 a 06/01/2027; prévia: ?natal=1) ---------- */
+/* ---------- Tema de Natal (liga sozinho de 07/12/2026 a 06/01/2027; prévia: ?natal=1) ---------- */
 function lfnatalAtivo(){
   try { if (/[?&]natal=1/.test(location.search)) return true; } catch(e){}
   var d=new Date(), n=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-  return n>=20261214 && n<=20270106;
+  return n>=20261207 && n<=20270106;
 }
 var lfNatalSd=7;
 function lfnR(){ lfNatalSd=(lfNatalSd*9301+49297)%233280; return lfNatalSd/233280; }
@@ -1433,13 +1434,12 @@ function lfnatalInicio(){
 }
 function lftelaNosso2026(){
   var tiles=[['🏗️','21','obras trabalhadas no ano'],['✨','8','obras novas começadas'],['🧾','1.955','pagamentos feitos'],['📦','484','ordens de compra'],['🤝','189','fornecedores e parceiros'],['🔨','45','empreiteiros e prestadores de serviço'],['⏱️','12.464','horas trabalhadas pela equipe LF'],['✅','168','demandas concluídas*']];
-  var eq=['Dalton','Felipe Arthur','Fernando','Jaime','Jonathas','Márcio','Timóteo'];
   lfNatalSd=13;
   var h=lftopo('Nosso 2026','Retrospectiva Lagoa Forte','lftelaInicio()')+'<div class="body">'+
     '<div class="nhero">'+lfnFlocos(10,60,98,2,28,.3)+'<h1>Feliz Natal!</h1><p>2026 foi um ano de muito trabalho e muitas entregas. Obrigado a cada um que vestiu a camisa da Lagoa Forte. Olha só o que a gente fez junto:</p></div>'+
     '<div class="ntiles">'+tiles.map(function(t){ return '<div class="ntl"><i>'+t[0]+'</i><b>'+t[1]+'</b><span>'+t[2]+'</span></div>'; }).join('')+'</div>'+
     '<div class="ndest"><div class="dl">🏆 Obra com mais movimento</div><div class="dn">Casas José Ribeiro</div></div>'+
-    '<div class="ndest"><div class="dl">💪 Nossa equipe de campo</div><div class="eq">'+eq.map(function(n){ return '<span>'+n+'</span>'; }).join('')+'</div><div class="dt">Obrigado por cada dia de obra!</div></div>'+
+    '<div class="ndest"><div class="dl">💪 Para toda a equipe</div><div class="dm">Cada obra entregue em 2026 tem o suor, o cuidado e a dedicação de vocês. Obrigado por cada dia de trabalho, por cada desafio vencido e por fazerem a Lagoa Forte ser o que ela é. Que venha 2027!</div></div>'+
     '<div class="nfim"><div class="sc">Boas festas</div><p>e um 2027 de muitas obras!</p><b>Mateus e equipe Lagoa Forte</b></div>'+
     '<div class="nnota">* Demandas contadas desde outubro, quando começamos a anotar. Demais números: Obra Prima, de janeiro a novembro.</div></div>';
   lfrender(h); lfnLigar();
