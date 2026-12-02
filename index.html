@@ -459,7 +459,7 @@ function lfiniciar(){
 function lfquadroFundo(){
   lfenviarFila();
   lfbuscarQuadro(function(q){
-    var mudou = !lfQ || lfQ.dia!==q.dia || lfQ.itens.length!==q.itens.length || Object.keys(lfQ.marcas).length!==Object.keys(q.marcas).length;
+    var mudou = !lfQ || lfQ.dia!==q.dia || lfQ.itens.length!==q.itens.length || Object.keys(lfQ.marcas).length!==Object.keys(q.marcas).length || JSON.stringify(lfQ.coments||{})!==JSON.stringify(q.coments||{});
     lfQ=lfaplicarFila(q); lfgravarLocal('lf_quadro', JSON.stringify(lfQ));
     if(document.querySelector('.hello') && lfusuario) lftelaInicio();
     else if(lfnaTelaQuadro()){ if(mudou && lfAba!=='feitas') lftelaQuadro(); else lfatualizarContagens(); }
