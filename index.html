@@ -791,25 +791,26 @@ function lfdiaOrdemObras(){
 function lftelaDiaNovo(){
   if(!lfDia||!lfDia.obras||!lfDia.obras.length){ lfcarregando('Buscando as obras…'); lfchamar('getDiaADia',[lfmais(lfhojeISO(),-6),lfhojeISO()],function(r){ lfDia=r; lfgravarLocal('lf_dia',JSON.stringify(r)); lftelaDiaNovo(); },function(m){ lfmostrarErro(m); }); return; }
   var ord=lfdiaOrdemObras();
-  lfDiaNovo={obra:lflerLocal('lf_dia_ult')||'', texto:'', fotos:[], dem:false};
-  if(!ord.some(function(o){return o.id===lfDiaNovo.obra;})) lfDiaNovo.obra='';
+  lfDiaNovo={obra:'', texto:'', fotos:[], dem:false};  // obra nunca vem marcada: a pessoa tem que escolher (Mateus 02/12)
   lfDiaMaisObras=false;
   var temVoz=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   var h=lftopo('Registrar na obra', lfnomeBonito(lfusuario)+' · hoje '+lfdataBR(lfhojeISO()).slice(0,5), 'lfdiaSair()')+'<div class="body">'+
-    '<div class="lbl" style="margin-top:0">Obra</div><div class="chips" id="diaObras"></div>'+
+    '<div class="lbl" style="margin-top:0">Obra <span class="tag" id="diaObrigat" style="background:#fdecea;color:#B3261E">ESCOLHA PRIMEIRO</span></div><div class="chips" id="diaObras"></div>'+
     '<div class="lbl">Escreva ou fale</div><textarea id="diaTx" maxlength="1500" placeholder="Ex.: a proprietária pediu para trocar a tomada da varanda de lugar." oninput="lfDiaNovo.texto=this.value"></textarea>'+
     (temVoz?'<button class="dmic" id="diaMic" onclick="lfdiaMic()">🎤 Falar em vez de digitar</button><div id="diaOuv"></div><div class="dica">O 🎤 do teclado do celular também funciona.</div>'
            :'<div class="dica">Para falar em vez de digitar, toque no 🎤 do teclado do celular.</div>')+
     '<div class="lbl">Fotos <span class="tag">ATÉ 6</span></div><div class="drf" id="diaFotos" style="margin:0 0 8px"></div>'+
     '<div class="dfbt"><label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" onchange="lfdiaFotoAdd(this)"></label><label>🖼️ Da galeria<input type="file" accept="image/*" multiple onchange="lfdiaFotoAdd(this)"></label></div>'+
     '<div class="dvinc" onclick="lfDiaNovo.dem=!lfDiaNovo.dem;this.querySelector(\'.ck\').classList.toggle(\'on\',lfDiaNovo.dem);this.querySelector(\'.ck\').textContent=lfDiaNovo.dem?\'✓\':\'\'"><div class="ck"></div><div><b>Virar demanda</b><br><span style="color:var(--sec)">A rotina das 20h07 abre a demanda e põe no quadro de amanhã.</span></div></div>'+
-    '<div id="diaErrN"></div></div><div class="btnbar"><button class="btn" id="diaSalvar" onclick="lfdiaSalvar()">Salvar registro</button></div>';
+    '<div id="diaErrN"></div></div><div class="btnbar"><button class="btn" id="diaSalvar" onclick="lfdiaSalvar()" disabled>Escolha a obra</button></div>';
   lfrender(h); lfdiaObrasDesenhar(); lfdiaFotosDesenhar();
 }
 function lfdiaObrasDesenhar(){
   var b=document.getElementById('diaObras'); if(!b) return;
   var ord=lfdiaOrdemObras(), vis=lfDiaMaisObras?ord:ord.slice(0,8);
   if(lfDiaNovo.obra && !vis.some(function(o){return o.id===lfDiaNovo.obra;})) vis=vis.concat(ord.filter(function(o){return o.id===lfDiaNovo.obra;}));
+  var sv=document.getElementById('diaSalvar'), ob=document.getElementById('diaObrigat');
+  if(sv){ sv.disabled=!lfDiaNovo.obra; sv.textContent=lfDiaNovo.obra?'Salvar registro':'Escolha a obra'; } if(ob) ob.style.display=lfDiaNovo.obra?'none':'';
   b.innerHTML=vis.map(function(o){ return '<button class="chip'+(o.id===lfDiaNovo.obra?' on':'')+'" onclick="lfDiaNovo.obra=\''+o.id+'\';lfdiaObrasDesenhar()">'+lfesc(lfreuNome(o))+'</button>'; }).join('')+
     (ord.length>8&&!lfDiaMaisObras?'<button class="chip" onclick="lfDiaMaisObras=true;lfdiaObrasDesenhar()">mais…</button>':'');
 }
