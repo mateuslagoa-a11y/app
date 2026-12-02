@@ -371,6 +371,30 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .rdh{font-size:11.5px;color:var(--sec);padding:2px 0 4px}.rdlc{cursor:pointer}.rdlc .rded{flex:none;font-style:normal;font-size:12px;opacity:.55}
+/* ---- Dia a dia ---- */
+.tabs.t5 button{font-size:12px;padding:9px 0}.tabs.t5 button.dd{flex:1.3}
+.dnovo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;border:none;background:var(--tq2);color:#fff;font-weight:800;font-size:16px;font-family:Montserrat,-apple-system,Roboto,sans-serif;margin-bottom:10px;cursor:pointer}
+.dob{font-family:Montserrat,-apple-system,Roboto,sans-serif;font-weight:800;font-size:14px;margin:12px 2px 6px;border-bottom:2px solid #333;padding-bottom:3px;display:flex;justify-content:space-between;text-transform:uppercase}
+.dob span{font-size:11.5px;color:var(--sec);font-weight:600;text-transform:none}
+.dreg{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.drh{font-size:12px;color:var(--sec);margin-bottom:4px}.drh b{color:#282828}
+.drt{font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+.drf{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.dph{width:72px;height:72px;border-radius:10px;background:#dfe5ea;position:relative;overflow:hidden;border:none;padding:0;flex:none;cursor:pointer}
+.dph img{width:100%;height:100%;object-fit:cover;display:block}
+.dph i{position:absolute;right:3px;top:3px;font-style:normal;font-size:13px;background:rgba(0,0,0,.6);border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;color:#fff}
+.ddem{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px;background:#e7effa;color:#1E5BB8}
+.dpend{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;border-radius:7px;padding:2px 7px;background:#fff6e0;color:#7a5600}
+.dmic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--tq2);background:#fff;color:var(--tq2);font-weight:800;font-size:15px;margin-top:8px;font-family:inherit;cursor:pointer}
+.dmic.on{background:#C62828;border-color:#C62828;color:#fff}
+.douv{display:flex;align-items:center;gap:10px;background:#fdecea;border-radius:12px;padding:10px 12px;margin-top:8px;color:#B3261E;font-weight:700;font-size:13.5px}
+.dica{font-size:11.5px;color:var(--sec);margin-top:5px}
+.dfbt{display:flex;gap:8px}.dfbt label{flex:1;text-align:center;padding:12px 6px;border-radius:12px;border:1.5px solid var(--ln);background:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.dfbt input{display:none}
+.dvinc{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer}
+.dvinc .ck{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #9aa3aa;margin-top:1px;text-align:center;font-weight:900;line-height:18px;color:#fff}
+.dvinc .ck.on{background:var(--tq2);border-color:var(--tq2)}
+.dteste{background:#fff6e0;border:1px solid #f0d48a;color:#7a5600;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -415,7 +439,7 @@ function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></d
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
 var lfpin = lflerLocal('lf_pin');
 function lfchamar(fn, arg, ok, erro){
-  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='comentarDemanda'||fn==='editarComentario'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra'||fn==='getRelatorio'||fn==='numerarRecibos') && Array.isArray(arg) ? arg : [arg]);
+  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='comentarDemanda'||fn==='editarComentario'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra'||fn==='getRelatorio'||fn==='numerarRecibos'||fn==='registrarDia'||fn==='enviarFotoDia'||fn==='getDiaADia') && Array.isArray(arg) ? arg : [arg]);
   var falhou = function(m){ (erro||lfmostrarErro)(m); };
   if (window.LF_DEMO) return LF_DEMO(fn, args, ok, falhou);
   var ctl = ('AbortController' in window) ? new AbortController() : null;
@@ -697,6 +721,160 @@ function lftelaOk(l){
 var lfultimo=null;
 
 
+/* ================= DIA A DIA DA OBRA (02/12/2026) =================
+   Aba "📒 Dia a dia" do Quadro: registros com texto, microfone e fotos. Vão para a planilha da obra
+   (Histórico = Diário; fotos na pasta Fotos + aba Relatório). Fila no celular (IndexedDB): funciona sem sinal,
+   manda o texto primeiro e depois uma foto por vez. */
+var lfDia=null, lfDiaPer='hoje', lfDiaFila=[], lfDiaNovo=null, lfDiaEnv=false, lfDiaRec=null, lfDiaMaisObras=false;
+try { lfDia=JSON.parse(lflerLocal('lf_dia')||'null'); } catch(e){ lfDia=null; }
+var lfDiaDB=null;
+function lfdiaDb(ok){
+  if(lfDiaDB) return ok(lfDiaDB);
+  try { var r=indexedDB.open('lfdia',1);
+    r.onupgradeneeded=function(){ r.result.createObjectStore('fila',{keyPath:'cid'}); };
+    r.onsuccess=function(){ lfDiaDB=r.result; ok(lfDiaDB); }; r.onerror=function(){ ok(null); };
+  } catch(e){ ok(null); }
+}
+function lfdiaGuardar(x,depois){ lfdiaDb(function(db){ if(!db) return depois&&depois(); try{ var t=db.transaction('fila','readwrite'); t.objectStore('fila').put(x); t.oncomplete=function(){ depois&&depois(); }; t.onerror=function(){ depois&&depois(); }; }catch(e){ depois&&depois(); } }); }
+function lfdiaTirar(cid,depois){ lfdiaDb(function(db){ if(!db) return depois&&depois(); try{ var t=db.transaction('fila','readwrite'); t.objectStore('fila').delete(cid); t.oncomplete=function(){ depois&&depois(); }; }catch(e){ depois&&depois(); } }); }
+function lfdiaLerFila(ok){ lfdiaDb(function(db){ if(!db) return ok(lfDiaFila); try{ var r=db.transaction('fila').objectStore('fila').getAll(); r.onsuccess=function(){ lfDiaFila=(r.result||[]).sort(function(a,b){return a.quando-b.quando;}); ok(lfDiaFila); }; r.onerror=function(){ ok(lfDiaFila); }; }catch(e){ ok(lfDiaFila); } }); }
+
+function lfdiaPeriodo(){ var h=lfhojeISO(); if(lfDiaPer==='ontem'){ var o=lfmenosUmDia(h); return [o,o]; } if(lfDiaPer==='semana') return [lfmais(h,-6),h]; return [h,h]; }
+function lfdiaAbrir(){
+  var box=document.getElementById('diaBox'); if(!box) return;
+  lfdiaLerFila(function(){ lfdiaDesenhar(); lfdiaEnviar(); });
+  var p=lfdiaPeriodo();
+  lfchamar('getDiaADia',[lfmais(lfhojeISO(),-6),lfhojeISO()],function(r){ lfDia=r; lfgravarLocal('lf_dia',JSON.stringify(r)); lfdiaDesenhar(); },
+    function(m){ var b=document.getElementById('diaErr'); if(b) b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
+}
+function lfdiaObraNome(id,padrao){ var o=((lfDia&&lfDia.obras)||[]).filter(function(x){return x.id===id;})[0]; return o? lfreuNome(o) : (padrao||''); }
+function lfdiaDesenhar(){
+  var box=document.getElementById('diaBox'); if(!box) return;
+  var p=lfdiaPeriodo(), regs=((lfDia&&lfDia.regs)||[]).filter(function(r){ return r.d>=p[0] && r.d<=p[1]; });
+  var cids={}; regs.forEach(function(r){ cids[r.cid]=1; });
+  var pend=lfDiaFila.filter(function(x){ return !cids[x.cid] || (x.fotos||[]).some(function(f,i){ return !x.env[i]; }); });
+  var h=(lfDia&&lfDia.teste?'<div class="dteste">🧪 Em teste: grava numa cópia da planilha da Chiquita, não nas obras de verdade.</div>':'')+
+    '<button class="dnovo" onclick="lftelaDiaNovo()">＋ Registrar algo da obra</button>'+
+    '<div class="dias">'+[['hoje','Hoje'],['ontem','Ontem'],['semana','7 dias']].map(function(m){ return '<button class="'+(lfDiaPer===m[0]?'on':'')+'" onclick="lfDiaPer=\''+m[0]+'\';lfdiaDesenhar()">'+m[1]+'</button>'; }).join('')+'</div><div id="diaErr"></div>';
+  var lista=[];
+  pend.forEach(function(x){ var d=lfiso(new Date(x.quando)); if(d<p[0]||d>p[1]) return; if(cids[x.cid]) return;
+    lista.push({pend:x, obra:x.obraNome, id:x.obra, q:x.quando, h:new Date(x.quando).toTimeString().slice(0,5), quem:lfusuario, tx:x.texto, dem:x.dem, fotos:[]}); });
+  regs.forEach(function(r){ var x=lfDiaFila.filter(function(y){return y.cid===r.cid;})[0]; lista.push(x?Object.assign({},r,{pend:x}):r); });
+  if(!lista.length){ box.innerHTML=h+'<div class="vazio2">Nada registrado '+(lfDiaPer==='hoje'?'hoje':lfDiaPer==='ontem'?'ontem':'nos últimos 7 dias')+'.</div>'; return; }
+  var grupos={}, ordem=[];
+  lista.forEach(function(r){ var k=r.id||r.obra; if(!grupos[k]){ grupos[k]={nome:lfdiaObraNome(r.id,r.obra),l:[]}; ordem.push(k); } grupos[k].l.push(r); });
+  ordem.forEach(function(k){ var g=grupos[k];
+    h+='<div class="dob">'+lfesc(g.nome)+'<span>'+g.l.length+' registro'+(g.l.length>1?'s':'')+'</span></div>';
+    g.l.forEach(function(r){
+      var dia=lfDiaPer==='hoje'?'':lfdiaCurto(r.d||lfiso(new Date(r.q)))+' · ';
+      h+='<div class="dreg"><div class="drh">'+lfesc(dia)+'<b>'+lfesc(lfnomeBonito(r.quem))+'</b> '+lfesc(r.h||'')+'</div><div class="drt">'+lfesc(r.tx)+'</div>';
+      var fs='';
+      (r.fotos||[]).forEach(function(id){ fs+='<button class="dph" onclick="lfdiaVerFoto(\''+lfesc(id)+'\')"><img data-ft="'+lfesc(id)+'" alt="" '+(lfFtUrl[id]?'src="'+lfesc(lfFtUrl[id])+'"':'')+'></button>'; });
+      if(r.pend) (r.pend.fotos||[]).forEach(function(f,i){ if(!r.pend.env[i]) fs+='<button class="dph"><img src="'+f+'" alt="" style="opacity:.6"></button>'; });
+      if(fs) h+='<div class="drf">'+fs+'</div>';
+      if(r.dem) h+='<span class="ddem">➜ virar demanda (rotina 20h07)</span> ';
+      if(r.pend) h+='<span class="dpend">⏳ '+(navigator.onLine===false?'esperando internet':'enviando…')+'</span>';
+      h+='</div>';
+    });
+  });
+  box.innerHTML=h+'<div class="qhint">Fica no Diário da obra. As fotos vão para a pasta Fotos da obra.</div>';
+  lfftCarregar();
+}
+function lfdiaVerFoto(id){ lfFtVis=[{id:id,l:'',d:'',a:''}]; lfverFoto(0); }
+
+/* ---------- Registrar ---------- */
+function lfdiaOrdemObras(){
+  var obs=((lfDia&&lfDia.obras)||[]).slice(), ult=lflerLocal('lf_dia_ult')||'';
+  function noQ(o){ if(!lfQ||!o.aba) return 0; return lfQ.itens.filter(function(i){ return i.aba===o.aba; }).length; }
+  return obs.sort(function(a,b){ return ((b.id===ult)-(a.id===ult)) || (noQ(b)-noQ(a)) || (b.abertas-a.abertas) || (lfreuNome(a)<lfreuNome(b)?-1:1); });
+}
+function lftelaDiaNovo(){
+  if(!lfDia||!lfDia.obras||!lfDia.obras.length){ lfcarregando('Buscando as obras…'); lfchamar('getDiaADia',[lfmais(lfhojeISO(),-6),lfhojeISO()],function(r){ lfDia=r; lfgravarLocal('lf_dia',JSON.stringify(r)); lftelaDiaNovo(); },function(m){ lfmostrarErro(m); }); return; }
+  var ord=lfdiaOrdemObras();
+  lfDiaNovo={obra:lflerLocal('lf_dia_ult')||'', texto:'', fotos:[], dem:false};
+  if(!ord.some(function(o){return o.id===lfDiaNovo.obra;})) lfDiaNovo.obra='';
+  lfDiaMaisObras=false;
+  var temVoz=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  var h=lftopo('Registrar na obra', lfnomeBonito(lfusuario)+' · hoje '+lfdataBR(lfhojeISO()).slice(0,5), 'lfdiaSair()')+'<div class="body">'+
+    '<div class="lbl" style="margin-top:0">Obra</div><div class="chips" id="diaObras"></div>'+
+    '<div class="lbl">Escreva ou fale</div><textarea id="diaTx" maxlength="1500" placeholder="Ex.: a proprietária pediu para trocar a tomada da varanda de lugar." oninput="lfDiaNovo.texto=this.value"></textarea>'+
+    (temVoz?'<button class="dmic" id="diaMic" onclick="lfdiaMic()">🎤 Falar em vez de digitar</button><div id="diaOuv"></div><div class="dica">O 🎤 do teclado do celular também funciona.</div>'
+           :'<div class="dica">Para falar em vez de digitar, toque no 🎤 do teclado do celular.</div>')+
+    '<div class="lbl">Fotos <span class="tag">ATÉ 6</span></div><div class="drf" id="diaFotos" style="margin:0 0 8px"></div>'+
+    '<div class="dfbt"><label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" onchange="lfdiaFotoAdd(this)"></label><label>🖼️ Da galeria<input type="file" accept="image/*" multiple onchange="lfdiaFotoAdd(this)"></label></div>'+
+    '<div class="dvinc" onclick="lfDiaNovo.dem=!lfDiaNovo.dem;this.querySelector(\'.ck\').classList.toggle(\'on\',lfDiaNovo.dem);this.querySelector(\'.ck\').textContent=lfDiaNovo.dem?\'✓\':\'\'"><div class="ck"></div><div><b>Virar demanda</b><br><span style="color:var(--sec)">A rotina das 20h07 abre a demanda e põe no quadro de amanhã.</span></div></div>'+
+    '<div id="diaErrN"></div></div><div class="btnbar"><button class="btn" id="diaSalvar" onclick="lfdiaSalvar()">Salvar registro</button></div>';
+  lfrender(h); lfdiaObrasDesenhar(); lfdiaFotosDesenhar();
+}
+function lfdiaObrasDesenhar(){
+  var b=document.getElementById('diaObras'); if(!b) return;
+  var ord=lfdiaOrdemObras(), vis=lfDiaMaisObras?ord:ord.slice(0,8);
+  if(lfDiaNovo.obra && !vis.some(function(o){return o.id===lfDiaNovo.obra;})) vis=vis.concat(ord.filter(function(o){return o.id===lfDiaNovo.obra;}));
+  b.innerHTML=vis.map(function(o){ return '<button class="chip'+(o.id===lfDiaNovo.obra?' on':'')+'" onclick="lfDiaNovo.obra=\''+o.id+'\';lfdiaObrasDesenhar()">'+lfesc(lfreuNome(o))+'</button>'; }).join('')+
+    (ord.length>8&&!lfDiaMaisObras?'<button class="chip" onclick="lfDiaMaisObras=true;lfdiaObrasDesenhar()">mais…</button>':'');
+}
+function lfdiaFotosDesenhar(){
+  var b=document.getElementById('diaFotos'); if(!b) return;
+  b.innerHTML=lfDiaNovo.fotos.map(function(f,i){ return '<button class="dph" onclick="lfDiaNovo.fotos.splice('+i+',1);lfdiaFotosDesenhar()"><img src="'+f+'" alt=""><i>×</i></button>'; }).join('');
+  b.style.display=lfDiaNovo.fotos.length?'flex':'none';
+}
+function lfdiaFotoAdd(inp){
+  var fs=Array.prototype.slice.call(inp.files||[]); inp.value='';
+  fs.forEach(function(f){ if(lfDiaNovo.fotos.length>=6) return;
+    var url=URL.createObjectURL(f), im=new Image();
+    im.onload=function(){ var m=1600, w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1,m/Math.max(w,h));
+      var c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); if(lfDiaNovo && lfDiaNovo.fotos.length<6){ lfDiaNovo.fotos.push(c.toDataURL('image/jpeg',0.8)); lfdiaFotosDesenhar(); } };
+    im.onerror=function(){ URL.revokeObjectURL(url); };
+    im.src=url; });
+}
+function lfdiaMic(){
+  var bt=document.getElementById('diaMic'), ouv=document.getElementById('diaOuv'), tx=document.getElementById('diaTx');
+  if(lfDiaRec){ try{ lfDiaRec.stop(); }catch(e){} return; }
+  var R=window.SpeechRecognition||window.webkitSpeechRecognition; if(!R) return;
+  var rec=new R(); rec.lang='pt-BR'; rec.continuous=true; rec.interimResults=true;
+  var base=tx.value.replace(/\s+$/,''), fim='';
+  rec.onresult=function(e){ var parcial=''; for(var i=e.resultIndex;i<e.results.length;i++){ var t=e.results[i][0].transcript; if(e.results[i].isFinal) fim+=(fim?' ':'')+t.trim(); else parcial+=t; }
+    var s=(base?base+' ':'')+fim+(parcial?' '+parcial:''); s=s.replace(/\s+/g,' ').trim(); tx.value=s?s.charAt(0).toUpperCase()+s.slice(1):''; lfDiaNovo.texto=tx.value; };
+  rec.onerror=function(e){ if(ouv) ouv.innerHTML=e.error==='not-allowed'?'<div class="err">O celular não deixou usar o microfone. Libere o microfone para este site nas configurações do navegador, ou use o 🎤 do teclado.</div>':''; };
+  rec.onend=function(){ lfDiaRec=null; if(bt){ bt.classList.remove('on'); bt.innerHTML='🎤 Falar em vez de digitar'; } if(ouv && !/err/.test(ouv.innerHTML)) ouv.innerHTML=''; };
+  try{ rec.start(); }catch(e){ return; }
+  lfDiaRec=rec; bt.classList.add('on'); bt.innerHTML='⏹ Parar'; ouv.innerHTML='<div class="douv">🔴 Ouvindo… pode falar. O texto aparece acima.</div>';
+}
+function lfdiaSair(){ if(lfDiaRec){ try{ lfDiaRec.stop(); }catch(e){} } lfDiaNovo=null; lftelaQuadro('dia'); }
+function lfdiaSalvar(){
+  if(lfDiaRec){ try{ lfDiaRec.stop(); }catch(e){} }
+  var n=lfDiaNovo, tx=String(n.texto||'').replace(/\s+/g,' ').trim(), e=document.getElementById('diaErrN');
+  if(!n.obra){ e.innerHTML='<div class="err">Escolha a obra.</div>'; return; }
+  if(tx.length<3 && !n.fotos.length){ e.innerHTML='<div class="err">Escreva alguma coisa ou tire uma foto.</div>'; return; }
+  var o=((lfDia&&lfDia.obras)||[]).filter(function(x){return x.id===n.obra;})[0];
+  var x={cid:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), quando:Date.now(), obra:n.obra, obraNome:o?lfreuNome(o):'', texto:tx, dem:!!n.dem, fotos:n.fotos.slice(), env:n.fotos.map(function(){return false;}), regOk:false};
+  lfgravarLocal('lf_dia_ult', n.obra);
+  document.getElementById('diaSalvar').disabled=true;
+  lfDiaFila.push(x);
+  lfdiaGuardar(x, function(){ lfDiaNovo=null; lfDiaPer='hoje'; lftelaQuadro('dia'); });
+}
+function lfdiaEnviar(){
+  if(lfDiaEnv) return;
+  lfdiaLerFila(function(fila){
+    var x=fila[0]; if(!x) return;
+    lfDiaEnv=true;
+    function fim(ok){ lfDiaEnv=false; if(ok) lfdiaEnviar(); else lfdiaDesenhar(); }
+    if(!x.regOk){
+      lfchamar('registrarDia',[{cid:x.cid, obra:x.obra, texto:x.texto, dem:x.dem, nf:x.fotos.length, quando:x.quando}],function(){ x.regOk=true; lfdiaGuardar(x,function(){ fim(true); }); }, function(){ fim(false); });
+      return;
+    }
+    var i=x.env.indexOf(false);
+    if(i<0){ lfDiaFila=lfDiaFila.filter(function(y){return y.cid!==x.cid;}); lfdiaTirar(x.cid,function(){ lfDiaEnv=false;
+      lfchamar('getDiaADia',[lfmais(lfhojeISO(),-6),lfhojeISO()],function(r){ lfDia=r; lfgravarLocal('lf_dia',JSON.stringify(r)); try{ lfObraCache={}; }catch(e){} lfdiaDesenhar(); },function(){ lfdiaDesenhar(); });
+      lfdiaEnviar(); }); return; }
+    lfchamar('enviarFotoDia',[{cid:x.cid, i:i, b64:x.fotos[i]}],function(){ x.env[i]=true; lfdiaGuardar(x,function(){ fim(true); }); }, function(){ fim(false); });
+  });
+}
+window.addEventListener('online', function(){ lfdiaEnviar(); });
+setInterval(function(){ lfdiaEnviar(); }, 30000);
+setTimeout(lfdiaEnviar, 3000);
+
 /* ================= QUADRO DO DIA ================= */
 var lfQ = null;            // quadro do dia mais recente {dia,hoje,itens,marcas}
 var lfQdias = {};          // outros dias carregados (aba Feitas)
@@ -731,17 +909,20 @@ function lftelaQuadro(aba){
   var nFeitas = Object.keys(lfQ.marcas).length;
   var h = lftopo('Quadro do dia', lfnomeBonito(lfusuario)+' · '+lfquadroQuando(), 'lftelaInicio()')+
     '<div class="body qbody" id="telaQuadro">'+
-    '<div class="tabs"><button class="'+(lfAba==='minhas'?'on':'')+'" onclick="lftelaQuadro(\'minhas\')">Minhas ('+nMeus+')</button>'+
+    '<div class="tabs t5"><button class="'+(lfAba==='minhas'?'on':'')+'" onclick="lftelaQuadro(\'minhas\')">Minhas ('+nMeus+')</button>'+
     '<button class="'+(lfAba==='todas'?'on':'')+'" onclick="lftelaQuadro(\'todas\')">Todas ('+nTodas+')</button>'+
     '<button class="'+(lfAba==='feitas'?'on':'')+'" onclick="lfDiaFeitas=null;lftelaQuadro(\'feitas\')">Feitas ('+nFeitas+')</button>'+
+    '<button class="dd '+(lfAba==='dia'?'on':'')+'" onclick="lftelaQuadro(\'dia\')">📒 Dia a dia</button>'+
     '<button class="'+(lfAba==='reuniao'?'on':'')+'" onclick="lftelaQuadro(\'reuniao\')">Reunião</button></div>'+
     '<div id="filaBox">'+lffilaHtml()+'</div>';
   if(lfAba==='feitas') h += '<div id="feitasBox"></div>';
   else if(lfAba==='reuniao') h += '<div id="reuBox"></div>';
+  else if(lfAba==='dia') h += '<div id="diaBox"></div>';
   else h += lfquadroHtml(lfAba==='minhas'? meus : lfQ.itens);
   lfrender(h+'</div>');
   if(lfAba==='feitas') lfdesenharFeitas();
   if(lfAba==='reuniao') lfabrirReuniao(false);
+  if(lfAba==='dia') lfdiaAbrir();
 }
 function lffilaHtml(){
   if(!lfFila.length) return '';
