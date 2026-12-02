@@ -158,7 +158,8 @@ input,textarea{font-size:16px}
 .vinf{padding:14px 16px 20px;background:#1c1c1c;flex:none;max-height:38vh;overflow:auto}.vinf h3{font-family:"Montserrat",-apple-system,Roboto,sans-serif;font-size:15px;margin-bottom:6px;line-height:1.35}.vinf p{font-size:13px;color:#bbb;margin:3px 0}
 .vdr{display:inline-block;margin-top:10px;border:1px solid #18A0B0;color:#5fd0dc;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:600;text-decoration:none}
 .qcm{flex:none;margin-left:auto;font-size:15px;line-height:20px;padding:0 2px 0 6px;opacity:.8;text-transform:none}
-.qco{margin:1px 0 4px 26px;font-size:11.5px;line-height:1.3;color:#1E5BB8;background:#eef4fc;border-radius:6px;padding:3px 7px;text-transform:none}.qco b{font-weight:700}
+.qco{margin:1px 0 4px 26px;font-size:11.5px;line-height:1.3;color:#1E5BB8;background:#eef4fc;border-radius:6px;padding:3px 7px;text-transform:none}.qco b{font-weight:700}.qco a,.dmc a{color:#1E5BB8;font-weight:700;text-decoration:none;cursor:pointer;margin-left:4px;padding:0 4px;font-size:15px;white-space:nowrap}
+.dmc{margin-top:6px;font-size:12px;color:#1E5BB8;background:#eef4fc;border-radius:8px;padding:5px 8px}
 .fb button.cm{border-color:#1E5BB8;color:#1E5BB8;margin-left:8px}
 .sh textarea{width:100%;min-height:90px;border:1.5px solid var(--ln);border-radius:12px;padding:10px;font:inherit;font-size:15px;margin-top:8px;resize:vertical}
 .fb{margin-top:8px}.fb button{border:1.5px solid #1e8e5a;color:#1e8e5a;background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -414,7 +415,7 @@ function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></d
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
 var lfpin = lflerLocal('lf_pin');
 function lfchamar(fn, arg, ok, erro){
-  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='comentarDemanda'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra'||fn==='getRelatorio'||fn==='numerarRecibos') && Array.isArray(arg) ? arg : [arg]);
+  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='comentarDemanda'||fn==='editarComentario'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra'||fn==='getRelatorio'||fn==='numerarRecibos') && Array.isArray(arg) ? arg : [arg]);
   var falhou = function(m){ (erro||lfmostrarErro)(m); };
   if (window.LF_DEMO) return LF_DEMO(fn, args, ok, falhou);
   var ctl = ('AbortController' in window) ? new AbortController() : null;
@@ -1515,7 +1516,8 @@ function lfdemAcao(id,x){
   var t=lfDemTeste[id]; if(!t||!t.aba||x.st==='Feita') return '';
   var m=t.marcas&&t.marcas[x.id];
   if(m) return '<div class="fok" onclick="event.stopPropagation()"><span>✓ Feita · '+lfesc(lfnomeBonito(m.quem))+(m.hora?', '+lfesc(m.hora):'')+'</span><a onclick="lfdemConfirmar(\''+id+'\',\''+lfesc(x.id)+'\',false)">desfazer</a></div>';
-  return '<div class="fb" onclick="event.stopPropagation()"><button onclick="lfdemConfirmar(\''+id+'\',\''+lfesc(x.id)+'\',true)">✓ Feita</button><button class="cm" onclick="lfcomentarObra(\''+id+'\',\''+lfesc(x.id)+'\')">💬 Andamento</button></div>';
+  var meus=(((lfQ&&lfQ.coments)||{})[t.aba+'|'+x.id]||[]).filter(lfcomMeu);
+  return meus.map(function(c){ return '<div class="dmc" onclick="event.stopPropagation()">💬 Seu comentário de '+lfesc(c.hora)+': '+lfesc(c.t)+lfcomEd(t.aba,x.id,c)+'</div>'; }).join('')+'<div class="fb" onclick="event.stopPropagation()"><button onclick="lfdemConfirmar(\''+id+'\',\''+lfesc(x.id)+'\',true)">✓ Feita</button><button class="cm" onclick="lfcomentarObra(\''+id+'\',\''+lfesc(x.id)+'\')">💬 Andamento</button></div>';
 }
 function lfdemConfirmar(id,did,marcar){
   var d=lfObraCache[id], x=(d&&d.demandas||[]).filter(function(y){return String(y.id)===String(did);})[0]; if(!x) return;
@@ -1531,14 +1533,34 @@ function lfdemConfirmar(id,did,marcar){
 /* ---------- Comentário de andamento numa demanda (não muda o status) ----------
    Grava no fim do texto da Tarefa: ". dd/mm/aaaa (app, NOME hh:mm): texto" e registra na aba COMENTÁRIOS do Quadro. */
 function lfqComs(i){ var c=(lfQ&&lfQ.coments)||{}, r=[]; String(i.id||'').split(/[,;\s]+/).filter(String).forEach(function(id){ (c[i.aba+'|'+id]||[]).forEach(function(x){ if(!r.some(function(y){return y.t===x.t&&y.hora===x.hora;})) r.push(x); }); }); return r; }
-function lfqComHtml(i){ return lfqComs(i).slice(-2).map(function(x){ return '<div class="qco">💬 <b>'+lfesc(lfnomeBonito(x.quem))+' '+lfesc(x.hora)+':</b> '+lfesc(x.t)+'</div>'; }).join(''); }
-function lfcomentarAbrir(titulo, salvar){
+function lfcomMeu(x){ return x.q && !x.proc && lfsem(x.quem).toUpperCase()===lfsem(lfusuario||'').toUpperCase(); }
+function lfcomEd(aba,id,x){ return lfcomMeu(x)? '<a onclick="event.stopPropagation();lfeditarCom(\''+lfesc(aba)+'\',\''+lfesc(id)+'\','+x.q+')" title="editar">✏️</a>' : ''; }
+function lfqComHtml(i){ var id1=String(i.id||'').split(/[,;\s]+/)[0]; return lfqComs(i).slice(-2).map(function(x){ return '<div class="qco">💬 <b>'+lfesc(lfnomeBonito(x.quem))+' '+lfesc(x.hora)+':</b> '+lfesc(x.t)+lfcomEd(i.aba,id1,x)+'</div>'; }).join(''); }
+function lfcomAchar(aba,id,q){ var l=((lfQ&&lfQ.coments)||{})[aba+'|'+id]||[]; return l.filter(function(x){return x.q===q;})[0]; }
+function lfcomGuardar(aba,ids,tx,r){ if(!lfQ) return; lfQ.coments=lfQ.coments||{}; String(ids).split(/[,;\s]+/).filter(String).forEach(function(id){ var kk=aba+'|'+id; (lfQ.coments[kk]=lfQ.coments[kk]||[]).push({quem:lfusuario,hora:(r&&r.hora)||lfagoraHora(),t:tx,q:r&&r.q}); }); lfgravarLocal('lf_quadro', JSON.stringify(lfQ)); }
+function lfeditarCom(aba,id,q){
+  var x=lfcomAchar(aba,id,q); if(!x) return;
+  lfcomentarAbrir('Editar seu comentário de '+x.hora, function(tx, ok, erro){ lfcomMudar(aba,q,x,tx,ok,erro); }, x.t, function(ok,erro){ lfcomMudar(aba,q,x,'',ok,erro); });
+}
+function lfcomMudar(aba,q,x,novo,ok,erro){
+  var velho=x.t;
+  lfchamar('editarComentario',[q,novo],function(){
+    var c=(lfQ&&lfQ.coments)||{}; Object.keys(c).forEach(function(k){ c[k]=c[k].filter(function(y){ if(y.q!==q) return true; if(novo){ y.t=novo; return true; } return false; }); });
+    lfgravarLocal('lf_quadro', JSON.stringify(lfQ));
+    var re=new RegExp('\\. \\d{2}/\\d{2}/\\d{4} \\(app, [^)]*\\): '+velho.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    Object.keys(lfObraCache).forEach(function(oid){ var d=lfObraCache[oid]; (d.demandas||[]).forEach(function(dm){ if(re.test(dm.t||'')) dm.t=dm.t.replace(re, function(m){ return novo? m.slice(0,m.length-velho.length)+novo : ''; }); }); lfgravarLocal('lf_obra_'+oid, JSON.stringify(d)); });
+    ok(); var t=document.getElementById('telaObra'); if(t) lfdesenharUmaObra(t.dataset.id); else if(lfnaTelaQuadro()) lftelaQuadro(lfAba);
+  }, erro);
+}
+function lfcomentarAbrir(titulo, salvar, ini, apagar){
   var o=document.createElement('div'); o.className='ov'; o.id='lfOv'; o.onclick=function(e){ if(e.target===o) o.remove(); };
   o.innerHTML='<div class="sh"><h3>💬 Andamento da demanda</h3><p><b>'+lfesc(titulo)+'</b></p>'+
     '<textarea id="lfComTx" maxlength="400" placeholder="Ex.: Lelis foi às 15h e não estava. Disse que ia retornar."></textarea>'+
     '<p style="font-size:12.5px;color:var(--sec)">Fica no fim do texto da demanda, com data, hora e seu nome. Não marca como feita.</p>'+
-    '<div class="bt"><button class="c1" onclick="document.getElementById(\'lfOv\').remove()">Cancelar</button><button class="c2" id="lfOvOk" style="background:#1E5BB8">Salvar</button></div><div class="err" id="lfOvErr" style="display:none;margin-top:10px"></div></div>';
-  document.body.appendChild(o); setTimeout(function(){ var t=document.getElementById('lfComTx'); if(t) t.focus(); },50);
+    '<div class="bt"><button class="c1" onclick="document.getElementById(\'lfOv\').remove()">Cancelar</button>'+(apagar?'<button class="c1" id="lfOvDel" style="color:#C62828;border-color:#C62828">Apagar</button>':'')+'<button class="c2" id="lfOvOk" style="background:#1E5BB8">Salvar</button></div><div class="err" id="lfOvErr" style="display:none;margin-top:10px"></div></div>';
+  document.body.appendChild(o); if(ini) document.getElementById('lfComTx').value=ini; setTimeout(function(){ var t=document.getElementById('lfComTx'); if(t) t.focus(); },50);
+  if(apagar) document.getElementById('lfOvDel').onclick=function(){ var b=this, e=document.getElementById('lfOvErr'); if(b.dataset.c!=='1'){ b.dataset.c='1'; b.textContent='Confirmar'; return; } b.disabled=true; b.textContent='Apagando…';
+    apagar(function(){ var ov=document.getElementById('lfOv'); if(ov) ov.remove(); }, function(m){ b.disabled=false; b.textContent='Apagar'; b.dataset.c=''; e.style.display='block'; e.textContent=m; }); };
   document.getElementById('lfOvOk').onclick=function(){ var b=this, tx=document.getElementById('lfComTx').value.replace(/\s+/g,' ').trim(), e=document.getElementById('lfOvErr');
     if(tx.length<3){ e.style.display='block'; e.textContent='Escreva o andamento.'; return; }
     b.disabled=true; b.textContent='Gravando…'; e.style.display='none';
@@ -1547,15 +1569,13 @@ function lfcomentarAbrir(titulo, salvar){
 function lfcomentarQuadro(k){
   var i=(lfQ&&lfQ.itens||[]).filter(function(x){return x.k===k;})[0]; if(!i) return;
   lfcomentarAbrir(i.texto, function(tx, ok, erro){
-    lfchamar('comentarDemanda',[i.aba,i.id,tx],function(r){ lfQ.coments=lfQ.coments||{};
-      String(i.id).split(/[,;\s]+/).filter(String).forEach(function(id){ var kk=i.aba+'|'+id; (lfQ.coments[kk]=lfQ.coments[kk]||[]).push({quem:lfusuario,hora:(r&&r.hora)||lfagoraHora(),t:tx}); });
-      lfgravarLocal('lf_quadro', JSON.stringify(lfQ)); try{ lfObraCache={}; }catch(e){} ok(); lftelaQuadro(lfAba); }, erro); });
+    lfchamar('comentarDemanda',[i.aba,i.id,tx],function(r){ lfcomGuardar(i.aba,i.id,tx,r); try{ lfObraCache={}; }catch(e){} ok(); lftelaQuadro(lfAba); }, erro); });
 }
 function lfcomentarObra(id, did){
   var d=lfObraCache[id], x=(d&&d.demandas||[]).filter(function(y){return String(y.id)===String(did);})[0]; if(!x) return;
   lfcomentarAbrir(lfdemTitulo(x.t), function(tx, ok, erro){
     lfchamar('comentarDemanda',[id,String(did),tx],function(r){ x.t=String(x.t||'')+'. '+((r&&r.nota)||(lfdataBR(lfhojeISO())+' (app, '+lfusuario+' '+lfagoraHora()+')'))+': '+tx;
-      lfgravarLocal('lf_obra_'+id, JSON.stringify(d)); ok(); lfQdias={}; if(lfQ) lfcarregarQuadro(); lfdesenharUmaObra(id); }, erro); });
+      lfgravarLocal('lf_obra_'+id, JSON.stringify(d)); if(lfDemTeste[id]&&lfDemTeste[id].aba) lfcomGuardar(lfDemTeste[id].aba,did,tx,r); ok(); lfQdias={}; lfdesenharUmaObra(id); }, erro); });
 }
 function lfQuadroCacheLimpar(){ try{ lfQdias={}; lfcarregarQuadro(); }catch(e){} }
 
