@@ -158,7 +158,7 @@ input,textarea{font-size:16px}
 .vinf{padding:14px 16px 20px;background:#1c1c1c;flex:none;max-height:38vh;overflow:auto}.vinf h3{font-family:"Montserrat",-apple-system,Roboto,sans-serif;font-size:15px;margin-bottom:6px;line-height:1.35}.vinf p{font-size:13px;color:#bbb;margin:3px 0}
 .vdr{display:inline-block;margin-top:10px;border:1px solid #18A0B0;color:#5fd0dc;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:600;text-decoration:none}
 .qcm{flex:none;margin-left:auto;font-size:15px;line-height:20px;padding:0 2px 0 6px;opacity:.8;text-transform:none}
-.qco{margin:1px 0 4px 26px;font-size:11.5px;line-height:1.3;color:#1E5BB8;background:#eef4fc;border-radius:6px;padding:3px 7px;text-transform:none}.qco b{font-weight:700}.qco a,.dmc a{color:#1E5BB8;font-weight:700;text-decoration:underline;cursor:pointer;margin-left:6px;white-space:nowrap}
+.qco{margin:1px 0 4px 26px;font-size:11.5px;line-height:1.3;color:#1E5BB8;background:#eef4fc;border-radius:6px;padding:3px 7px;text-transform:none}.qco b{font-weight:700}.qco a,.dmc a{color:#1E5BB8;font-weight:700;text-decoration:none;cursor:pointer;margin-left:4px;padding:0 4px;font-size:15px;white-space:nowrap}
 .dmc{margin-top:6px;font-size:12px;color:#1E5BB8;background:#eef4fc;border-radius:8px;padding:5px 8px}
 .fb button.cm{border-color:#1E5BB8;color:#1E5BB8;margin-left:8px}
 .sh textarea{width:100%;min-height:90px;border:1.5px solid var(--ln);border-radius:12px;padding:10px;font:inherit;font-size:15px;margin-top:8px;resize:vertical}
@@ -1534,7 +1534,7 @@ function lfdemConfirmar(id,did,marcar){
    Grava no fim do texto da Tarefa: ". dd/mm/aaaa (app, NOME hh:mm): texto" e registra na aba COMENTÁRIOS do Quadro. */
 function lfqComs(i){ var c=(lfQ&&lfQ.coments)||{}, r=[]; String(i.id||'').split(/[,;\s]+/).filter(String).forEach(function(id){ (c[i.aba+'|'+id]||[]).forEach(function(x){ if(!r.some(function(y){return y.t===x.t&&y.hora===x.hora;})) r.push(x); }); }); return r; }
 function lfcomMeu(x){ return x.q && !x.proc && lfsem(x.quem).toUpperCase()===lfsem(lfusuario||'').toUpperCase(); }
-function lfcomEd(aba,id,x){ return lfcomMeu(x)? '<a onclick="event.stopPropagation();lfeditarCom(\''+lfesc(aba)+'\',\''+lfesc(id)+'\','+x.q+')">✎ editar</a>' : ''; }
+function lfcomEd(aba,id,x){ return lfcomMeu(x)? '<a onclick="event.stopPropagation();lfeditarCom(\''+lfesc(aba)+'\',\''+lfesc(id)+'\','+x.q+')" title="editar">✎</a>' : ''; }
 function lfqComHtml(i){ var id1=String(i.id||'').split(/[,;\s]+/)[0]; return lfqComs(i).slice(-2).map(function(x){ return '<div class="qco">💬 <b>'+lfesc(lfnomeBonito(x.quem))+' '+lfesc(x.hora)+':</b> '+lfesc(x.t)+lfcomEd(i.aba,id1,x)+'</div>'; }).join(''); }
 function lfcomAchar(aba,id,q){ var l=((lfQ&&lfQ.coments)||{})[aba+'|'+id]||[]; return l.filter(function(x){return x.q===q;})[0]; }
 function lfcomGuardar(aba,ids,tx,r){ if(!lfQ) return; lfQ.coments=lfQ.coments||{}; String(ids).split(/[,;\s]+/).filter(String).forEach(function(id){ var kk=aba+'|'+id; (lfQ.coments[kk]=lfQ.coments[kk]||[]).push({quem:lfusuario,hora:(r&&r.hora)||lfagoraHora(),t:tx,q:r&&r.q}); }); lfgravarLocal('lf_quadro', JSON.stringify(lfQ)); }
