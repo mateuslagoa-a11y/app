@@ -868,7 +868,8 @@ function lfdesenharReuniao(rolarPara){
       o.pauta.slice().sort(function(a,b){ var ca=lfreuCor(a), cb=lfreuCor(b), r={'#C62828':0,'#1E5BB8':1,'#222':2}; return r[ca]-r[cb] || ((lfdBR(a.prazo)||9e15)-(lfdBR(b.prazo)||9e15)); }).forEach(function(d){
         var tit=noQ[d.id] || lfdemTitulo(d.t);
         var sub=[d.resp, d.prazo?('prazo '+lfcurtaData(d.prazo)):'', d.st && d.st!=='A fazer'? d.st.toLowerCase():'', d.alerta||''].filter(String).join(' · ');
-        h+=lfreuLinha(o.id+'|p|'+d.id, lfesc(tit), lfesc(sub+' · nº '+d.id), lfreuCor(d));
+        h+=lfreuLinha(o.id+'|p|'+d.id, lfesc(tit), lfesc(sub+' · nº '+d.id), lfreuCor(d), o.aba?'<span class="qcm" style="font-size:18px;padding:0 0 0 8px;cursor:pointer" onclick="event.stopPropagation();lfcomentarReu(\''+lfesc(o.id)+'\',\''+lfesc(o.aba)+'\',\''+lfesc(d.id)+'\')">💬</span>':'');
+        if(o.aba) h+=(((lfQ&&lfQ.coments)||{})[o.aba+'|'+d.id]||[]).slice(-3).map(function(c){ return '<div class="qco" style="margin:0 0 6px 34px;font-size:12.5px">💬 <b>'+lfesc(lfnomeBonito(c.quem))+' '+lfesc(c.hora)+':</b> '+lfesc(c.t)+lfcomEd(o.aba,d.id,c)+'</div>'; }).join('');
       });
       h+='</div>';
       // 2 a abrir
@@ -1576,6 +1577,11 @@ function lfcomentarObra(id, did){
   lfcomentarAbrir(lfdemTitulo(x.t), function(tx, ok, erro){
     lfchamar('comentarDemanda',[id,String(did),tx],function(r){ x.t=String(x.t||'')+'. '+((r&&r.nota)||(lfdataBR(lfhojeISO())+' (app, '+lfusuario+' '+lfagoraHora()+')'))+': '+tx;
       lfgravarLocal('lf_obra_'+id, JSON.stringify(d)); if(lfDemTeste[id]&&lfDemTeste[id].aba) lfcomGuardar(lfDemTeste[id].aba,did,tx,r); ok(); lfQdias={}; lfdesenharUmaObra(id); }, erro); });
+}
+function lfcomentarReu(oid,aba,id){
+  var o=(lfReu&&lfReu.obras||[]).filter(function(x){return x.id===oid;})[0], d=o&&o.pauta.filter(function(x){return String(x.id)===String(id);})[0]; if(!d) return;
+  lfcomentarAbrir(lfdemTitulo(d.t), function(tx, ok, erro){
+    lfchamar('comentarDemanda',[aba,String(id),tx],function(r){ lfcomGuardar(aba,id,tx,r); d.t=String(d.t||'')+'. '+((r&&r.nota)||'')+': '+tx; ok(); lfdesenharReuniao(); }, erro); });
 }
 function lfQuadroCacheLimpar(){ try{ lfQdias={}; lfcarregarQuadro(); }catch(e){} }
 
