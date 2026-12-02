@@ -1534,7 +1534,7 @@ function lfdemConfirmar(id,did,marcar){
    Grava no fim do texto da Tarefa: ". dd/mm/aaaa (app, NOME hh:mm): texto" e registra na aba COMENTÁRIOS do Quadro. */
 function lfqComs(i){ var c=(lfQ&&lfQ.coments)||{}, r=[]; String(i.id||'').split(/[,;\s]+/).filter(String).forEach(function(id){ (c[i.aba+'|'+id]||[]).forEach(function(x){ if(!r.some(function(y){return y.t===x.t&&y.hora===x.hora;})) r.push(x); }); }); return r; }
 function lfcomMeu(x){ return x.q && !x.proc && lfsem(x.quem).toUpperCase()===lfsem(lfusuario||'').toUpperCase(); }
-function lfcomEd(aba,id,x){ return lfcomMeu(x)? '<a onclick="event.stopPropagation();lfeditarCom(\''+lfesc(aba)+'\',\''+lfesc(id)+'\','+x.q+')" title="editar">✎</a>' : ''; }
+function lfcomEd(aba,id,x){ return lfcomMeu(x)? '<a onclick="event.stopPropagation();lfeditarCom(\''+lfesc(aba)+'\',\''+lfesc(id)+'\','+x.q+')" title="editar">✏️</a>' : ''; }
 function lfqComHtml(i){ var id1=String(i.id||'').split(/[,;\s]+/)[0]; return lfqComs(i).slice(-2).map(function(x){ return '<div class="qco">💬 <b>'+lfesc(lfnomeBonito(x.quem))+' '+lfesc(x.hora)+':</b> '+lfesc(x.t)+lfcomEd(i.aba,id1,x)+'</div>'; }).join(''); }
 function lfcomAchar(aba,id,q){ var l=((lfQ&&lfQ.coments)||{})[aba+'|'+id]||[]; return l.filter(function(x){return x.q===q;})[0]; }
 function lfcomGuardar(aba,ids,tx,r){ if(!lfQ) return; lfQ.coments=lfQ.coments||{}; String(ids).split(/[,;\s]+/).filter(String).forEach(function(id){ var kk=aba+'|'+id; (lfQ.coments[kk]=lfQ.coments[kk]||[]).push({quem:lfusuario,hora:(r&&r.hora)||lfagoraHora(),t:tx,q:r&&r.q}); }); lfgravarLocal('lf_quadro', JSON.stringify(lfQ)); }
