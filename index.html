@@ -372,6 +372,7 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 }
 .rdh{font-size:11.5px;color:var(--sec);padding:2px 0 4px}.rdlc{cursor:pointer}.rdlc .rded{flex:none;font-style:normal;font-size:12px;opacity:.55}
 /* ---- Dia a dia ---- */
+.dgob{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dgob .chip{width:100%;text-align:center;padding:9px 8px;font-size:14.5px;line-height:1.2;min-height:44px}
 .tabs.t5 button{font-size:12px;padding:9px 0}.tabs.t5 button.dd{flex:1.3}
 .dnovo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;border:none;background:var(--tq2);color:#fff;font-weight:800;font-size:16px;font-family:Montserrat,-apple-system,Roboto,sans-serif;margin-bottom:10px;cursor:pointer}
 .dob{font-family:Montserrat,-apple-system,Roboto,sans-serif;font-weight:800;font-size:14px;margin:12px 2px 6px;border-bottom:2px solid #333;padding-bottom:3px;display:flex;justify-content:space-between;text-transform:uppercase}
@@ -747,7 +748,8 @@ function lfdiaAbrir(){
   lfchamar('getDiaADia',[lfmais(lfhojeISO(),-6),lfhojeISO()],function(r){ lfDia=r; lfgravarLocal('lf_dia',JSON.stringify(r)); lfdiaDesenhar(); },
     function(m){ var b=document.getElementById('diaErr'); if(b) b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
 }
-function lfdiaObraNome(id,padrao){ var o=((lfDia&&lfDia.obras)||[]).filter(function(x){return x.id===id;})[0]; return o? lfreuNome(o) : (padrao||''); }
+function lfdiaNomeCurto(o){ var n=lfreuNome(o), k=n.lastIndexOf(' - '); return k>0? n.slice(k+3).trim() : n; }
+function lfdiaObraNome(id,padrao){ var o=((lfDia&&lfDia.obras)||[]).filter(function(x){return x.id===id;})[0]; return o? lfdiaNomeCurto(o) : (padrao||''); }
 function lfdiaDesenhar(){
   var box=document.getElementById('diaBox'); if(!box) return;
   var p=lfdiaPeriodo(), regs=((lfDia&&lfDia.regs)||[]).filter(function(r){ return r.d>=p[0] && r.d<=p[1]; });
@@ -786,7 +788,7 @@ function lfdiaVerFoto(id){ lfFtVis=[{id:id,l:'',d:'',a:''}]; lfverFoto(0); }
 function lfdiaOrdemObras(){
   var obs=((lfDia&&lfDia.obras)||[]).slice(), ult=lflerLocal('lf_dia_ult')||'';
   function noQ(o){ if(!lfQ||!o.aba) return 0; return lfQ.itens.filter(function(i){ return i.aba===o.aba; }).length; }
-  return obs.sort(function(a,b){ return ((b.id===ult)-(a.id===ult)) || (noQ(b)-noQ(a)) || (b.abertas-a.abertas) || (lfreuNome(a)<lfreuNome(b)?-1:1); });
+  return obs.sort(function(a,b){ return ((b.id===ult)-(a.id===ult)) || (noQ(b)-noQ(a)) || (b.abertas-a.abertas) || (lfdiaNomeCurto(a)<lfdiaNomeCurto(b)?-1:1); });
 }
 function lftelaDiaNovo(){
   if(!lfDia||!lfDia.obras||!lfDia.obras.length){ lfcarregando('Buscando as obras…'); lfchamar('getDiaADia',[lfmais(lfhojeISO(),-6),lfhojeISO()],function(r){ lfDia=r; lfgravarLocal('lf_dia',JSON.stringify(r)); lftelaDiaNovo(); },function(m){ lfmostrarErro(m); }); return; }
@@ -795,7 +797,7 @@ function lftelaDiaNovo(){
   lfDiaMaisObras=false;
   var temVoz=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   var h=lftopo('Registrar na obra', lfnomeBonito(lfusuario)+' · hoje '+lfdataBR(lfhojeISO()).slice(0,5), 'lfdiaSair()')+'<div class="body">'+
-    '<div class="lbl" style="margin-top:0">Obra <span class="tag" id="diaObrigat" style="background:#fdecea;color:#B3261E">ESCOLHA PRIMEIRO</span></div><div class="chips" id="diaObras"></div>'+
+    '<div class="lbl" style="margin-top:0">Obra <span class="tag" id="diaObrigat" style="background:#fdecea;color:#B3261E">ESCOLHA PRIMEIRO</span></div><div class="dgob" id="diaObras"></div>'+
     '<div class="lbl">Escreva ou fale</div><textarea id="diaTx" maxlength="1500" placeholder="Ex.: a proprietária pediu para trocar a tomada da varanda de lugar." oninput="lfDiaNovo.texto=this.value"></textarea>'+
     (temVoz?'<button class="dmic" id="diaMic" onclick="lfdiaMic()">🎤 Falar em vez de digitar</button><div id="diaOuv"></div><div class="dica">O 🎤 do teclado do celular também funciona.</div>'
            :'<div class="dica">Para falar em vez de digitar, toque no 🎤 do teclado do celular.</div>')+
@@ -811,7 +813,7 @@ function lfdiaObrasDesenhar(){
   if(lfDiaNovo.obra && !vis.some(function(o){return o.id===lfDiaNovo.obra;})) vis=vis.concat(ord.filter(function(o){return o.id===lfDiaNovo.obra;}));
   var sv=document.getElementById('diaSalvar'), ob=document.getElementById('diaObrigat');
   if(sv){ sv.disabled=!lfDiaNovo.obra; sv.textContent=lfDiaNovo.obra?'Salvar registro':'Escolha a obra'; } if(ob) ob.style.display=lfDiaNovo.obra?'none':'';
-  b.innerHTML=vis.map(function(o){ return '<button class="chip'+(o.id===lfDiaNovo.obra?' on':'')+'" onclick="lfDiaNovo.obra=\''+o.id+'\';lfdiaObrasDesenhar()">'+lfesc(lfreuNome(o))+'</button>'; }).join('')+
+  b.innerHTML=vis.map(function(o){ return '<button class="chip'+(o.id===lfDiaNovo.obra?' on':'')+'" onclick="lfDiaNovo.obra=\''+o.id+'\';lfdiaObrasDesenhar()">'+lfesc(lfdiaNomeCurto(o))+'</button>'; }).join('')+
     (ord.length>8&&!lfDiaMaisObras?'<button class="chip" onclick="lfDiaMaisObras=true;lfdiaObrasDesenhar()">mais…</button>':'');
 }
 function lfdiaFotosDesenhar(){
@@ -849,7 +851,7 @@ function lfdiaSalvar(){
   if(!n.obra){ e.innerHTML='<div class="err">Escolha a obra.</div>'; return; }
   if(tx.length<3 && !n.fotos.length){ e.innerHTML='<div class="err">Escreva alguma coisa ou tire uma foto.</div>'; return; }
   var o=((lfDia&&lfDia.obras)||[]).filter(function(x){return x.id===n.obra;})[0];
-  var x={cid:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), quando:Date.now(), obra:n.obra, obraNome:o?lfreuNome(o):'', texto:tx, dem:!!n.dem, fotos:n.fotos.slice(), env:n.fotos.map(function(){return false;}), regOk:false};
+  var x={cid:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), quando:Date.now(), obra:n.obra, obraNome:o?lfdiaNomeCurto(o):'', texto:tx, dem:!!n.dem, fotos:n.fotos.slice(), env:n.fotos.map(function(){return false;}), regOk:false};
   lfgravarLocal('lf_dia_ult', n.obra);
   document.getElementById('diaSalvar').disabled=true;
   lfDiaFila.push(x);
