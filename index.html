@@ -432,6 +432,12 @@ var lfESPECIAIS = ['FALTA', 'ATESTADO', 'FERIADO'];
 var lfDados = null;                       // dados vindos da planilha
 var lfLanc = {};                         // lançamento em andamento
 var lfusuario = lflerLocal('lf_usuario');
+/* comprovantes das OCs (ver módulo no fim): declarado aqui porque a tela inicial usa antes do fim do script */
+var LF_COMP = ['MATEUS']; // EM TESTE. Para liberar a Patrícia: ['MATEUS','PATRICIA'] (e no Codigo.gs, COMP_USUARIOS)
+function lfvemComp(){ return LF_COMP.indexOf(lfsemAc(lfusuario))>=0; }
+var lfComp = (function(){ try{ return JSON.parse(lflerLocal('lf_comp')||'null'); }catch(e){ return null; } })();
+var lfCompAba = 'PAGO', lfCompFil = '', lfCompSel = null, lfCompDisp = {inteira:false, conf:false};
+var lfCompBusca=0;
 
 function lflerLocal(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lfgravarLocal(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
@@ -2144,11 +2150,6 @@ function lffinOCnota(ocn){
    A rotina das 20h07 grava a lista na planilha "OCs e notas" (aba PENDÊNCIAS (APP)).
    Aqui: ver a lista, marcar "Já fiz" + observação (aba MARCAÇÕES (APP)) e, só o Mateus, dispensar (aba DISPENSAS).
    O cartão só sai da lista quando a rotina acha o comprovante na pasta da OC. */
-var LF_COMP = ['MATEUS']; // EM TESTE. Para liberar a Patrícia: ['MATEUS','PATRICIA'] (e no Codigo.gs, COMP_USUARIOS)
-function lfvemComp(){ return LF_COMP.indexOf(lfsemAc(lfusuario))>=0; }
-var lfComp = (function(){ try{ return JSON.parse(lflerLocal('lf_comp')||'null'); }catch(e){ return null; } })();
-var lfCompAba = 'PAGO', lfCompFil = '', lfCompSel = null, lfCompDisp = {inteira:false, conf:false};
-var lfCompBusca=0;
 function lfcompFundo(){ if(Date.now()-lfCompBusca<600000) return; lfCompBusca=Date.now();
   lfchamar('getComprovantes', undefined, function(r){ lfComp=r; lfgravarLocal('lf_comp', JSON.stringify(r)); var m=document.getElementById('modComp'); if(m){ var b=m.querySelector('.badge'); if(b) b.remove(); m.insertAdjacentHTML('beforeend', lfbadgeComp()); } }, function(){}); }
 function lfbadgeComp(){ if(!lfComp) return ''; var n=lfcompGrupos().filter(function(g){ return g.tipo==='PAGO' && !g.disp; }).reduce(function(s,g){ return s+g.pags.length; },0); return n?'<span class="badge">'+n+'</span>':''; }
