@@ -775,7 +775,7 @@ function lfdiaDesenhar(){
       if(r.pend) (r.pend.fotos||[]).forEach(function(f,i){ if(!r.pend.env[i]) fs+='<button class="dph"><img src="'+f+'" alt="" style="opacity:.6"></button>'; });
       if(fs) h+='<div class="drf">'+fs+'</div>';
       if(r.dem) h+='<span class="ddem">➜ virar demanda (rotina 20h07)</span> ';
-      if(r.pend) h+='<span class="dpend">⏳ '+(navigator.onLine===false?'esperando internet':'enviando…')+'</span>';
+      if(r.pend) h+='<span class="dpend">⏳ '+(navigator.onLine===false?'esperando internet':'enviando…')+'</span>'+(r.pend.erro?'<div class="err" style="margin-top:6px;font-size:12.5px">Não subiu ainda: '+lfesc(r.pend.erro)+' (tenta de novo sozinho)</div>':'');
       h+='</div>';
     });
   });
@@ -860,18 +860,19 @@ function lfdiaSalvar(){
 function lfdiaEnviar(){
   if(lfDiaEnv) return;
   lfdiaLerFila(function(fila){
-    var x=fila[0]; if(!x) return;
+    // um registro que falhou não trava os outros: espera 1 min antes de tentar de novo
+    var x=fila.filter(function(y){ return !y.falhou || Date.now()-y.falhou>60000; })[0]; if(!x) return;
     lfDiaEnv=true;
-    function fim(ok){ lfDiaEnv=false; if(ok) lfdiaEnviar(); else lfdiaDesenhar(); }
+    function fim(ok){ lfDiaEnv=false; if(ok){ x.falhou=0; lfdiaEnviar(); } else { x.falhou=Date.now(); lfdiaGuardar(x); lfdiaDesenhar(); lfdiaEnviar(); } }
     if(!x.regOk){
-      lfchamar('registrarDia',[{cid:x.cid, obra:x.obra, texto:x.texto, dem:x.dem, nf:x.fotos.length, quando:x.quando}],function(){ x.regOk=true; lfdiaGuardar(x,function(){ fim(true); }); }, function(){ fim(false); });
+      lfchamar('registrarDia',[{cid:x.cid, obra:x.obra, texto:x.texto, dem:x.dem, nf:x.fotos.length, quando:x.quando}],function(){ x.regOk=true; x.erro=''; lfdiaGuardar(x,function(){ fim(true); }); }, function(m){ x.erro=m; fim(false); });
       return;
     }
     var i=x.env.indexOf(false);
     if(i<0){ lfDiaFila=lfDiaFila.filter(function(y){return y.cid!==x.cid;}); lfdiaTirar(x.cid,function(){ lfDiaEnv=false;
       lfchamar('getDiaADia',[lfmais(lfhojeISO(),-6),lfhojeISO()],function(r){ lfDia=r; lfgravarLocal('lf_dia',JSON.stringify(r)); try{ lfObraCache={}; }catch(e){} lfdiaDesenhar(); },function(){ lfdiaDesenhar(); });
       lfdiaEnviar(); }); return; }
-    lfchamar('enviarFotoDia',[{cid:x.cid, i:i, b64:x.fotos[i]}],function(){ x.env[i]=true; lfdiaGuardar(x,function(){ fim(true); }); }, function(){ fim(false); });
+    lfchamar('enviarFotoDia',[{cid:x.cid, i:i, b64:x.fotos[i]}],function(){ x.env[i]=true; x.erro=''; lfdiaGuardar(x,function(){ fim(true); }); }, function(m){ x.erro=m; fim(false); });
   });
 }
 window.addEventListener('online', function(){ lfdiaEnviar(); });
