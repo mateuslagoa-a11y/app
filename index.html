@@ -396,6 +396,30 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .dvinc .ck{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #9aa3aa;margin-top:1px;text-align:center;font-weight:900;line-height:18px;color:#fff}
 .dvinc .ck.on{background:var(--tq2);border-color:var(--tq2)}
 .dteste{background:#fff6e0;border:1px solid #f0d48a;color:#7a5600;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;margin-bottom:10px}
+/* comprovantes das OCs (03/12) */
+.cpt button{font-size:11.5px;padding:7px 0;line-height:1.2}.cpt small{font-size:12.5px;font-weight:800}
+.cres{border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:13px;line-height:1.35}
+.cres b{font-family:"Montserrat",sans-serif;font-size:17px;display:block}
+.cres.r{background:#fdecea;color:#8E1B14}.cres.y{background:#fff6dc;color:#7a5600}.cres.g{background:#e3f4ec;color:#1d6b45}.cres.c{background:#eef1f3;color:#3F4A52}
+.cfil{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}.cfil button{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:16px;border:1.5px solid var(--tq2);color:var(--tq2);background:#fff;font-family:inherit}.cfil button.on{background:var(--tq2);color:#fff}
+.cit{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--ln);border-left:6px solid #C62828;border-radius:12px;padding:9px 11px;margin-bottom:8px;cursor:pointer}
+.cit.y{border-left-color:#E0A800}.cit.g{border-left-color:#2E9D6A}.cit.c{border-left-color:#8a959d}
+.cit.feito>*{opacity:.5}.cit.feito .vv{opacity:1;position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:60px;font-weight:900;color:#2E9D6A;line-height:1}
+.cih{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cih .f{font-weight:800;font-size:14.5px}.cih .v{font-weight:800;font-size:14.5px;white-space:nowrap}
+.cio{font-size:12px;color:var(--sec);margin-top:1px}.cfa{font-size:12.5px;margin-top:5px;color:#8E1B14}
+.cit.y .cfa{color:#7a5600}.cit.g .cfa{color:#1d6b45}.cit.c .cfa{color:#3F4A52}
+.cib{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.cpl{font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;background:#eef1f3;color:#3F4A52}.cpl.cok{background:#dff2f4;color:#0E7C89}.cpl.cold{background:#C62828;color:#fff}.cpl.cvol{background:#fdecea;color:#B3261E}
+.cobs{font-size:12px;background:#f6f8f9;border-radius:8px;padding:5px 8px;margin-top:6px;color:#3F4A52}
+.ccard{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:6px 12px}
+.cpg{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--ln)}.cpg:last-child{border:none}
+.cfz{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;border:2px solid var(--ln);background:#fff;border-radius:12px;padding:13px;font:inherit;font-weight:800;font-size:17px;color:var(--sec);cursor:pointer}
+.cfz i{width:28px;height:28px;border-radius:7px;border:2px solid #9aa3aa;font-style:normal;line-height:24px;text-align:center}
+.cfz.on{border-color:#2E9D6A;background:#e3f4ec;color:#1d6b45}.cfz.on i{background:#2E9D6A;border-color:#2E9D6A;color:#fff}
+.cmini{font-size:11.5px;color:var(--sec);margin-top:5px;line-height:1.35}
+.cdsp{border:2px dashed #C62828;border-radius:14px;padding:10px 12px;background:#fff;margin-top:6px}
+.cdsp .h{font-weight:800;color:#8E1B14;font-size:14px;margin-bottom:6px}
+.btn.red{background:#C62828}
 </style>
 </head>
 <body>
@@ -440,7 +464,7 @@ function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></d
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
 var lfpin = lflerLocal('lf_pin');
 function lfchamar(fn, arg, ok, erro){
-  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='comentarDemanda'||fn==='editarComentario'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra'||fn==='getRelatorio'||fn==='numerarRecibos'||fn==='registrarDia'||fn==='enviarFotoDia'||fn==='getDiaADia') && Array.isArray(arg) ? arg : [arg]);
+  var args = arg === undefined ? [] : ((fn==='excluir'||fn==='getResumo'||fn==='getObra'||fn==='marcarDemanda'||fn==='comentarDemanda'||fn==='editarComentario'||fn==='getFotos'||fn==='getAbc'||fn==='arquivarObra'||fn==='getRelatorio'||fn==='numerarRecibos'||fn==='registrarDia'||fn==='enviarFotoDia'||fn==='getDiaADia'||fn==='marcarComprovante'||fn==='dispensarComprovante') && Array.isArray(arg) ? arg : [arg]);
   var falhou = function(m){ (erro||lfmostrarErro)(m); };
   if (window.LF_DEMO) return LF_DEMO(fn, args, ok, falhou);
   var ctl = ('AbortController' in window) ? new AbortController() : null;
@@ -525,6 +549,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lfnovo()"><div class="ic">⏱</div><div><div class="n">Apontamento</div><div class="d">Equipe LF e empreiteiros</div></div></button>'+
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     (lfvemObras()?'<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>':'')+
+    (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
     '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 01/12 11:20 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
@@ -532,6 +557,7 @@ function lftelaInicio(){
     '</div>';
   lfrender(h);
   if(lfnatalAtivo()) lfnatalInicio();
+  if(lfvemComp()) lfcompFundo();
 }
 function lftrocarUsuario(){ lfusuario=null; lfpin=''; lfFin=null; lfgravarLocal('lf_fin',''); lfgravarLocal('lf_usuario',''); lfgravarLocal('lf_pin',''); lftelaQuem(); }
 
@@ -2113,6 +2139,182 @@ function lffinOCnota(ocn){
     h+='</div>'; });
   return h+'<div class="fnota">Itens reais lidos das notas e pedidos da pasta de cada OC no Drive. O valor de cada OC é sempre o do Obra Prima. Em amarelo: papel da pasta com total diferente. Em vermelho: falta nota na pasta (itens do Obra Prima).</div>';
 }
+
+/* ---------- Comprovantes das OCs (área da Patrícia; tem R$) — 03/12 ----------
+   A rotina das 20h07 grava a lista na planilha "OCs e notas" (aba PENDÊNCIAS (APP)).
+   Aqui: ver a lista, marcar "Já fiz" + observação (aba MARCAÇÕES (APP)) e, só o Mateus, dispensar (aba DISPENSAS).
+   O cartão só sai da lista quando a rotina acha o comprovante na pasta da OC. */
+var LF_COMP = ['MATEUS']; // EM TESTE. Para liberar a Patrícia: ['MATEUS','PATRICIA'] (e no Codigo.gs, COMP_USUARIOS)
+function lfvemComp(){ return LF_COMP.indexOf(lfsemAc(lfusuario))>=0; }
+var lfComp = (function(){ try{ return JSON.parse(lflerLocal('lf_comp')||'null'); }catch(e){ return null; } })();
+var lfCompAba = 'PAGO', lfCompFil = '', lfCompSel = null, lfCompDisp = {inteira:false, conf:false};
+var lfCompBusca=0;
+function lfcompFundo(){ if(Date.now()-lfCompBusca<600000) return; lfCompBusca=Date.now();
+  lfchamar('getComprovantes', undefined, function(r){ lfComp=r; lfgravarLocal('lf_comp', JSON.stringify(r)); var m=document.getElementById('modComp'); if(m){ var b=m.querySelector('.badge'); if(b) b.remove(); m.insertAdjacentHTML('beforeend', lfbadgeComp()); } }, function(){}); }
+function lfbadgeComp(){ if(!lfComp) return ''; var n=lfcompGrupos().filter(function(g){ return g.tipo==='PAGO' && !g.disp; }).reduce(function(s,g){ return s+g.pags.length; },0); return n?'<span class="badge">'+n+'</span>':''; }
+function lfcompISO(v){ v=String(v||'').trim(); var m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m? m[3]+'-'+m[2]+'-'+m[1] : v.slice(0,10); }
+function lfcompGrupos(){
+  if(!lfComp) return [];
+  var G={}, ordem=[], marcas={}, disp={};
+  (lfComp.marc||[]).forEach(function(m){ marcas[String(m[0]).trim()]={feito:String(m[1]).toUpperCase()==='SIM', obs:String(m[2]||''), quem:String(m[3]||''), quando:String(m[4]||'')}; });
+  (lfComp.disp||[]).forEach(function(d){ var oc=('000000'+String(d[0]).replace(/\D/g,'')).slice(-6), b=String(d[1]||''), m=b.match(/(\d{2}\/\d{2}\/\d{4})/);
+    var x={inteira:/inteira/i.test(b), ate:m?lfcompISO(m[1]):'', motivo:String(d[2]||''), quem:String(d[3]||''), data:String(d[4]||'')};
+    (disp[oc]=disp[oc]||[]).push(x); });
+  (lfComp.pend||[]).forEach(function(l){
+    var tipo=String(l[0]).trim().toUpperCase(), oc=('000000'+String(l[1]).replace(/\D/g,'')).slice(-6), k=oc+'|'+tipo;
+    if(!G[k]){ G[k]={k:k, tipo:tipo, oc:oc, forn:String(l[2]||''), obra:String(l[3]||''), pags:[], falta:[], tem:[], pasta:String(l[8]||''), resolv:lfcompISO(l[9]), como:String(l[10]||'')}; ordem.push(k); }
+    var g=G[k]; g.pags.push({v:lfnum(l[4]), d:lfcompISO(l[5])});
+    [[l[6],g.falta],[l[7],g.tem]].forEach(function(p){ var t=String(p[0]||'').trim(); if(t && p[1].indexOf(t)<0) p[1].push(t); });
+  });
+  var gerado=String(lfComp.gerado||'');
+  return ordem.map(function(k){ var g=G[k];
+    g.total=g.pags.reduce(function(s,p){ return s+p.v; },0);
+    g.datas=g.pags.map(function(p){ return p.d; }).sort(); g.d1=g.datas[0]||''; g.d2=g.datas[g.datas.length-1]||'';
+    g.marca=marcas[k]||null;
+    // "Já fiz" vale até a rotina rodar de novo; se ela rodou depois e o item continua, voltou
+    g.feito=!!(g.marca && g.marca.feito && (!gerado || g.marca.quando>gerado));
+    g.voltou=!!(g.marca && g.marca.feito && gerado && g.marca.quando<=gerado && g.tipo!=='RESOLVIDO');
+    var ds=disp[g.oc]||[]; g.disp=null;
+    if(g.tipo!=='RESOLVIDO') ds.forEach(function(d){ if(d.inteira || (d.ate && g.d2 && g.d2<=d.ate)) g.disp=d; });
+    return g; });
+}
+function lftelaComp(forcar){
+  if(!lfvemComp()) return lftelaInicio();
+  lfrender(lftopo('Comprovantes das OCs', lfComp&&lfComp.gerado?'Lista de '+lfcompQuando(lfComp.gerado):'Pagamentos x pasta da OC', 'lftelaInicio()')+
+    '<div class="body" id="telaComp"><div id="compBox"></div><button class="okver" style="margin-top:14px" onclick="lftelaComp(true)">↻ Atualizar</button></div>');
+  var box=document.getElementById('compBox');
+  if(lfComp) lfdesenharComp(); else box.innerHTML='<div class="loading" style="min-height:200px"><div class="spin"></div>Lendo a lista…</div>';
+  if(forcar && lfComp) box.insertAdjacentHTML('afterbegin','<div class="fila" id="compAt">Atualizando…</div>');
+  lfchamar('getComprovantes', undefined, function(r){ lfComp=r; lfgravarLocal('lf_comp', JSON.stringify(r)); if(document.getElementById('telaComp')) lftelaCompRedesenha(); },
+    function(m){ var b=document.getElementById('compBox'); if(!b) return; var a=document.getElementById('compAt'); if(a) a.outerHTML='<div class="err">'+lfesc(m)+'</div>'; else b.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
+}
+function lftelaCompRedesenha(){ var s=document.querySelector('.top .s'); if(s && lfComp.gerado) s.textContent='Lista de '+lfcompQuando(lfComp.gerado); lfdesenharComp(); }
+function lfcompQuando(t){ t=String(t||''); var m=t.match(/^(\d{4})-(\d{2})-(\d{2})\s*(\d{2}:\d{2})?/); return m? m[3]+'/'+m[2]+(m[4]?' '+m[4]:'') : t; }
+function lfcompAba(a){ lfCompAba=a; lfCompFil=''; lfdesenharComp(); }
+function lfcompFiltro(f){ lfCompFil=(lfCompFil===f?'':f); lfdesenharComp(); }
+function lfdesenharComp(){
+  var box=document.getElementById('compBox'); if(!box) return;
+  var gs=lfcompGrupos(), hj=lfhojeISO();
+  var pend=gs.filter(function(g){ return !g.disp; });
+  var res=gs.filter(function(g){ return g.tipo==='RESOLVIDO'; }).concat(gs.filter(function(g){ return g.disp; }));
+  var por=function(t){ return pend.filter(function(g){ return g.tipo===t; }); };
+  var n={PAGO:por('PAGO'), 'A PAGAR':por('A PAGAR'), 'ILEGÍVEL':por('ILEGÍVEL'), RESOLVIDO:res};
+  var abas=[['PAGO','🔴 Pagos'],['A PAGAR','🟡 A pagar'],['ILEGÍVEL','📷 Refazer'],['RESOLVIDO','✓ Resolvidos']];
+  var h='<div class="tabs cpt">'+abas.map(function(a){ return '<button class="'+(lfCompAba===a[0]?'on':'')+'" onclick="lfcompAba(\''+a[0]+'\')">'+a[1]+'<br><small>'+n[a[0]].length+'</small></button>'; }).join('')+'</div>';
+  var L=n[lfCompAba]||[], cls={PAGO:'',  'A PAGAR':'y', 'ILEGÍVEL':'c', RESOLVIDO:'g'}[lfCompAba];
+  if(lfCompAba==='PAGO'){
+    var np=L.reduce(function(s,g){ return s+g.pags.length; },0), tot=L.reduce(function(s,g){ return s+g.total; },0);
+    h+='<div class="cres r"><b>'+np+' pagamento'+(np===1?'':'s')+' · '+lfmoeda(tot)+'</b>Pagos e sem comprovante na pasta da OC (últimos '+lfesc(lfComp.janela||30)+' dias). Os mais antigos primeiro.</div>';
+    var nsp=L.filter(function(g){ return !g.pasta; }).length, nf=L.filter(function(g){ return g.feito; }).length;
+    h+='<div class="cfil"><button class="'+(lfCompFil==='sem'?'on':'')+'" onclick="lfcompFiltro(\'sem\')">Sem pasta ('+nsp+')</button><button class="'+(lfCompFil==='fiz'?'on':'')+'" onclick="lfcompFiltro(\'fiz\')">✓ Já fiz ('+nf+')</button><button class="'+(lfCompFil==='falta'?'on':'')+'" onclick="lfcompFiltro(\'falta\')">Falta fazer ('+(L.length-nf)+')</button></div>';
+    if(lfCompFil==='sem') L=L.filter(function(g){ return !g.pasta; });
+    if(lfCompFil==='fiz') L=L.filter(function(g){ return g.feito; });
+    if(lfCompFil==='falta') L=L.filter(function(g){ return !g.feito; });
+    L.sort(function(a,b){ return a.d1<b.d1?-1:(a.d1>b.d1?1:0); });
+  } else if(lfCompAba==='A PAGAR'){
+    h+='<div class="cres y"><b>'+L.length+' OC'+(L.length===1?'':'s')+' ainda não paga'+(L.length===1?'':'s')+'</b>Providenciar o comprovante antes de pagar. Vencimento mais próximo primeiro.</div>';
+    L.sort(function(a,b){ return a.d1<b.d1?-1:(a.d1>b.d1?1:0); });
+  } else if(lfCompAba==='ILEGÍVEL'){
+    h+='<div class="cres c"><b>'+L.length+' foto'+(L.length===1?'':'s')+' para refazer</b>O papel está na pasta, mas não dá para ler. Tire outra foto e ponha na mesma pasta.</div>';
+  } else {
+    h+='<div class="cres g"><b>'+L.length+' resolvido'+(L.length===1?'':'s')+'</b>Comprovante achado pela rotina nos últimos 7 dias, ou dispensado pelo Mateus.</div>';
+    L.sort(function(a,b){ var x=a.resolv||(a.disp&&lfcompISO(a.disp.data))||'', y=b.resolv||(b.disp&&lfcompISO(b.disp.data))||''; return x<y?1:(x>y?-1:0); });
+  }
+  if(!L.length) h+='<div class="vazio" style="text-align:center;color:var(--sec);padding:24px 8px">Nada aqui. 👍</div>';
+  L.forEach(function(g){ h+=lfcompCartao(g, lfCompAba==='RESOLVIDO'?(g.disp?'c':'g'):cls, hj); });
+  h+='<div class="foot">Lista feita pela rotina em '+lfesc(lfcompQuando(lfComp.gerado)||'-')+' · lida '+lfesc(lfComp.lido||'-')+'<br>O cartão sai da lista quando a rotina acha o comprovante na pasta.</div>';
+  box.innerHTML=h;
+}
+function lfcompDatas(g){ var d=g.datas.map(lfdd); return g.pags.length>1? g.pags.length+' pagamentos: '+(d.length>3?d.slice(0,3).join(', ')+'…':d.slice(0,-1).join(', ')+' e '+d[d.length-1]) : (g.tipo==='A PAGAR'?'vence ':(g.tipo==='PAGO'?'pago ':''))+(d[0]||''); }
+function lfcompCartao(g, cls, hj){
+  var pl='';
+  if(g.tipo==='PAGO' && g.d1){ var dd=lfdias(g.d1,hj); pl+='<span class="cpl'+(dd>=20?' cold':'')+'">há '+dd+' dia'+(dd===1?'':'s')+'</span>'; }
+  if(g.tipo==='A PAGAR' && g.d1){ var dv=lfdias(hj,g.d1); pl+='<span class="cpl'+(dv<=2?' cold':'')+'">'+(dv<0?'venceu há '+(-dv)+' dia'+(dv===-1?'':'s'):(dv===0?'vence hoje':'vence em '+dv+' dia'+(dv===1?'':'s')))+'</span>'; }
+  if(g.feito) pl+='<span class="cpl cok">✓ já fiz · falta a rotina conferir</span>';
+  if(g.voltou) pl+='<span class="cpl cvol">↩ a rotina não achou na pasta</span>';
+  if(!g.pasta && g.tipo!=='RESOLVIDO') pl+='<span class="cpl">sem pasta</span>';
+  var falta = g.tipo==='RESOLVIDO' ? '✓ '+(g.como||'resolvido') : (g.disp ? 'Dispensado por '+lfnomeBonito(g.disp.quem)+' em '+g.disp.data+': '+g.disp.motivo : (g.tipo==='ILEGÍVEL'?'':'Falta: ')+g.falta.join('; '));
+  var sub = g.tipo==='RESOLVIDO' ? 'resolvido '+lfdd(g.resolv) : lfcompDatas(g);
+  return '<button class="cit '+cls+(g.feito?' feito':'')+'" onclick="lftelaCompOC(\''+g.k+'\')">'+(g.feito?'<span class="vv">✓</span>':'')+
+    '<div class="cih"><span class="f">'+g.oc+' · '+lfesc(lfcompNome(g.forn))+'</span><span class="v">'+lfmoeda(g.total)+'</span></div>'+
+    '<div class="cio">'+lfesc(lfobraCurta(g.obra))+' · '+lfesc(sub)+'</div><div class="cfa">'+lfesc(falta)+'</div>'+
+    (pl?'<div class="cib">'+pl+'</div>':'')+(g.marca&&g.marca.obs?'<div class="cobs">💬 '+lfesc(g.marca.obs)+'</div>':'')+'</button>';
+}
+function lfcompNome(n){ return String(n||'').toLowerCase().replace(/(^|[\s(\-\/])([a-zà-ú])/g,function(m,a,b){ return a+b.toUpperCase(); }).replace(/\b(De|Da|Do|Das|Dos|E|Com|Ltda)\b/g,function(w){ return w==='Ltda'?'LTDA':w.toLowerCase(); }); }
+function lfobraCurta(o){ o=String(o||''); return o.length>34? o.slice(0,32)+'…' : o.replace(/^./,function(c){return c;}); }
+function lftelaCompOC(k){
+  var g=lfcompGrupos().filter(function(x){ return x.k===k; })[0]; if(!g) return lftelaComp();
+  lfCompSel={k:k, feito:g.marca?g.marca.feito:false, obs:g.marca?g.marca.obs:''}; lfCompDisp={inteira:false, conf:false};
+  var tit={PAGO:'Pago e sem comprovante','A PAGAR':'Ainda não pago: providenciar comprovante','ILEGÍVEL':'Foto ilegível: refazer',RESOLVIDO:'Resolvido'}[g.tipo]||g.tipo;
+  var cor={PAGO:'r','A PAGAR':'y','ILEGÍVEL':'c',RESOLVIDO:'g'}[g.tipo]||'c'; if(g.disp) cor='c';
+  var h='<div class="cres '+cor+'"><b>'+lfesc(g.disp?'Dispensado':tit)+'</b>'+lfesc(g.obra)+'</div>';
+  h+='<div class="lbl" style="margin-top:4px">'+(g.tipo==='A PAGAR'?'Vencimentos':'Pagamentos')+'</div><div class="ccard">'+
+    g.pags.slice().sort(function(a,b){ return a.d<b.d?-1:1; }).map(function(p){ return '<div class="cpg"><span>'+lfesc(lfdataBR(p.d||'----'))+' · '+lfmoeda(p.v)+'</span>'+(g.tipo==='PAGO'&&!g.disp?'<b style="color:#C62828">✗ sem comprovante</b>':'')+'</div>'; }).join('')+'</div>';
+  if(g.tipo==='RESOLVIDO') h+='<div class="lbl">Como resolveu</div><div class="ccard" style="padding:10px 12px;font-size:14px">✓ '+lfesc(g.como||'-')+'</div>';
+  else {
+    h+='<div class="lbl">O que falta</div><div class="ccard" style="padding:10px 12px;font-size:14px;color:#8E1B14">'+lfesc(g.falta.join('; ')||'-')+'</div>';
+    h+='<div class="lbl">O que tem na pasta</div><div class="ccard" style="padding:10px 12px;font-size:14px">'+lfesc(g.tem.join('; ')||(g.pasta?'nada que valha':'a pasta não existe'))+'</div>';
+  }
+  h+=g.pasta? '<a class="okver" style="text-align:center;text-decoration:none;margin-top:12px" href="'+lfesc(g.pasta)+'" target="_blank" rel="noopener">📁 Abrir a pasta da OC no Drive</a>'
+            : '<a class="okver" style="text-align:center;text-decoration:none;margin-top:12px" href="https://drive.google.com/drive/folders/13L9Gq2p1g9CXWMdehljyyVXIeX8lZIPI" target="_blank" rel="noopener">📁 Abrir NOTAS ORDEM DE COMPRAS (criar a pasta '+g.oc+')</a>';
+  h+='<div class="cmini">Para explicar um papel (ex. "este recibo é das OCs 003302 e 003353"), pode pôr na pasta uma anotação, até escrita à mão e fotografada.</div>';
+  var podeMarcar = g.tipo!=='RESOLVIDO' && !g.disp;
+  if(podeMarcar){
+    h+='<div class="lbl">Sua marcação</div>'+(g.voltou?'<div class="err" style="margin:0 0 8px">A rotina conferiu a pasta depois do seu "Já fiz" e não achou o comprovante. Confira de novo.</div>':'')+
+      '<button class="cfz'+(lfCompSel.feito&&!g.voltou?' on':'')+'" id="compFz" onclick="lfcompFz()"><i>'+(lfCompSel.feito&&!g.voltou?'✓':'')+'</i>Já fiz</button>'+
+      '<textarea id="compObs" style="margin-top:8px;min-height:58px" placeholder="Observação (opcional): o que você fez, com quem falou…" oninput="lfCompSel.obs=this.value">'+lfesc(lfCompSel.obs)+'</textarea>'+
+      (g.marca?'<div class="cmini">Última marcação: '+lfesc(lfnomeBonito(g.marca.quem))+' em '+lfesc(lfcompQuando(g.marca.quando))+'.</div>':'')+
+      '<div class="cmini">Com o "Já fiz" o cartão fica com ✓ na lista. Ele some quando a rotina da noite achar o comprovante na pasta. Dá para mudar a qualquer hora.</div><div id="compErr"></div>';
+    if(g.voltou) lfCompSel.feito=false;
+  } else if(g.marca && g.marca.obs) h+='<div class="lbl">Observação</div><div class="ccard" style="padding:10px 12px;font-size:14px">💬 '+lfesc(g.marca.obs)+'</div>';
+  if(String(lfsemAc(lfusuario))==='MATEUS' && podeMarcar && g.tipo==='PAGO'){
+    h+='<div class="lbl">Só você vê <span class="tag">DISPENSA</span></div><div class="cdsp"><div class="h">Dispensar o comprovante</div>'+
+      '<div class="chips"><button class="chip small on" id="cdA" onclick="lfcompDispTipo(false)">Só os pagamentos até hoje</button><button class="chip small" id="cdB" onclick="lfcompDispTipo(true)">OC inteira</button></div>'+
+      '<textarea id="compMot" style="margin-top:8px;min-height:52px" placeholder="Motivo (ex. empreiteiro não dá recibo; cheque compensado no extrato)"></textarea>'+
+      '<div class="cmini">Grava na aba DISPENSAS. Com "só até hoje", pagamento novo desta OC volta a ser conferido.</div>'+
+      '<button class="btn red" style="margin-top:10px;padding:12px;font-size:15px" id="compDispBtn" onclick="lfcompDispensar(\''+g.oc+'\')">Dispensar</button><div id="compDErr"></div></div>';
+  }
+  lfrender(lftopo('OC '+g.oc, lfcompNome(g.forn), 'lftelaComp()')+'<div class="body">'+h+'</div>'+
+    (podeMarcar?'<div class="btnbar"><button class="btn" id="compSalvar" onclick="lfcompSalvar()">Salvar</button></div>':''));
+}
+function lfcompFz(){ lfCompSel.feito=!lfCompSel.feito; var b=document.getElementById('compFz'); if(b){ b.className='cfz'+(lfCompSel.feito?' on':''); b.firstChild.textContent=lfCompSel.feito?'✓':''; } }
+function lfcompSalvar(){
+  var b=document.getElementById('compSalvar'); if(b){ b.disabled=true; b.textContent='Salvando…'; }
+  var s=lfCompSel;
+  lfchamar('marcarComprovante', [s.k, !!s.feito, s.obs||''], function(r){
+    if(lfComp){ var achou=false; lfComp.marc=(lfComp.marc||[]).map(function(m){ if(String(m[0]).trim()===r.chave){ achou=true; return [r.chave, r.feito?'SIM':'NÃO', r.obs, r.quem, r.quando]; } return m; });
+      if(!achou) lfComp.marc.push([r.chave, r.feito?'SIM':'NÃO', r.obs, r.quem, r.quando]); lfgravarLocal('lf_comp', JSON.stringify(lfComp)); }
+    lftelaComp();
+  }, function(m){ if(b){ b.disabled=false; b.textContent='Salvar'; } var e=document.getElementById('compErr'); if(e) e.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
+}
+function lfcompDispTipo(inteira){ lfCompDisp.inteira=inteira; lfCompDisp.conf=false; var a=document.getElementById('cdA'), b=document.getElementById('cdB'); if(a) a.className='chip small'+(inteira?'':' on'); if(b) b.className='chip small'+(inteira?' on':''); var x=document.getElementById('compDispBtn'); if(x) x.textContent='Dispensar'; }
+function lfcompDispensar(oc){
+  var mot=(document.getElementById('compMot')||{}).value||'', e=document.getElementById('compDErr'), x=document.getElementById('compDispBtn');
+  if(mot.trim().length<5){ if(e) e.innerHTML='<div class="err">Escreva o motivo da dispensa.</div>'; return; }
+  if(!lfCompDisp.conf){ lfCompDisp.conf=true; if(x) x.textContent='Toque de novo para confirmar'; return; }
+  if(x){ x.disabled=true; x.textContent='Gravando…'; }
+  lfchamar('dispensarComprovante', [{oc:oc, inteira:lfCompDisp.inteira, motivo:mot}], function(linha){
+    if(lfComp){ (lfComp.disp=lfComp.disp||[]).push(linha); lfgravarLocal('lf_comp', JSON.stringify(lfComp)); }
+    lftelaComp();
+  }, function(m){ if(x){ x.disabled=false; x.textContent='Dispensar'; } lfCompDisp.conf=false; if(e) e.innerHTML='<div class="err">'+lfesc(m)+'</div>'; });
+}
+if(window.__mock){
+  window.__mock.getComprovantes=function(){ return {gerado:'2026-12-03 20:31', janela:'30', lido:'03/12 21:02',
+    pend:[['PAGO','003379','MÁRCIO PINTOR','ALOJAMENTO ANTIGOS - REFORMA ETAPA 2',1500,'2026-11-06','recibo ou Pix do empreiteiro','Pix R$ 250,00 de 23/10 (não bate)','https://drive.google.com/drive/folders/x','',''],
+      ['PAGO','003379','MÁRCIO PINTOR','ALOJAMENTO ANTIGOS - REFORMA ETAPA 2',1500,'2026-11-13','recibo ou Pix do empreiteiro','Pix R$ 250,00 de 23/10 (não bate)','https://drive.google.com/drive/folders/x','',''],
+      ['PAGO','003379','MÁRCIO PINTOR','ALOJAMENTO ANTIGOS - REFORMA ETAPA 2',1500,'2026-11-19','recibo ou Pix do empreiteiro','Pix R$ 250,00 de 23/10 (não bate)','https://drive.google.com/drive/folders/x','',''],
+      ['PAGO','003302','TEMPEER VIDROS','ACABAMENTO NOVA SEDE CHIQUITA',4004.49,'2026-11-03','notinha, pedido ou nota (a pasta só tem orçamento e foto do cheque)','orçamentos; foto do cheque R$ 4.721,20','https://drive.google.com/drive/folders/x','',''],
+      ['PAGO','003391','JÚLIO (FORRO PVC E GESSO)','ALOJAMENTO ANTIGOS - REFORMA ETAPA 2',4500,'2026-11-11','recibo de quem pegou o cheque','4 fotos de cheques','https://drive.google.com/drive/folders/x','',''],
+      ['PAGO','003397','DEPOSITO GOMES  WASHINGTON','CASAS JOSÉ RIBEIRO NETO',186,'2026-11-12','sem pasta da OC','','','',''],
+      ['A PAGAR','003393','GABRIEL RODRIGUES -ZI CALHAS E RUFOS','CASAS JOSÉ RIBEIRO NETO',3256,'2026-12-05','recibo ou nota do serviço','','https://drive.google.com/drive/folders/x','',''],
+      ['ILEGÍVEL','003424','CIMA COM DE MADEIRAS ALINE LTDA','ALOJAMENTO ANTIGOS - REFORMA ETAPA 2',374.81,'2026-11-20','foto tremida: tirar outra','notinha (IMG_2231.jpg)','https://drive.google.com/drive/folders/x','',''],
+      ['RESOLVIDO','003398','ROGÉRIO CARPINTEIRO','ALOJAMENTO ANTIGOS - REFORMA ETAPA 2',2100,'2026-11-05','','','https://drive.google.com/drive/folders/x','2026-12-02','Pix de 05/11 achado na pasta']],
+    marc:[['003379|PAGO','SIM','Márcio mandou o recibo, pus na pasta','PATRICIA','2026-12-03 21:10'],['003391|PAGO','SIM','Júlio vai assinar amanhã','PATRICIA','2026-12-02 09:00']],
+    disp:[] }; };
+  window.__mock.marcarComprovante=function(k,f,o){ return {chave:k,feito:f,obs:o,quem:'MATEUS',quando:'2026-12-03 21:30'}; };
+  window.__mock.dispensarComprovante=function(d){ return [d.oc, d.inteira?'OC inteira':'até 03/12/2026', d.motivo, 'MATEUS', '03/12/2026', 'pelo app']; };
+}
+
 </script>
 </body>
 </html>
