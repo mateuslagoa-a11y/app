@@ -526,6 +526,7 @@ function lftelaInicio(){
     '<button class="mod" onclick="lftelaQuadro(\'minhas\')"><div class="ic">✅</div><div><div class="n">Quadro do dia</div><div class="d">Marque o que já fez</div></div>'+lfbadgeQuadro()+'</button>'+
     (lfvemObras()?'<button class="mod" onclick="lftelaObras()"><div class="ic">🏗️</div><div><div class="n">Obras</div><div class="d">Situação, orçamento, cronograma e demandas</div></div></button>':'')+
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
+    '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
     '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 01/12 11:20 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
@@ -758,11 +759,12 @@ function lfdiaDesenhar(){
   var h=(lfDia&&lfDia.teste?'<div class="dteste">🧪 Em teste: grava numa cópia da planilha da Chiquita, não nas obras de verdade.</div>':'')+
     '<button class="dnovo" onclick="lftelaDiaNovo()">＋ Registrar algo da obra</button>'+
     '<div class="dias">'+[['hoje','Hoje'],['ontem','Ontem'],['semana','7 dias']].map(function(m){ return '<button class="'+(lfDiaPer===m[0]?'on':'')+'" onclick="lfDiaPer=\''+m[0]+'\';lfdiaDesenhar()">'+m[1]+'</button>'; }).join('')+'</div><div id="diaErr"></div>';
+  var atu='<button class="okver" style="margin-top:14px" onclick="this.textContent=\'Atualizando…\';lfFtUrl={};lfdiaAbrir()">↻ Atualizar</button>';
   var lista=[];
   pend.forEach(function(x){ var d=lfiso(new Date(x.quando)); if(d<p[0]||d>p[1]) return; if(cids[x.cid]) return;
     lista.push({pend:x, obra:x.obraNome, id:x.obra, q:x.quando, h:new Date(x.quando).toTimeString().slice(0,5), quem:lfusuario, tx:x.texto, dem:x.dem, fotos:[]}); });
   regs.forEach(function(r){ var x=lfDiaFila.filter(function(y){return y.cid===r.cid;})[0]; lista.push(x?Object.assign({},r,{pend:x}):r); });
-  if(!lista.length){ box.innerHTML=h+'<div class="vazio2">Nada registrado '+(lfDiaPer==='hoje'?'hoje':lfDiaPer==='ontem'?'ontem':'nos últimos 7 dias')+'.</div>'; return; }
+  if(!lista.length){ box.innerHTML=h+'<div class="vazio2">Nada registrado '+(lfDiaPer==='hoje'?'hoje':lfDiaPer==='ontem'?'ontem':'nos últimos 7 dias')+'.</div>'+atu; return; }
   var grupos={}, ordem=[];
   lista.forEach(function(r){ var k=r.id||r.obra; if(!grupos[k]){ grupos[k]={nome:lfdiaObraNome(r.id,r.obra),l:[]}; ordem.push(k); } grupos[k].l.push(r); });
   ordem.forEach(function(k){ var g=grupos[k];
@@ -779,7 +781,7 @@ function lfdiaDesenhar(){
       h+='</div>';
     });
   });
-  box.innerHTML=h+'<div class="qhint">Fica no Diário da obra. As fotos vão para a pasta Fotos da obra.</div>';
+  box.innerHTML=h+atu+'<div class="qhint">Fica no Diário da obra. As fotos vão para a pasta Fotos da obra.</div>';
   lfftCarregar();
 }
 function lfdiaVerFoto(id){ lfFtVis=[{id:id,l:'',d:'',a:''}]; lfverFoto(0); }
