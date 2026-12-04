@@ -2257,7 +2257,8 @@ function lftelaCompOC(k){
     h+='<div class="lbl">O que tem na pasta</div><div class="ccard" style="padding:10px 12px;font-size:14px">'+lfesc(g.tem.join('; ')||(g.pasta?'nada que valha':'a pasta não existe'))+'</div>';
   }
   h+=g.pasta? '<a class="okver" style="text-align:center;text-decoration:none;margin-top:12px" href="'+lfesc(g.pasta)+'" target="_blank" rel="noopener">📁 Abrir a pasta da OC no Drive</a>'
-            : '<a class="okver" style="text-align:center;text-decoration:none;margin-top:12px" href="https://drive.google.com/drive/folders/13L9Gq2p1g9CXWMdehljyyVXIeX8lZIPI" target="_blank" rel="noopener">📁 Abrir NOTAS ORDEM DE COMPRAS (criar a pasta '+g.oc+')</a>';
+            : '<a class="okver" style="text-align:center;text-decoration:none;margin-top:12px" href="https://drive.google.com/drive/search?q='+g.oc+'" target="_blank" rel="noopener">🔍 Procurar a pasta '+g.oc+' no Drive</a>'+
+              (/sem pasta/i.test(g.falta.join(' '))?'<a class="okver" style="text-align:center;text-decoration:none;margin-top:8px" href="https://drive.google.com/drive/folders/13L9Gq2p1g9CXWMdehljyyVXIeX8lZIPI" target="_blank" rel="noopener">📁 Criar a pasta '+g.oc+' em NOTAS ORDEM DE COMPRAS</a>':'');
   h+='<div class="cmini">Para explicar um papel (ex. "este recibo é das OCs 003302 e 003353"), pode pôr na pasta uma anotação, até escrita à mão e fotografada.</div>';
   var podeMarcar = g.tipo!=='RESOLVIDO' && !g.disp;
   if(podeMarcar){
