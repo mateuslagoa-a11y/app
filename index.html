@@ -331,6 +331,7 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .pgs{width:794px;transform-origin:0 0}
 .pg{width:210mm;min-height:297mm;background:#fff;margin:0 0 14px;box-shadow:0 1px 6px rgba(0,0,0,.18);color:#282828;font-family:Helvetica,Arial,sans-serif;position:relative;overflow:hidden}
 .pg.rel{padding:7mm 12mm 14mm}
+.pg td.sv{white-space:normal;word-break:break-word;overflow-wrap:anywhere}
 .rcab{display:flex;gap:6mm;align-items:center;border-bottom:1.4pt solid #18A0B0;padding-bottom:3mm;margin-bottom:3mm}
 .rcab img{height:17mm}.rtit{font-size:14pt;font-weight:700}.rsub{font-size:8.5pt;color:#5F6C76;margin-top:1mm}.rsub2{font-size:7.5pt;color:#5F6C76;margin-top:.8mm}
 .rcards{display:flex;border:.4pt solid #D5DDE3;margin-bottom:1mm}.rcards div{flex:1;border-top:2.2pt solid #282828;padding:1.2mm 2mm;border-right:.4pt solid #D5DDE3}.rcards div.t{border-top-color:#0E7C89}
@@ -341,6 +342,7 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .pg td{padding:.55mm 1mm}.pg tr:nth-child(odd) td{background:#F3F6F8}
 .pg .d{text-align:right}.pg .c{text-align:center}.pg tr.tot td{background:#0E7C89;color:#fff;font-weight:700}
 .pg table.dd td{font-size:6.4pt}.pg .fal{color:#C62828}
+.pg .ocab{font-size:5.8pt;line-height:1.25;color:#5F6C76;white-space:nowrap}.pg .ocab b{color:#282828;font-size:6.3pt}.pg th.ocab{font-size:6pt;color:#282828}
 .rnota{font-size:6.5pt;color:#5F6C76;margin-top:2mm}
 .rrod{position:absolute;left:12mm;right:12mm;bottom:5mm;border-top:.6pt solid #D5DDE3;padding-top:1mm;display:flex;justify-content:space-between;font-size:6.5pt;color:#5F6C76}
 .pg.recs{padding:0}
@@ -558,7 +560,7 @@ function lftelaInicio(){
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
     (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 01/12 11:20 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 04/12 15:17 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -1398,7 +1400,20 @@ function lfrelVer(tipo, r, nums){
     '<div class="pgdica noprint">Na janela que abrir, escolha <b>Salvar como PDF</b> (ou a impressora). Tamanho A4, escala 100%.</div>'+
     '<div class="pgs" id="pgs">'+pags+'</div></div>');
   document.title=nomeArq;
+  if(tipo==='rel') lfrelCaber();
   var z=function(){ var b=document.getElementById('pgs'); if(b) b.style.zoom=Math.min(1,(b.parentNode.clientWidth-4)/794); }; z(); setTimeout(z,50);
+}
+/* relatório em 1 folha só (Mateus 04/12): se não couber, diminui a fonte do serviço (e depois das tabelas) até caber */
+function lfrelCaber(){
+  var pg=document.querySelector('.pg.rel'); if(!pg) return;
+  var lim=pg.offsetWidth*297/210, sv=pg.querySelectorAll('td.sv'), tb=pg.querySelectorAll('table');
+  var alto=function(){ var u=pg.querySelector('.rnota'); return u? u.offsetTop+u.offsetHeight+60 : pg.scrollHeight; };
+  // cada serviço: quebra no máximo 1 vez (2 linhas); se precisar de mais, a fonte daquele serviço diminui
+  var ss=pg.querySelectorAll('td.srv');
+  for(var a=0;a<ss.length;a++){ var td=ss[a], fs=6.8; td.style.lineHeight='1.25';
+    while(fs>4.4){ var lh=fs*1.25*96/72; if(td.clientHeight-4 <= lh*2+1) break; fs-=0.2; td.style.fontSize=fs+'pt'; } }
+  var f=6.8; while(alto()>lim && f>4.6){ f-=0.2; for(var i=0;i<ss.length;i++) if(parseFloat(ss[i].style.fontSize||'6.8')>f) ss[i].style.fontSize=f+'pt'; }
+  var t=6.8; while(alto()>lim && t>5.2){ t-=0.2; for(var j=0;j<tb.length;j++){ tb[j].style.fontSize=t+'pt'; } var c=pg.querySelectorAll('td,th'); for(var k=0;k<c.length;k++){ c[k].style.paddingTop=c[k].style.paddingBottom='.3mm'; } }
 }
 function lfrelPagRel(r){
   var C=lfrelCalc(r), cs=C.cs, e=lfesc, ini=r.ini, dias=[], d=lfdt(ini);
@@ -1424,10 +1439,18 @@ function lfrelPagRel(r){
   h+='<tr class="tot"><td>Total</td>'+cs.map(function(c){ return '<td class="d">'+lfrelH(c.hN)+'</td>'; }).join('')+'<td class="d">'+lfrelH(tg)+' h</td></tr></table>';
   if(!ol.length) h=h.replace(/<h4>3\.[\s\S]*$/,'')+'';
   // empreiteiros
-  h+='<h4>4. Empreiteiros: quem, onde e quanto</h4><table><tr><th>EMPREITEIRO (NOME NO OBRA PRIMA)</th><th>OBRA</th><th>SERVIÇO</th><th class="d">VALOR</th></tr>';
-  if(!C.emp.length) h+='<tr><td colspan="4">Nenhum empreiteiro lançado na semana.</td></tr>';
-  C.emp.forEach(function(l){ h+='<tr><td>'+e(l[6])+'</td><td>'+e(lfrelObra(l[1]))+'</td><td>'+e(l[5])+'</td><td class="d">'+lfrelR(l[7])+'</td></tr>'; });
-  h+='<tr class="tot"><td>Total</td><td></td><td></td><td class="d">'+lfrelR(te)+'</td></tr></table>';
+  // OC em aberto do empreiteiro (Mateus 04/12): nº da OC e quanto falta, só na linha da mesma obra
+  var ocs=r.ocs||{}, nO=function(t){ return lfsemAc(t).replace(/\s+/g,' ').trim(); }, ocLin={}, primeira={};
+  var igual=function(a,b){ a=nO(a); b=nO(b); return a===b || a.indexOf(b)>=0 || b.indexOf(a)>=0 || nO(lfrelObra(a))===nO(lfrelObra(b)); };
+  var ocTxt=function(o,comObra){ return '<div class="ocab">OC '+e(o.oc)+(comObra?' · '+e(lfrelObra(o.obra)):'')+'<br>aberto <b>'+lfrelR(o.aberto)+'</b></div>'; };
+  Object.keys(ocs).forEach(function(n){ ocs[n].forEach(function(o){
+    var i=-1; C.emp.forEach(function(l,j){ if(i<0 && l[6]===n && igual(o.obra,l[1])) i=j; });
+    // só na obra da OC (Mateus 04/12): OC de outra obra não aparece
+    if(i>=0) ocLin[i]=(ocLin[i]||'')+ocTxt(o,false); }); });
+  h+='<h4>4. Empreiteiros: quem, onde e quanto</h4><table><tr><th style="width:27%">EMPREITEIRO (NOME NO OBRA PRIMA)</th><th style="width:11%">OBRA</th><th>SERVIÇO</th><th class="d">VALOR</th><th class="d ocab">OC ABERTA</th></tr>';
+  if(!C.emp.length) h+='<tr><td colspan="5">Nenhum empreiteiro lançado na semana.</td></tr>';
+  C.emp.forEach(function(l){ h+='<tr><td class="sv">'+e(l[6])+'</td><td class="sv">'+e(lfrelObra(l[1]))+'</td><td class="sv srv">'+e(l[5])+'</td><td class="d" style="white-space:nowrap">'+lfrelR(l[7])+'</td><td class="d">'+(ocLin[C.emp.indexOf(l)]||'-')+'</td></tr>'; });
+  h+='<tr class="tot"><td>Total</td><td></td><td></td><td class="d" style="white-space:nowrap">'+lfrelR(te)+'</td><td></td></tr></table>';
   // custo por obra (sem assiduidade)
   var cu={}; cs.forEach(function(c){ Object.keys(c.obras).forEach(function(o){ var x=cu[o]||(cu[o]={lf:0,ep:0}); x.lf+=c.obras[o]*c.tx.base; }); });
   C.emp.forEach(function(l){ var x=cu[l[1]]||(cu[l[1]]={lf:0,ep:0}); x.ep+=l[7]; });
