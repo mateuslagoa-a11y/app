@@ -433,7 +433,7 @@ var lfDados = null;                       // dados vindos da planilha
 var lfLanc = {};                         // lançamento em andamento
 var lfusuario = lflerLocal('lf_usuario');
 /* comprovantes das OCs (ver módulo no fim): declarado aqui porque a tela inicial usa antes do fim do script */
-var LF_COMP = ['MATEUS']; // EM TESTE. Para liberar a Patrícia: ['MATEUS','PATRICIA'] (e no Codigo.gs, COMP_USUARIOS)
+var LF_COMP = ['MATEUS','PATRICIA']; // liberado para a Patrícia em 04/12 (no Codigo.gs, COMP_USUARIOS igual)
 function lfvemComp(){ return LF_COMP.indexOf(lfsemAc(lfusuario))>=0; }
 var lfComp = (function(){ try{ return JSON.parse(lflerLocal('lf_comp')||'null'); }catch(e){ return null; } })();
 var lfCompAba = 'PAGO', lfCompFil = '', lfCompSel = null, lfCompDisp = {inteira:false, conf:false};
