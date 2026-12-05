@@ -449,8 +449,15 @@ function lfhojeISO(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezon
 function lfdataBR(iso){ var p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
 function lfamanhaISO(){ var d=new Date(); d.setDate(d.getDate()+1); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
 function lfrotuloDia(iso){ if(iso===lfhojeISO()) return 'Hoje'; if(iso===lfamanhaISO()) return 'Amanhã'; if(iso===lfmenosUmDia(lfhojeISO())) return 'Ontem'; return lfdataBR(iso).slice(0,5); }
-/* Quadro mais recente: a rotina das 20h07 grava o quadro de AMANHÃ. Pede amanhã e o último até hoje juntos; se amanhã já existe, mostra amanhã. */
+/* Próximo quadro: o de hoje; senão o primeiro depois de hoje (sáb/dom = segunda); senão o último anterior.
+   Se o Código ainda for o antigo (não conhece 'proximo'), usa o jeito antigo. */
 function lfbuscarQuadro(ok, erro){
+  lfchamar('getQuadro', 'proximo', function(q){
+    if(q && q.dia && q.dia!=='proximo') return ok(q);
+    lfbuscarQuadroAntigo(ok, erro);
+  }, function(m){ lfbuscarQuadroAntigo(ok, erro); });
+}
+function lfbuscarQuadroAntigo(ok, erro){
   var am=null, ul=null, n=0, falhas=0, msg='';
   function fim(){ if(++n<2) return; if(am && am.itens && am.itens.length) return ok(am); if(ul) return ok(ul); if(am) return ok(am); (erro||lfmostrarErro)(msg); }
   function falha(m){ msg=m; fim(); }
@@ -937,7 +944,7 @@ function lfcarregarQuadro(depois){
     if(depois) depois();
   }, function(m){ if(depois && !lfQ) lfmostrarErro(m); });
 }
-function lfquadroQuando(){ var d=lfQ.dia, b=lfdataBR(d).slice(0,5); if(d===lfhojeISO()) return 'hoje '+b; if(d===lfamanhaISO()) return 'amanhã, '+lfdiaSemana(d)+' '+b; return b+' (último quadro)'; }
+function lfquadroQuando(){ var d=lfQ.dia, b=lfdataBR(d).slice(0,5), h=lfhojeISO(); if(d===h) return 'hoje, '+lfdiaSemana(d)+' '+b; if(d>h) return lfdiaSemana(d)+' '+b; return b+' (último quadro)'; }
 function lfnaTelaQuadro(){ return !!document.getElementById('telaQuadro'); }
 
 function lftelaQuadro(aba){
@@ -979,8 +986,8 @@ function lftag(resp){
     return '<span class="qtag '+c+'">'+lfesc(r.trim().toUpperCase())+'</span>'; }).join('');
 }
 function lfquadroHtml(itens){
-  if(!itens.length) return '<div class="vazio2">'+(lfAba==='minhas'?'Nada no quadro com o seu nome '+(lfQ.dia===lfamanhaISO()?'amanhã':'hoje')+'. 👍':'Quadro vazio.')+'</div>';
-  var h='<div class="quadro"><div class="h">OBRAS: <small>Quadro da pauta '+(lfQ.dia===lfamanhaISO()?'de AMANHÃ · ':'')+lfdiaSemana(lfQ.dia)+' '+lfdataBR(lfQ.dia).slice(0,5)+'</small></div><div class="qg">';
+  if(!itens.length) return '<div class="vazio2">'+(lfAba==='minhas'?'Nada no quadro com o seu nome '+(lfQ.dia===lfhojeISO()?'hoje':(lfQ.dia===lfamanhaISO()?'amanhã':'para '+lfdiaSemana(lfQ.dia)+' '+lfdataBR(lfQ.dia).slice(0,5)))+'. 👍':'Quadro vazio.')+'</div>';
+  var h='<div class="quadro"><div class="h">OBRAS: <small>Quadro da pauta '+lfdiaSemana(lfQ.dia)+' '+lfdataBR(lfQ.dia).slice(0,5)+'</small></div><div class="qg">';
   lfagrupar(itens).forEach(function(g){
     h+='<div class="qc"><div class="qo">'+lfesc(g.obra)+'</div>'+(g.info?'<div class="qe">'+lfesc(g.info)+'</div>':'');
     g.itens.forEach(function(i){
@@ -1896,7 +1903,7 @@ if (location.search.indexOf('demo')>=0) {
     var mock = window.__mock = {
       entrar:function(){ return {ok:true}; },
       getDados:function(){ return MOCK; },
-      getQuadro:function(dia){ var d=dia||'2026-11-26'; var it=[['CHIQUITA','pergolado e outros · entrega 10/01','Ligar p/ concreto usinado da calçada','azul','MATEUS'],['CHIQUITA','pergolado e outros · entrega 10/01','Conferir rendimento da Miracema','azul','LELIS'],['CHIQUITA','pergolado e outros · entrega 10/01','Medir forro pergolado e portaria','azul','LELIS'],['COLMEIA','entrega 30/10 (atraso)','Cobrar instalação vidros (Júlio)…','vermelho','LELIS'],['COLMEIA','entrega 30/10 (atraso)','Terminar orç. etapa 2','azul','MATEUS'],['COLMEIA','entrega 30/10 (atraso)','Cobrar preço faxina (Douglas) (limite até 27/11)','preto','LELIS'],['J. RIBEIRO','entrega 19/11 (atraso)','Levar rufo p/ Dalton (casa 1)','azul','LELIS'],['J. RIBEIRO','entrega 19/11 (atraso)','Levar Celinho p/ regular portas','azul','LELIS'],['FAZENDINHA','entrega 04/12','Cobrar medição banheiro (Tempeer)…','azul','LELIS'],['OMA','entrega 15/11 (atraso)','Cobrar preço serralheria (Caltec)…','azul','LELIS'],['VILA VICENTINA','entrega 28/03','Devolver marteletes','azul','LELIS'],['VILA VICENTINA','entrega 28/03','Pagar armador do arrimo (limite até 27/11)','preto','MATEUS'],['AVULSAS','Portaria do Parque · Raízen','Cadastrar proposta no portal Raízen','vermelho','MATEUS']];
+      getQuadro:function(dia){ var d=(!dia||dia==='proximo')?'2026-11-26':dia; var it=[['CHIQUITA','pergolado e outros · entrega 10/01','Ligar p/ concreto usinado da calçada','azul','MATEUS'],['CHIQUITA','pergolado e outros · entrega 10/01','Conferir rendimento da Miracema','azul','LELIS'],['CHIQUITA','pergolado e outros · entrega 10/01','Medir forro pergolado e portaria','azul','LELIS'],['COLMEIA','entrega 30/10 (atraso)','Cobrar instalação vidros (Júlio)…','vermelho','LELIS'],['COLMEIA','entrega 30/10 (atraso)','Terminar orç. etapa 2','azul','MATEUS'],['COLMEIA','entrega 30/10 (atraso)','Cobrar preço faxina (Douglas) (limite até 27/11)','preto','LELIS'],['J. RIBEIRO','entrega 19/11 (atraso)','Levar rufo p/ Dalton (casa 1)','azul','LELIS'],['J. RIBEIRO','entrega 19/11 (atraso)','Levar Celinho p/ regular portas','azul','LELIS'],['FAZENDINHA','entrega 04/12','Cobrar medição banheiro (Tempeer)…','azul','LELIS'],['OMA','entrega 15/11 (atraso)','Cobrar preço serralheria (Caltec)…','azul','LELIS'],['VILA VICENTINA','entrega 28/03','Devolver marteletes','azul','LELIS'],['VILA VICENTINA','entrega 28/03','Pagar armador do arrimo (limite até 27/11)','preto','MATEUS'],['AVULSAS','Portaria do Parque · Raízen','Cadastrar proposta no portal Raízen','vermelho','MATEUS']];
         if(d!=='2026-11-26' && d!=='2026-11-25') return {dia:d,hoje:'2026-11-26',itens:[],marcas:{}};
         var q={dia:d,hoje:'2026-11-26',itens:it.map(function(x,n){return {k:d+'|'+(n+1),ordem:n+1,obra:x[0],info:x[1],texto:x[2],cor:x[3],resp:x[4]};}),marcas:{}};
         q.marcas[d+'|2']={quem:'LELIS',hora:'7:02'}; q.marcas[d+'|7']={quem:'LELIS',hora:'8:40'}; return q; },
