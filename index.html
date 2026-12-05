@@ -449,7 +449,7 @@ function lfhojeISO(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezon
 function lfdataBR(iso){ var p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
 function lfamanhaISO(){ var d=new Date(); d.setDate(d.getDate()+1); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
 function lfrotuloDia(iso){ if(iso===lfhojeISO()) return 'Hoje'; if(iso===lfamanhaISO()) return 'Amanhã'; if(iso===lfmenosUmDia(lfhojeISO())) return 'Ontem'; return lfdataBR(iso).slice(0,5); }
-/* Próximo quadro: o de hoje; senão o primeiro depois de hoje (sáb/dom = segunda); senão o último anterior.
+/* Próximo quadro: o primeiro depois de hoje (a rotina das 20h07 grava o de amanhã; sáb/dom = segunda); senão o de hoje; senão o último anterior.
    Se o Código ainda for o antigo (não conhece 'proximo'), usa o jeito antigo. */
 function lfbuscarQuadro(ok, erro){
   lfchamar('getQuadro', 'proximo', function(q){
