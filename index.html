@@ -655,7 +655,7 @@ function lftelaInicio(){
     (lfvemEpi()?'<button class="mod" id="modEpi" onclick="lftelaEpi()"><div class="ic" style="background:#E0A800">🦺</div><div><div class="n">Peguei EPI</div><div class="d">Registre o que tirou do estoque</div></div>'+(lfvemEpiAdm()&&lfEpi&&lfepiPend().n?'<span class="badge">'+lfepiPend().n+'</span>':'')+'</button>':'')+
     (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 11:30 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 15:10 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -2538,7 +2538,7 @@ function lfepiTocar(id){
   var it=lfepiItem(id); if(!it) return;
   if(!it.tams.length) return lfepiEscolher(id,'');
   if(!document.getElementById('telaEpi')) lfepiGrade();
-  var E=lfepiEstoque(), h='<div class="esh" id="eSh" onclick="if(event.target===this)this.remove()"><div class="in"><div class="h"><span class="e">'+lfepiIc(it)+'</span>'+lfesc(it.nome)+' · qual tamanho?</div>'+
+  var E=lfepiEstoque(), h='<div class="esh" id="eSh" onclick="if(event.target===this)this.remove()"><div class="in"><div class="h"><span class="e">'+lfepiIc(it)+'</span>'+lfesc(it.nome)+' · qual '+(it.tams.some(function(t){ return /^[^\d]{3,}$/.test(t) && !/^(XG|XXG|EXG|GG|PP)$/i.test(t); })?'tipo':'tamanho')+'?</div>'+
     '<div class="s">'+lfesc([it.marca, it.ca?'CA '+it.ca:''].filter(String).join(' · '))+'</div><div class="etg">';
   it.tams.forEach(function(t){ var q=lfepiQtd(E,it.id,t); h+='<button class="'+(q<=0?'zero':'')+'" onclick="lfepiEscolher(\''+lfesc(it.id)+'\',\''+lfesc(t)+'\')">'+lfesc(t)+'<small>'+q+' no est.</small></button>'; });
   h+='</div><button class="elink" onclick="document.getElementById(\'eSh\').remove()">Cancelar</button></div></div>';
