@@ -428,6 +428,8 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .eit{background:#fff;border:1.5px solid var(--ln);border-radius:14px;padding:9px 4px 7px;text-align:center;font:inherit;font-size:12.5px;font-weight:700;line-height:1.15;color:var(--esc);cursor:pointer;min-height:92px}
 .eit .e{font-size:27px;display:block;margin-bottom:3px;line-height:1.1}.eit .e img{width:34px;height:34px;object-fit:cover;border-radius:8px}
 .eit .q{display:block;font-size:10.5px;font-weight:600;color:var(--sec);margin-top:3px}.eit .q.low{color:#C62828;font-weight:800}
+.eit.pasta{background:#F3FAFB;border-color:var(--tq2);box-shadow:3px 3px 0 #D3ECEF}
+.eit .q.pq{color:#0B4FA8;font-weight:800}.eit .q.pq b{color:#C62828}
 .eit.plus{border:2px dashed var(--tq2);color:var(--tq2)}
 .eadm{display:flex;justify-content:space-between;align-items:center;background:#fff6dc;border:1.5px solid #E0A800;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px;color:#7a5600;width:100%;font-family:inherit;cursor:pointer}
 .esh{position:fixed;inset:0;background:rgba(10,20,25,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
@@ -655,7 +657,7 @@ function lftelaInicio(){
     (lfvemEpi()?'<button class="mod" id="modEpi" onclick="lftelaEpi()"><div class="ic" style="background:#E0A800">🦺</div><div><div class="n">Peguei EPI</div><div class="d">Registre o que tirou do estoque</div></div>'+(lfvemEpiAdm()&&lfEpi&&lfepiPend().n?'<span class="badge">'+lfepiPend().n+'</span>':'')+'</button>':'')+
     (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 15:10 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 15:30 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -2523,12 +2525,26 @@ function lftelaEpi(preId, acerto, preTam){
   if(preId){ var it=lfepiItem(preId); if(it){ if(!it.tams.length || it.tams.indexOf(preTam)>=0) return lfepiEscolher(it.id, it.tams.length?preTam:''); return lfepiTocar(it.id); } }
   lfepiGrade();
 }
-function lfepiGrade(){
-  lfEpiRef=[]; var E=lfepiEstoque(), adm=lfvemEpiAdm(), p=adm?lfepiPend():null;
-  var h=lftopo('Peguei EPI','1 de 2 · O que você pegou?','lftelaInicio()')+'<div class="body" id="telaEpi">'+
+function lfepiGrade(pasta){
+  lfEpiRef=[]; var E=lfepiEstoque(), adm=lfvemEpiAdm(), p=adm?lfepiPend():null, feitas={};
+  var tile=function(it){ var t=lfepiTotal(E,it), low=lfepiBaixo(E,it).length>0;
+    return '<button class="eit" onclick="lfepiTocar(\''+lfesc(it.id)+'\')"><span class="e">'+lfepiIc(it)+'</span>'+lfesc(it.nome)+'<span class="q'+(low?' low':'')+'">'+(t.cont||t.q? t.q+' no estoque' : '&nbsp;')+'</span></button>'; };
+  var its=lfepiOrdem(), h;
+  if(pasta){
+    h=lftopo('Peguei EPI','1 de 2 · '+pasta+': qual?','lfepiGrade()')+'<div class="body" id="telaEpi"><div class="eig">';
+    its.forEach(function(it){ if(it.grupo===pasta) h+=tile(it); });
+    h+='</div><button class="okver" style="margin-top:14px" onclick="lfepiGrade()">‹ Voltar para todos os itens</button></div>';
+    return lfrender(h);
+  }
+  h=lftopo('Peguei EPI','1 de 2 · O que você pegou?','lftelaInicio()')+'<div class="body" id="telaEpi">'+
     (adm?'<button class="eadm" onclick="lftelaEpiAdm()">📋 Controle de EPIs'+(p.n?' · '+p.n+' para conferir':'')+'<span>›</span></button>':'')+'<div class="eig">';
-  lfepiOrdem().forEach(function(it){ var t=lfepiTotal(E,it), low=lfepiBaixo(E,it).length>0;
-    h+='<button class="eit" onclick="lfepiTocar(\''+lfesc(it.id)+'\')"><span class="e">'+lfepiIc(it)+'</span>'+lfesc(it.nome)+'<span class="q'+(low?' low':'')+'">'+(t.cont||t.q? t.q+' no estoque' : '&nbsp;')+'</span></button>'; });
+  its.forEach(function(it){
+    if(!it.grupo) return h+=tile(it);
+    if(feitas[it.grupo]) return; feitas[it.grupo]=1;
+    var mem=its.filter(function(x){ return x.grupo===it.grupo; });
+    if(mem.length<2) return h+=tile(it);
+    var low=mem.some(function(x){ return lfepiBaixo(E,x).length>0; });
+    h+='<button class="eit pasta" onclick="lfepiGrade(\''+lfesc(it.grupo).replace(/'/g,'')+'\')"><span class="e">'+lfepiIc(it)+'</span>'+lfesc(it.grupo)+'<span class="q pq">'+mem.length+' tipos ›'+(low?' <b>· falta</b>':'')+'</span></button>'; });
   h+='<button class="eit plus" onclick="lfepiNovo()"><span class="e">➕</span>Outro item<span class="q">não está na lista</span></button></div>'+
     '<button class="okver" style="margin-top:14px" onclick="lfepiAtualizar()">↻ Atualizar</button></div>';
   lfrender(h);
