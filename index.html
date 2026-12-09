@@ -652,7 +652,7 @@ function lftelaInicio(){
     (lfvemEpi()?'<button class="mod" id="modEpi" onclick="lftelaEpi()"><div class="ic" style="background:#E0A800">🦺</div><div><div class="n">Peguei EPI</div><div class="d">Registre o que tirou do estoque</div></div>'+(lfvemEpiAdm()&&lfEpi&&lfepiPend().n?'<span class="badge">'+lfepiPend().n+'</span>':'')+'</button>':'')+
     (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 10:30 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 10:50 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -2473,6 +2473,13 @@ function lfepiEstoque(){
   return E;
 }
 function lfepiQtd(E,id,tam){ var e=E[id+'|'+(tam||'')]; return e? e.q : 0; }
+// estoque mínimo por tamanho: ITENS col G = "40=2;42=3" ou só "3" (vale para cada tamanho)
+function lfepiMins(it){ var r={}, t=String((it&&it.minTxt)||'').trim(), ts=it.tams.length?it.tams:[''];
+  if(!t) return r;
+  if(/^\d+$/.test(t)){ ts.forEach(function(x){ r[x]=+t; }); return r; }
+  t.split(/[;\n]/).forEach(function(p){ var m=p.split('='); if(m.length===2 && /^\s*\d+\s*$/.test(m[1])) r[m[0].trim()]=+m[1]; });
+  return r; }
+function lfepiBaixo(E,it){ var mn=lfepiMins(it), ts=it.tams.length?it.tams:['']; return ts.filter(function(x){ return mn[x]!=null && mn[x]>0 && lfepiQtd(E,it.id,x)<mn[x]; }).map(function(x){ return {tam:x, q:lfepiQtd(E,it.id,x), min:mn[x]}; }); }
 function lfepiTotal(E,it){ var ts=it.tams.length?it.tams:['']; var t=0, c=false; ts.forEach(function(x){ var e=E[it.id+'|'+x]; if(e){ t+=e.q; c=c||e.cont; } }); return {q:t, cont:c}; }
 function lfepiOrdem(){ var n={}; lfepiMovs().forEach(function(m){ if(m.tipo==='SAÍDA') n[m.item]=(n[m.item]||0)+m.qtd; });
   return ((lfEpi&&lfEpi.itens)||[]).map(function(it,i){ return [it,i]; }).sort(function(a,b){ return (n[b[0].id]||0)-(n[a[0].id]||0) || a[1]-b[1]; }).map(function(x){ return x[0]; }); }
@@ -2517,7 +2524,7 @@ function lfepiGrade(){
   lfEpiRef=[]; var E=lfepiEstoque(), adm=lfvemEpiAdm(), p=adm?lfepiPend():null;
   var h=lftopo('Peguei EPI','1 de 2 · O que você pegou?','lftelaInicio()')+'<div class="body" id="telaEpi">'+
     (adm?'<button class="eadm" onclick="lftelaEpiAdm()">📋 Controle de EPIs'+(p.n?' · '+p.n+' para conferir':'')+'<span>›</span></button>':'')+'<div class="eig">';
-  lfepiOrdem().forEach(function(it){ var t=lfepiTotal(E,it), low=it.min!=null && t.q<it.min;
+  lfepiOrdem().forEach(function(it){ var t=lfepiTotal(E,it), low=lfepiBaixo(E,it).length>0;
     h+='<button class="eit" onclick="lfepiTocar(\''+lfesc(it.id)+'\')"><span class="e">'+lfepiIc(it)+'</span>'+lfesc(it.nome)+'<span class="q'+(low?' low':'')+'">'+(t.cont||t.q? t.q+' no estoque' : '&nbsp;')+'</span></button>'; });
   h+='<button class="eit plus" onclick="lfepiNovo()"><span class="e">➕</span>Outro item<span class="q">não está na lista</span></button></div>'+
     '<button class="okver" style="margin-top:14px" onclick="lfepiAtualizar()">↻ Atualizar</button></div>';
@@ -2672,18 +2679,47 @@ function lfepiConferir(p){
   return h;
 }
 function lfepiEstoqueTela(){
-  var E=lfepiEstoque(), its=((lfEpi&&lfEpi.itens)||[]), baixo=[], h='';
-  var linhas=its.map(function(it){ var t=lfepiTotal(E,it), cls='';
+  var E=lfepiEstoque(), its=((lfEpi&&lfEpi.itens)||[]), baixo=[], h='', adm=lfvemEpiAdm();
+  var linhas=its.map(function(it){ var t=lfepiTotal(E,it), cls='', mn=lfepiMins(it), bx=lfepiBaixo(E,it), temMin=Object.keys(mn).length>0;
     var zer=it.tams.filter(function(x){ return lfepiQtd(E,it.id,x)<=0; });
-    if(!t.cont && !t.q) cls='c'; else if(it.min!=null && t.q<it.min){ cls='r'; baixo.push(it.nome); } else if(it.tams.length && zer.length) cls='y';
-    var det=it.tams.length? it.tams.filter(function(x){ return lfepiQtd(E,it.id,x)>0; }).map(function(x){ return x+': '+lfepiQtd(E,it.id,x); }).join(' · ')+(zer.length?(zer.length<it.tams.length?' · ':'')+'zerado: '+zer.join(', '):'') : '';
+    if(!t.cont && !t.q) cls='c'; else if(bx.length){ cls='r'; baixo.push(it.nome+' '+bx.map(function(b){ return (b.tam?b.tam+' ':'')+'('+b.q+' de '+b.min+')'; }).join(', ')); } else if(it.tams.length && zer.length && !temMin) cls='y';
+    var det='';
+    if(it.tams.length) det=it.tams.filter(function(x){ return lfepiQtd(E,it.id,x)>0 || mn[x]; }).map(function(x){ var q=lfepiQtd(E,it.id,x), lo=mn[x]!=null && q<mn[x];
+      return (lo?'<b style="color:#c0392b">':'')+lfesc(x)+': '+q+(mn[x]!=null?'/'+mn[x]:'')+(lo?'</b>':''); }).join(' · ');
+    var sem=it.tams.filter(function(x){ return lfepiQtd(E,it.id,x)<=0 && !mn[x]; });
+    if(it.tams.length && sem.length) det+=(det?' · ':'')+'zerado: '+lfesc(sem.join(', '));
     if(cls==='c') det='ainda não contado';
-    return {o:cls==='r'?0:cls==='y'?1:cls==='c'?3:2, h:'<div class="estk '+cls+'"><span class="e">'+lfepiIc(it)+'</span><div class="n">'+lfesc(it.nome)+'<small>'+lfesc(det||' ')+'</small></div><div class="v">'+t.q+'<small>'+(it.min!=null?'mín '+it.min:'sem mín.')+'</small></div></div>'}; });
-  if(baixo.length) h+='<div class="ealert" style="margin:0 0 8px"><b>'+baixo.length+' ite'+(baixo.length>1?'ns':'m')+' abaixo do mínimo</b>'+lfesc(baixo.join(', '))+'. Hora de comprar.</div>';
-  h+='<div class="eac" style="margin:0 0 10px"><button onclick="lfepiContar(\'entrada\')">📦 Chegou compra</button><button onclick="lfepiContar(\'contagem\')">📋 Contar estoque</button><button onclick="lfepiEtiquetas()">🏷️ Etiquetas</button></div>';
+    var dir=it.tams.length? (temMin?'mín/tam.':'sem mín.') : (mn['']!=null?'mín '+mn['']:'sem mín.');
+    return {o:cls==='r'?0:cls==='y'?1:cls==='c'?3:2, h:'<div class="estk '+cls+'"><span class="e">'+lfepiIc(it)+'</span><div class="n">'+lfesc(it.nome)+'<small>'+(det||' ')+'</small></div><div class="v">'+t.q+'<small>'+dir+'</small></div></div>'}; });
+  if(baixo.length) h+='<div class="ealert" style="margin:0 0 8px"><b>Abaixo do mínimo · hora de comprar</b>'+lfesc(baixo.join(' · '))+'</div>';
+  h+='<div class="eac" style="margin:0 0 10px"><button onclick="lfepiContar(\'entrada\')">📦 Chegou compra</button><button onclick="lfepiContar(\'contagem\')">📋 Contar estoque</button>'+(adm?'<button onclick="lfepiMinimos()">✏️ Mínimos</button>':'')+'<button onclick="lfepiEtiquetas()">🏷️ Etiquetas</button></div>';
   h+=linhas.sort(function(a,b){ return a.o-b.o; }).map(function(x){ return x.h; }).join('');
-  h+='<div class="enote" style="margin-top:8px">Mínimo, tamanhos e nomes: na aba ITENS da planilha de EPIs.</div>';
+  h+='<div class="enote" style="margin-top:8px">Nos itens com tamanho: tem/mínimo de cada tamanho. Vermelho = abaixo do mínimo.</div>';
   return h;
+}
+// estoque mínimo pelo app (só quem é do controle: hoje o Mateus)
+function lfepiMinimos(){
+  if(!lfvemEpiAdm()) return lftelaEpiAdm('estoque');
+  var E=lfepiEstoque(), its=lfepiOrdem();
+  var h=lftopo('Estoque mínimo','Abaixo disso, o app avisa para comprar','lftelaEpiAdm(\'estoque\')')+'<div class="body">'+
+    '<div class="enote" style="font-size:13px;margin:0 0 8px">Um número por tamanho. Em branco = sem mínimo (tamanho que ninguém usa). Embaixo, quanto tem hoje.</div>';
+  its.forEach(function(it){ var ts=it.tams.length?it.tams:[''], mn=lfepiMins(it);
+    h+='<div class="ecnt"><div class="h"><span>'+lfepiIc(it)+'</span>'+lfesc(it.nome)+'</div><div class="g">'+ts.map(function(t){ return '<label>'+lfesc(t||'mínimo')+
+      '<input class="emin" inputmode="numeric" data-id="'+lfesc(it.id)+'" data-tam="'+lfesc(t)+'" value="'+(mn[t]!=null?mn[t]:'')+'">'+'<span style="font-weight:600">tem: '+lfepiQtd(E,it.id,t)+'</span></label>'; }).join('')+'</div></div>'; });
+  h+='<div id="eAe"></div></div><div class="btnbar"><button class="btn" id="eMn" onclick="lfepiMinimosOk()">Gravar</button></div>';
+  lfrender(h);
+}
+function lfepiMinimosOk(){
+  var por={}, ordem=[];
+  document.querySelectorAll('input.emin').forEach(function(i){ var id=i.dataset.id, v=String(i.value).replace(/\D/g,''); if(!por[id]){ por[id]=[]; ordem.push(id); } if(v!=='') por[id].push([i.dataset.tam, +v]); });
+  var lista=[];
+  ordem.forEach(function(id){ var it=lfepiItem(id), l=por[id];
+    var txt=!it.tams.length? (l.length?String(l[0][1]):'') : l.map(function(x){ return x[0]+'='+x[1]; }).join(';');
+    if(txt!==String(it.minTxt||'').trim()) lista.push({id:id, min:txt}); });
+  if(!lista.length) return lftelaEpiAdm('estoque');
+  var b=document.getElementById('eMn'); if(b){ b.disabled=true; b.textContent='Gravando…'; }
+  lfchamar('epiAcao', {tipo:'minimos', itens:lista}, function(){ lfepiCarregar(function(){ lftelaEpiAdm('estoque'); }, function(){ lftelaEpiAdm('estoque'); }); },
+    function(m){ if(b){ b.disabled=false; b.textContent='Gravar'; } lferroEm('eAe',m); });
 }
 function lfepiContar(modo){
   var E=lfepiEstoque(), its=lfepiOrdem(), ent=modo==='entrada';
@@ -2829,7 +2865,7 @@ function lfepiFixoTela(){
     '<div class="enote">Foto do próprio item: cole o link da foto na coluna FOTO da aba ITENS (em breve direto pelo app).</div>'+
     '<div class="lbl">CA</div><input value="'+lfesc(f.ca)+'" inputmode="numeric" oninput="lfEpiR.fixo.ca=this.value">'+
     '<div class="lbl">Tamanhos <span style="text-transform:none;font-weight:600;color:var(--sec)">(separe por vírgula; vazio = sem tamanho)</span></div><input value="'+lfesc(f.tams)+'" placeholder="ex. P,M,G ou 38,39,40" oninput="lfEpiR.fixo.tams=this.value">'+
-    '<div class="lbl">Estoque mínimo</div><input value="'+lfesc(f.min)+'" inputmode="numeric" oninput="lfEpiR.fixo.min=this.value">'+
+    '<div class="lbl">Estoque mínimo <span style="text-transform:none;font-weight:600;color:var(--sec)">(de cada tamanho; depois ajusta em ✏️ Mínimos)</span></div><input value="'+lfesc(f.min)+'" inputmode="numeric" oninput="lfEpiR.fixo.min=this.value">'+
     '<div class="lbl">Tipo</div><button class="etog'+(f.consumo?' on':'')+'" onclick="lfEpiR.fixo.consumo=!lfEpiR.fixo.consumo;this.classList.toggle(\'on\')">É de consumo (plug, protetor solar…)<i></i></button>'+
     '<div class="enote">De consumo: não entra na conta de "quanto durou".</div><div id="eAe"></div></div>'+
     '<div class="btnbar"><button class="btn" id="eFx" onclick="lfepiFixoOk()">Salvar item</button></div>');
