@@ -652,7 +652,7 @@ function lftelaInicio(){
     (lfvemEpi()?'<button class="mod" id="modEpi" onclick="lftelaEpi()"><div class="ic" style="background:#E0A800">🦺</div><div><div class="n">Peguei EPI</div><div class="d">Registre o que tirou do estoque</div></div>'+(lfvemEpiAdm()&&lfEpi&&lfepiPend().n?'<span class="badge">'+lfepiPend().n+'</span>':'')+'</button>':'')+
     (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 08:40 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 10:30 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -2733,7 +2733,7 @@ function lfepiPessoasTela(){
   return h;
 }
 function lfepiPessoa(i){
-  var n=lfEpiRef[i], ms=lfepiMovs().filter(function(m){ return m.tipo==='SAÍDA' && m.para===n; }), an=lfepiAnalise(), al=an.alertas[n]||[];
+  var n=lfEpiRef[i], cad=lfepiCad(n), ms=lfepiMovs().filter(function(m){ return m.tipo==='SAÍDA' && m.para===n; }), an=lfepiAnalise(), al=an.alertas[n]||[];
   lfEpiRef=[]; var ri=lfepiRef(n);
   var h=lftopo(lfepiNm(n),'EPIs entregues','lftelaEpiAdm(\'pessoas\')')+'<div class="body">';
   al.forEach(function(a){ var it=lfepiItem(a.id); h+='<div class="ealert" style="margin:0 0 8px"><b>⚠️ '+a.n+'× '+lfesc((it?it.nome:a.id).toLowerCase())+' em 3 meses</b>'+(a.ult!=null?'A última durou '+lfepiTempo(a.ult)+'. ':'')+(a.media?'O normal da equipe é 1 a cada '+lfepiTempo(a.media)+'.':'')+'</div>'; });
@@ -2748,7 +2748,7 @@ function lfepiPessoa(i){
 }
 // ficha de entrega de EPI para assinar (A4). so=1: só as que faltam assinar
 function lfepiFicha(i, so){
-  var n=lfEpiRef[i], ms=lfepiMovs().filter(function(m){ return m.tipo==='SAÍDA' && m.para===n && (!so || !m.conf); }), por=13, pgs='', k=0;
+  var n=lfEpiRef[i], cad=lfepiCad(n), ms=lfepiMovs().filter(function(m){ return m.tipo==='SAÍDA' && m.para===n && (!so || !m.conf); }), por=13, pgs='', k=0;
   var dec='Declaro que recebi da LAGOA FORTE ENGENHARIA LTDA, gratuitamente, os Equipamentos de Proteção Individual (EPI) listados abaixo, novos e em perfeitas condições de uso, '+
     'e que fui orientado sobre o uso correto, a guarda e a conservação de cada um, conforme a NR-6. Comprometo-me a: usá-los somente para a finalidade a que se destinam; '+
     'responsabilizar-me pela guarda e conservação; comunicar qualquer alteração que os torne impróprios para uso; e devolvê-los quando solicitado ou no desligamento. '+
@@ -2757,13 +2757,37 @@ function lfepiFicha(i, so){
   do { var pg=ms.slice(k,k+por); k+=por; var rows='';
     for(var j=0;j<por;j++){ var m=pg[j]; rows+=m? '<tr><td>'+lfepiData(m.q)+'</td><td style="text-align:center">'+m.qtd+'</td><td>'+lfesc(m.nome+(m.tam?' · '+m.tam:''))+'</td><td>'+lfesc(m.ca||((lfepiItem(m.item)||{}).ca)||'')+'</td><td></td><td></td></tr>' : '<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>'; }
     pgs+='<div class="pg efi"><div class="efh"><img src="'+LOGO+'"><h1>Ficha de controle e entrega de EPI</h1></div>'+
-      '<div class="efc"><div style="flex:2"><i>Nome</i>'+lfesc(n)+'</div><div><i>Função</i></div></div><div class="efc"><div><i>Matrícula</i></div><div><i>Admissão</i></div><div><i>CBO</i></div></div>'+
+      '<div class="efc"><div style="flex:2"><i>Nome</i>'+lfesc(cad.nome||n)+'</div><div><i>Função</i>'+lfesc(cad.cargo||'')+'</div></div><div class="efc"><div><i>Matrícula</i></div><div><i>Admissão</i></div><div><i>CBO</i></div></div>'+
       '<div class="efd">'+dec+'</div><table class="eft"><tr><th style="width:18mm">Data</th><th style="width:11mm">Qtd</th><th>Equipamento</th><th style="width:17mm">CA</th><th style="width:20mm">Devolução</th><th style="width:38mm">Assinatura</th></tr>'+rows+'</table>'+
       '<div class="efa"><div>Assinatura do colaborador</div><div>Lagoa Forte Engenharia</div></div></div>';
   } while(k<ms.length);
   lfrender('<div class="top noprint"><button class="back" onclick="document.title=\'App Lagoa Forte\';lftelaEpiAdm()" aria-label="Voltar">‹</button><img src="'+LOGO+'" alt=""><div><div class="t">Ficha de EPI</div><div class="s">'+lfesc(lfepiNm(n))+' · '+ms.length+' entrega'+(ms.length===1?'':'s')+'</div></div></div>'+
-    '<div class="body pgbody"><button class="btn noprint" onclick="window.print()">⤓ Imprimir / Salvar PDF</button><div class="pgdica noprint">Folha A4, escala 100%. Depois que ele assinar, marque "✓ Assinou" no Conferir.</div><div class="pgs" id="pgs">'+pgs+'</div></div>');
+    '<div class="body pgbody"><div class="noprint" style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="window.print()">⤓ Imprimir</button><button class="btn" style="flex:1;background:#25a244" id="eShare" onclick="lfepiCompartilhar(\'Ficha EPI '+lfesc(lfepiNm(cad.nome||n)).replace(/'/g,'')+'\')">📤 Compartilhar</button></div><div id="eAe" class="noprint"></div><div class="pgdica noprint">Compartilhar gera o PDF para mandar no WhatsApp. Folha A4, escala 100%. Depois que ele assinar, marque "✓ Assinou" no Conferir.</div><div class="pgs" id="pgs">'+pgs+'</div></div>');
   document.title='Ficha EPI '+lfepiNm(n); lfepiCaber();
+}
+// nome completo e função da aba CADASTRO da HH (vem no getEpi)
+function lfepiCad(n){ var k=lfsemAc(n), r={}; ((lfEpi&&lfEpi.pessoas)||[]).forEach(function(p){ if(lfsemAc(p.ap)===k) r=p; }); return r; }
+function lfepiJs(src, ok, erro){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=erro; document.head.appendChild(s); }
+// gera o PDF das folhas (.pg) e abre o compartilhar do celular (WhatsApp); sem isso, baixa o PDF
+function lfepiCompartilhar(nome){
+  var b=document.getElementById('eShare'), p=document.getElementById('pgs');
+  var falha=function(m){ if(b){ b.disabled=false; b.textContent='📤 Compartilhar'; } lferroEm('eAe', m||'Não consegui gerar o PDF. Confira a internet.'); };
+  if(b){ b.disabled=true; b.textContent='Gerando PDF…'; }
+  var carregar=function(ok){ if(window.html2canvas && window.jspdf) return ok(); lfepiJs('html2canvas.min.js', function(){ lfepiJs('jspdf.umd.min.js', ok, function(){ falha(); }); }, function(){ falha(); }); };
+  carregar(function(){
+    var z=p.style.zoom; p.style.zoom=1; var pgs=[].slice.call(p.querySelectorAll('.pg')), pdf=new window.jspdf.jsPDF({unit:'mm', format:'a4'}), i=0;
+    var prox=function(){
+      if(i>=pgs.length){ p.style.zoom=z; var blob=pdf.output('blob'), arq=nome.replace(/[\\/:*?"<>|]/g,'')+'.pdf', f=null;
+        try{ f=new File([blob], arq, {type:'application/pdf'}); }catch(e){}
+        if(b){ b.disabled=false; b.textContent='📤 Compartilhar'; }
+        if(f && navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f], title:nome}).catch(function(){}); return; }
+        var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=arq; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000); return; }
+      window.html2canvas(pgs[i], {scale:2, backgroundColor:'#ffffff', useCORS:true}).then(function(c){
+        if(i>0) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, Math.min(297, 210*c.height/c.width)); i++; prox();
+      }).catch(function(){ p.style.zoom=z; falha(); });
+    };
+    prox();
+  });
 }
 function lfepiCaber(){ var p=document.getElementById('pgs'); if(!p) return; var w=(p.parentNode.clientWidth||360)-4, z=Math.min(1,w/794); p.style.zoom=z; }
 // etiquetas das prateleiras (folha A4 adesiva 3 x 11, 63,5 x 25,4 mm, tipo Pimaco A4256)
