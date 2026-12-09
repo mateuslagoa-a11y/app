@@ -490,6 +490,9 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .eft{width:100%;border-collapse:collapse;font-size:9.6pt}
 .eft th{background:#E6F4F6;border:.5pt solid #777;padding:1.5mm;font-size:8.6pt}
 .eft td{border:.5pt solid #777;padding:0 1.5mm;height:8mm}
+.efg{width:100%;border-collapse:collapse;margin-top:4mm;font-size:10pt}.efg td{border:.5pt solid #777;padding:1.6mm 2mm}.efg td.l{background:#E6F4F6;font-weight:700;font-size:9pt;width:22mm}.efg td.l2{background:#E6F4F6;font-weight:700;font-size:9pt;width:34mm}
+.efd ol{margin:0;padding-left:5mm}.efd li{margin:0 0 1.2mm}
+.efs{display:flex;justify-content:space-between;align-items:flex-end;margin:3mm 0 4mm;font-size:9.5pt}.efs div{border-top:.5pt solid #222;text-align:center;padding-top:1mm}
 .efa{margin-top:8mm;display:flex;justify-content:space-between;font-size:9.5pt}.efa div{border-top:.5pt solid #222;width:80mm;text-align:center;padding-top:1mm}
 .pg.eet{padding:13mm 7mm;display:grid;grid-template-columns:repeat(3,63.5mm);grid-auto-rows:25.4mm;column-gap:2.5mm;row-gap:0;align-content:start}
 .eetq{display:flex;gap:2mm;align-items:center;padding:1.5mm 2mm;box-sizing:border-box;overflow:hidden;border:.3pt dashed #ccc}
@@ -652,7 +655,7 @@ function lftelaInicio(){
     (lfvemEpi()?'<button class="mod" id="modEpi" onclick="lftelaEpi()"><div class="ic" style="background:#E0A800">🦺</div><div><div class="n">Peguei EPI</div><div class="d">Registre o que tirou do estoque</div></div>'+(lfvemEpiAdm()&&lfEpi&&lfepiPend().n?'<span class="badge">'+lfepiPend().n+'</span>':'')+'</button>':'')+
     (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 10:50 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 11:30 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -2784,18 +2787,20 @@ function lfepiPessoa(i){
 }
 // ficha de entrega de EPI para assinar (A4). so=1: só as que faltam assinar
 function lfepiFicha(i, so){
-  var n=lfEpiRef[i], cad=lfepiCad(n), ms=lfepiMovs().filter(function(m){ return m.tipo==='SAÍDA' && m.para===n && (!so || !m.conf); }), por=13, pgs='', k=0;
-  var dec='Declaro que recebi da LAGOA FORTE ENGENHARIA LTDA, gratuitamente, os Equipamentos de Proteção Individual (EPI) listados abaixo, novos e em perfeitas condições de uso, '+
-    'e que fui orientado sobre o uso correto, a guarda e a conservação de cada um, conforme a NR-6. Comprometo-me a: usá-los somente para a finalidade a que se destinam; '+
-    'responsabilizar-me pela guarda e conservação; comunicar qualquer alteração que os torne impróprios para uso; e devolvê-los quando solicitado ou no desligamento. '+
-    'Estou ciente de que a recusa injustificada em usar o EPI constitui ato faltoso (art. 158 da CLT e NR-1) e de que dano ou extravio por mau uso poderá ser descontado, '+
-    'conforme o art. 462, § 1º, da CLT.';
+  var n=lfEpiRef[i], cad=lfepiCad(n), ms=lfepiMovs().filter(function(m){ return m.tipo==='SAÍDA' && m.para===n && (!so || !m.conf); }), por=18, pgs='', k=0;
+  // mesmo modelo das fichas que vão para a usina (Mateus 09/12): nome completo, registro, função, admissão, 4 itens, tabela QTD/DESCRIÇÃO/C.A/DATAS/ASSINATURA
+  var dec='<ol><li>Recebi da empresa <b>LAGOA FORTE ENGENHARIA LTDA</b> os Equipamentos de Proteção Individual (EPI) abaixo listados, nas datas ali registradas. Comprometo-me a utilizar os EPIs fornecidos na execução das minhas atividades, zelando pela guarda e conservação, mantendo-os em perfeito estado de utilização. Assumo o compromisso de devolvê-los quando for solicitado ou por rescisão de contrato de trabalho.</li>'+
+    '<li>Se o equipamento for danificado ou inutilizado por emprego inadequado, mau uso, negligência ou extravio, a empresa fornecerá um novo equipamento e o valor será descontado do meu salário.</li>'+
+    '<li>Fico ciente que o descumprimento dos itens aqui listados implicará em ato faltoso do empregado, com aplicação de penalidades a critério do empregador, que varia de advertência à rescisão do contrato de trabalho, ou outras medidas cabíveis, baseada no art. 158 da CLT, na NR 1 (Disposições gerais) e na NR 6 (Equipamento de Proteção Individual).</li>'+
+    '<li>Declaro que os equipamentos recebidos estão em plenas condições de uso.</li></ol>';
+  var desc=function(m){ var o=String(m.obs||''); return /^ficha papel:/i.test(o)? o.replace(/^ficha papel:\s*/i,'') : m.nome+(m.tam?' · '+m.tam:''); };
   do { var pg=ms.slice(k,k+por); k+=por; var rows='';
-    for(var j=0;j<por;j++){ var m=pg[j]; rows+=m? '<tr><td>'+lfepiData(m.q)+'</td><td style="text-align:center">'+m.qtd+'</td><td>'+lfesc(m.nome+(m.tam?' · '+m.tam:''))+'</td><td>'+lfesc(m.ca||((lfepiItem(m.item)||{}).ca)||'')+'</td><td></td><td></td></tr>' : '<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>'; }
-    pgs+='<div class="pg efi"><div class="efh"><img src="'+LOGO+'"><h1>Ficha de controle e entrega de EPI</h1></div>'+
-      '<div class="efc"><div style="flex:2"><i>Nome</i>'+lfesc(cad.nome||n)+'</div><div><i>Função</i>'+lfesc(cad.cargo||'')+'</div></div><div class="efc"><div><i>Matrícula</i></div><div><i>Admissão</i></div><div><i>CBO</i></div></div>'+
-      '<div class="efd">'+dec+'</div><table class="eft"><tr><th style="width:18mm">Data</th><th style="width:11mm">Qtd</th><th>Equipamento</th><th style="width:17mm">CA</th><th style="width:20mm">Devolução</th><th style="width:38mm">Assinatura</th></tr>'+rows+'</table>'+
-      '<div class="efa"><div>Assinatura do colaborador</div><div>Lagoa Forte Engenharia</div></div></div>';
+    for(var j=0;j<por;j++){ var m=pg[j]; rows+=m? '<tr><td style="text-align:center">'+m.qtd+'</td><td>'+lfesc(desc(m))+'</td><td style="text-align:center">'+lfesc(m.ca||((lfepiItem(m.item)||{}).ca)||'')+'</td><td style="text-align:center">'+lfepiData(m.q)+'</td><td></td><td></td></tr>' : '<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>'; }
+    pgs+='<div class="pg efi"><div class="efh"><img src="'+LOGO+'"><h1>FICHA DE CONTROLE DE EPI</h1></div>'+
+      '<table class="efg"><tr><td class="l">NOME</td><td>'+lfesc(cad.nome||n)+'</td><td class="l2">REGISTRO</td><td style="width:32mm">'+lfesc(cad.reg||'')+'</td></tr>'+
+      '<tr><td class="l">FUNÇÃO</td><td>'+lfesc(cad.funcao||cad.cargo||'')+'</td><td class="l2">DATA DE ADMISSÃO</td><td>'+lfesc(cad.adm||'')+'</td></tr></table>'+
+      '<div class="efd">'+dec+'</div><div class="efs"><div style="width:40mm">DATA</div><div style="width:85mm">ASSINATURA DO FUNCIONÁRIO</div></div>'+
+      '<table class="eft"><tr><th style="width:11mm" rowspan="2">QTD</th><th rowspan="2">DESCRIÇÃO DO EPI</th><th style="width:15mm" rowspan="2">C.A</th><th colspan="2">DATA</th><th style="width:36mm" rowspan="2">ASSINATURA</th></tr><tr><th style="width:17mm">ENTREGA</th><th style="width:19mm">DEVOLUÇÃO</th></tr>'+rows+'</table></div>';
   } while(k<ms.length);
   lfrender('<div class="top noprint"><button class="back" onclick="document.title=\'App Lagoa Forte\';lftelaEpiAdm()" aria-label="Voltar">‹</button><img src="'+LOGO+'" alt=""><div><div class="t">Ficha de EPI</div><div class="s">'+lfesc(lfepiNm(n))+' · '+ms.length+' entrega'+(ms.length===1?'':'s')+'</div></div></div>'+
     '<div class="body pgbody"><div class="noprint" style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="window.print()">⤓ Imprimir</button><button class="btn" style="flex:1;background:#25a244" id="eShare" onclick="lfepiCompartilhar(\'Ficha EPI '+lfesc(lfepiNm(cad.nome||n)).replace(/'/g,'')+'\')">📤 Compartilhar</button></div><div id="eAe" class="noprint"></div><div class="pgdica noprint">Compartilhar gera o PDF para mandar no WhatsApp. Folha A4, escala 100%. Depois que ele assinar, marque "✓ Assinou" no Conferir.</div><div class="pgs" id="pgs">'+pgs+'</div></div>');
