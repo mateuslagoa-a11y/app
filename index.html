@@ -429,6 +429,7 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .eit .e{font-size:27px;display:block;margin-bottom:3px;line-height:1.1}.eit .e img{width:34px;height:34px;object-fit:cover;border-radius:8px}
 .eit .q{display:block;font-size:10.5px;font-weight:600;color:var(--sec);margin-top:3px}.eit .q.low{color:#C62828;font-weight:800}
 .eit.pasta{background:#F3FAFB;border-color:var(--tq2);box-shadow:3px 3px 0 #D3ECEF}
+.eit .q.pq{color:#0B4FA8;font-weight:800}.eit .q.pq b{color:#C62828}
 .eit.plus{border:2px dashed var(--tq2);color:var(--tq2)}
 .eadm{display:flex;justify-content:space-between;align-items:center;background:#fff6dc;border:1.5px solid #E0A800;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px;color:#7a5600;width:100%;font-family:inherit;cursor:pointer}
 .esh{position:fixed;inset:0;background:rgba(10,20,25,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
@@ -2543,7 +2544,7 @@ function lfepiGrade(pasta){
     var mem=its.filter(function(x){ return x.grupo===it.grupo; });
     if(mem.length<2) return h+=tile(it);
     var low=mem.some(function(x){ return lfepiBaixo(E,x).length>0; });
-    h+='<button class="eit pasta" onclick="lfepiGrade(\''+lfesc(it.grupo).replace(/'/g,'')+'\')"><span class="e">'+lfepiIc(it)+'</span>'+lfesc(it.grupo)+'<span class="q'+(low?' low':'')+'">'+mem.length+' tipos ›</span></button>'; });
+    h+='<button class="eit pasta" onclick="lfepiGrade(\''+lfesc(it.grupo).replace(/'/g,'')+'\')"><span class="e">'+lfepiIc(it)+'</span>'+lfesc(it.grupo)+'<span class="q pq">'+mem.length+' tipos ›'+(low?' <b>· falta</b>':'')+'</span></button>'; });
   h+='<button class="eit plus" onclick="lfepiNovo()"><span class="e">➕</span>Outro item<span class="q">não está na lista</span></button></div>'+
     '<button class="okver" style="margin-top:14px" onclick="lfepiAtualizar()">↻ Atualizar</button></div>';
   lfrender(h);
