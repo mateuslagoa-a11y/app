@@ -436,6 +436,7 @@ var lfLanc = {};                         // lançamento em andamento
 var lfusuario = lflerLocal('lf_usuario');
 /* comprovantes das OCs (ver módulo no fim): declarado aqui porque a tela inicial usa antes do fim do script */
 var LF_COMP = ['MATEUS','PATRICIA']; // liberado para a Patrícia em 04/12 (no Codigo.gs, COMP_USUARIOS igual)
+var LF_LOC = ['MATEUS','PATRICIA']; // locações sem OC (07/12): Mateus liberou direto para a Patrícia
 function lfvemComp(){ return LF_COMP.indexOf(lfsemAc(lfusuario))>=0; }
 var lfComp = (function(){ try{ return JSON.parse(lflerLocal('lf_comp')||'null'); }catch(e){ return null; } })();
 var lfCompAba = 'PAGO', lfCompFil = '', lfCompSel = null, lfCompDisp = {inteira:false, conf:false};
@@ -567,7 +568,7 @@ function lftelaInicio(){
     (lfvemFin()?'<button class="mod" onclick="lftelaFin()"><div class="ic">💰</div><div><div class="n">Financeiro</div><div class="d">Empresa e obras · só você vê</div></div></button>':'')+
     (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 04/12 15:17 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 09/12 08:40 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -2211,7 +2212,7 @@ function lfcompGrupos(){
     return g; });
 }
 // Locação sem OC: a rotina grava "LOC 017003" (nº do lançamento no OP) na coluna OC
-var LF_LOC = ['MATEUS','PATRICIA']; // locações sem OC (07/12): Mateus liberou direto para a Patrícia
+/* LF_LOC fica declarada lá em cima, junto do LF_COMP (a tela inicial usa antes do fim do script) */
 var LF_PASTA_LOC='https://drive.google.com/drive/folders/13s8R2CpkLRl1YdgT7uDTjpHIx9ld2OdN';
 function lfcompChave(v){ var t=String(v||''), n=('000000'+t.replace(/\D/g,'')).slice(-6); return /^\s*LOC/i.test(t)? 'LOC '+n : n; }
 function lfcompRot(g){ return g.loc? 'Locação '+g.num : g.oc; }
