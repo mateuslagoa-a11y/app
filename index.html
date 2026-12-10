@@ -520,8 +520,8 @@ var LF_COMP = ['MATEUS','PATRICIA']; // liberado para a Patrícia em 04/12 (no C
 var LF_LOC = ['MATEUS','PATRICIA']; // locações sem OC (07/12): Mateus liberou direto para a Patrícia
 function lfvemComp(){ return LF_COMP.indexOf(lfsemAc(lfusuario))>=0; }
 /* EPIs (09/12, EM TESTE): quem vê "Peguei EPI" e quem vê o controle (no Codigo.gs: EPI_USUARIOS e EPI_ADM iguais) */
-var LF_EPI = ['MATEUS','PATRICIA'];
-var LF_EPI_ADM = ['MATEUS','PATRICIA'];
+var LF_EPI = ['MATEUS','PATRICIA','LELIS'];
+var LF_EPI_ADM = ['MATEUS','PATRICIA','LELIS'];
 var LF_EPI_MIN = ['MATEUS']; // ✏️ Mínimos: só o Mateus
 function lfvemEpi(){ return LF_EPI.indexOf(lfsemAc(lfusuario))>=0 || lfvemEpiAdm(); }
 function lfvemEpiAdm(){ return LF_EPI_ADM.indexOf(lfsemAc(lfusuario))>=0; }
@@ -659,7 +659,7 @@ function lftelaInicio(){
     (lfvemEpi()?'<button class="mod" id="modEpi" onclick="lftelaEpi()"><div class="ic" style="background:#E0A800">🦺</div><div><div class="n">Peguei EPI</div><div class="d">Registre o que tirou do estoque</div></div>'+(lfvemEpiAdm()&&lfEpi&&lfepiPend().n?'<span class="badge">'+lfepiPend().n+'</span>':'')+'</button>':'')+
     (lfvemComp()?'<button class="mod" id="modComp" onclick="lftelaComp()"><div class="ic" style="background:#C62828">📎</div><div><div class="n">Comprovantes das OCs</div><div class="d">Pagos sem comprovante na pasta</div></div>'+lfbadgeComp()+'</button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 10/12 15:00 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 10/12 15:10 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
