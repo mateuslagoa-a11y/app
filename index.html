@@ -3005,6 +3005,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3153,7 +3154,7 @@ function lfescLista(){
   h+='<div class="esc-res"><div>Em andamento<b>'+and.length+'</b></div><div class="'+(atr?'r':'')+'">Atrasados<b>'+atr+'</b></div><div>A receber<b>'+lfescM(tot).replace(/,\d\d$/,'')+'</b></div></div>'+
     '<div class="esc-syncres">Obra Prima: <b class="g">'+sy.sok+' ✓</b> · <b class="y">'+sy.sdf+' ⚠ diferença</b> · <b class="r">'+sy.sno+' ✗ falta</b></div>'+
     '<div class="two" style="margin-bottom:10px"><button class="chip" style="flex:1" onclick="lfescForm()">+ Novo projeto</button>'+(lfescFazAcerto()?'<button class="chip" style="flex:1;position:relative" onclick="lfescAcerto()">🤝 Acerto'+(pend?' ('+pend+')':'')+(aguard?' · ✍'+aguard:'')+'</button>':'')+'</div>'+
-    '<div class="tabs"><button class="'+(lfEscAba==='and'?'on':'')+'" onclick="lftelaEsc(\'and\')">Andamento</button><button class="'+(lfEscAba==='obra'?'on':'')+'" onclick="lftelaEsc(\'obra\')">Em obra'+(emObra.length?' ('+emObra.length+')':'')+'</button><button class="'+(lfEscAba==='rec'?'on':'')+'" onclick="lftelaEsc(\'rec\')">A receber</button><button class="'+(lfEscAba==='conc'?'on':'')+'" onclick="lftelaEsc(\'conc\')">Concluídos</button></div>';
+    '<div class="tabs"><button class="'+(lfEscAba==='and'?'on':'')+'" onclick="lftelaEsc(\'and\')">Andamento</button><button class="'+(lfEscAba==='rec'?'on':'')+'" onclick="lftelaEsc(\'rec\')">A receber</button><button class="'+(lfEscAba==='conc'?'on':'')+'" onclick="lftelaEsc(\'conc\')">Concluídos</button><button class="'+(lfEscAba==='obra'?'on':'')+'" onclick="lftelaEsc(\'obra\')">Em obra'+(emObra.length?' ('+emObra.length+')':'')+'</button></div>';
   var L = lfEscAba==='rec'?aRec:(lfEscAba==='conc'?conc:(lfEscAba==='obra'?emObra:and));
   if(lfEscAba==='obra') h+='<div class="sub" style="margin:-2px 0 8px">Projeto entregue, só falta o acompanhamento da obra.</div>';
   if(lfEscAba==='rec') h+='<div class="sub" style="margin:-2px 0 8px">Total a receber: <b>'+lfescM(tot)+'</b></div>';
