@@ -2990,6 +2990,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3540,7 +3541,7 @@ function lfescRelAcerto(acId){
   var regra = LF_ESC_OBJ.filter(function(o){ return usados[o.k] && o.p[1]>0; }).map(function(o){ return '<li><b>'+lfesc(o.n)+'</b>: Matheus '+o.p[1]+'%'+(o.p[0]?' (LF '+o.p[0]+'%)':'')+'</li>'; }).join('');
   var res = a ? String(a.resumo||'').split('\n').filter(function(l){ return /matheus/i.test(l); }) : lfescCalcAcerto(recs).linhas.filter(function(l){ return /matheus/i.test(l); });
   var sit = !a ? '<div class="esr-prev">PRÉVIA · acerto ainda não fechado</div>' :
-    (a.sit==='ASSINADO' ? 'Acerto '+(a.modo==='PIN'?'confirmado pelo Matheus no app (PIN)':'assinado pelo Matheus no app')+' em '+lfescD(a.assEm)+(a.assEm&&a.assEm.length>10?' às '+a.assEm.slice(11,16):'')+'.' :
+    (a.sit==='ASSINADO' ? 'Acerto '+(a.modo==='PIN'?'confirmado pelo Matheus no app (PIN)':(a.modo==='CADERNO'?'assinado pelo Matheus no caderno de papel':'assinado pelo Matheus no app'))+' em '+lfescD(a.assEm)+(a.assEm&&a.assEm.length>10?' às '+a.assEm.slice(11,16):'')+'.' :
      (a.sit==='AGUARDANDO MATHEUS' ? 'Aguardando a assinatura do Matheus no app.' : 'Acerto fechado.'));
   var pg='<div class="pg esr">'+lfescCab('ACERTO DO ESCRITÓRIO DE PROJETOS', 'Parte do arquiteto Matheus · '+(a?'acerto de '+lfescD(a.data):'prévia de '+lfescD(lfhojeISO())))+(a?'<div class="'+(a.sit==='ASSINADO'?'esr-s':'esr-prev')+'">'+sit+'</div>':sit)+
     '<h4>1. De onde vem o valor</h4><div class="esr-t">A parte do Matheus em cada pagamento do cliente é a porcentagem dele sobre o valor que entrou. Quando o pagamento teve nota fiscal, a conta é feita sobre o valor líquido (descontado o imposto da nota). A porcentagem depende do tipo de projeto:<ul>'+regra+'</ul></div>'+
@@ -3573,7 +3574,7 @@ function lfescRelAcertoTodos(acId){
       '<td class="d">'+lfescM(c.parte[k])+'</td><td class="d">'+lfescM(c.com[k])+'</td><td class="d"><b>'+(s>0.005?'repassa '+lfescM(s):(s<-0.005?'recebe '+lfescM(-s):'ok'))+'</b></td></tr>'; });
   var res = a ? String(a.resumo||'').split('\n').filter(String) : c.linhas;
   var sit = !a ? '<div class="esr-prev">PRÉVIA · acerto ainda não fechado</div>' : '<div class="'+(a.sit==='ASSINADO'?'esr-s':'esr-prev')+'">'+
-    (a.sit==='ASSINADO' ? 'Acerto '+(a.modo==='PIN'?'confirmado pelo Matheus no app (PIN)':'assinado pelo Matheus no app')+' em '+lfescD(a.assEm)+(a.assEm&&a.assEm.length>10?' às '+a.assEm.slice(11,16):'') :
+    (a.sit==='ASSINADO' ? 'Acerto '+(a.modo==='PIN'?'confirmado pelo Matheus no app (PIN)':(a.modo==='CADERNO'?'assinado pelo Matheus no caderno de papel':'assinado pelo Matheus no app'))+' em '+lfescD(a.assEm)+(a.assEm&&a.assEm.length>10?' às '+a.assEm.slice(11,16):'') :
      (a.sit==='AGUARDANDO MATHEUS' ? 'Aguardando a assinatura do Matheus no app' : 'Acerto fechado'))+(a.cPor?' · feito por '+lfesc(lfnomeBonito(a.cPor)):'')+'</div>';
   var regra = LF_ESC_OBJ.filter(function(o){ return usados[o.k]; }).map(function(o){ return lfesc(o.n)+': LF '+o.p[0]+'%, Matheus '+o.p[1]+'%, Eng. LF '+o.p[2]+'%'; }).join(' · ');
   var pg='<div class="pg esr">'+lfescCab('ACERTO DO ESCRITÓRIO DE PROJETOS', (a?'Acerto de '+lfescDLonga(a.data):'Prévia de '+lfescDLonga(lfhojeISO()))+' · '+recs.length+' pagamento'+(recs.length>1?'s':''))+sit+
