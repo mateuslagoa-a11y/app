@@ -2989,12 +2989,14 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
    (LF_ESC_ADM, LF_ESC_PARC e lfEsc ficam declaradas lá em cima, junto do LF_COMP.) */
 function lfescAdm(){ return LF_ESC_ADM.indexOf(lfsemAc(lfusuario))>=0; }
 function lfescParc(){ return LF_ESC_PARC.indexOf(lfsemAc(lfusuario))>=0; }
+function lfescFazAcerto(){ return lfsemAc(lfusuario)==='MATEUS'; } // só o Mateus vê o 🤝 Acerto (11/12)
 function lfvemEsc(){ return lfescAdm()||lfescParc(); }
 var LF_ESC_OBJ = [
   {k:'ARQ', n:'Só arquitetônico', d:'Matheus · LF 30%', p:[30,70,0]},
@@ -3127,7 +3129,7 @@ function lfescLista(){
   var pend=lfescPendentes().length, aguard=(lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).length;
   h+='<div class="esc-res"><div>Em andamento<b>'+and.length+'</b></div><div class="'+(atr?'r':'')+'">Atrasados<b>'+atr+'</b></div><div>A receber<b>'+lfescM(tot).replace(/,\d\d$/,'')+'</b></div></div>'+
     '<div class="esc-syncres">Obra Prima: <b class="g">'+sy.sok+' ✓</b> · <b class="y">'+sy.sdf+' ⚠ diferença</b> · <b class="r">'+sy.sno+' ✗ falta</b></div>'+
-    '<div class="two" style="margin-bottom:10px"><button class="chip" style="flex:1" onclick="lfescForm()">+ Novo projeto</button><button class="chip" style="flex:1;position:relative" onclick="lfescAcerto()">🤝 Acerto'+(pend?' ('+pend+')':'')+(aguard?' · ✍'+aguard:'')+'</button></div>'+
+    '<div class="two" style="margin-bottom:10px"><button class="chip" style="flex:1" onclick="lfescForm()">+ Novo projeto</button>'+(lfescFazAcerto()?'<button class="chip" style="flex:1;position:relative" onclick="lfescAcerto()">🤝 Acerto'+(pend?' ('+pend+')':'')+(aguard?' · ✍'+aguard:'')+'</button>':'')+'</div>'+
     '<div class="tabs"><button class="'+(lfEscAba==='and'?'on':'')+'" onclick="lftelaEsc(\'and\')">Andamento</button><button class="'+(lfEscAba==='rec'?'on':'')+'" onclick="lftelaEsc(\'rec\')">A receber</button><button class="'+(lfEscAba==='conc'?'on':'')+'" onclick="lftelaEsc(\'conc\')">Concluídos</button></div>';
   var L = lfEscAba==='rec'?aRec:(lfEscAba==='conc'?conc:and);
   if(lfEscAba==='rec') h+='<div class="sub" style="margin:-2px 0 8px">Total a receber: <b>'+lfescM(tot)+'</b></div>';
@@ -3246,7 +3248,7 @@ function lfescCaderno(p){
   if(!adm) return h;
   h+=''+
     '<button class="btn" style="margin-top:10px" onclick="lfescRec(\''+p.id+'\')">+ Recebimento do cliente</button>'+
-    '<div class="note">Toque num acerto para corrigir (conta, valor, nota, lançado no OP…). O acerto com o Matheus se faz em 🤝 Acerto, na lista de projetos.</div>';
+    '<div class="note">Toque num acerto para corrigir (conta, valor, nota, lançado no OP…). O acerto com o Matheus é feito pelo Mateus, em 🤝 Acerto, na lista de projetos.</div>';
   return h;
 }
 function lfescCadernoParc(p){
@@ -3437,6 +3439,7 @@ function lfescCalcAcerto(recs){
   return {parte:parte, com:com, saldo:saldo, tr:tr, linhas:linhas, temMatheus:parte.MATHEUS>0.005||com.MATHEUS>0.005};
 }
 function lfescAcerto(){
+  if(!lfescFazAcerto()){ lftelaEsc(); return; }
   var pend=lfescPendentes();
   pend.forEach(function(r){ if(!(r.id in lfEscSel)) lfEscSel[r.id]=true; });
   var sel=pend.filter(function(r){ return lfEscSel[r.id]; }), c=lfescCalcAcerto(sel);
