@@ -2993,6 +2993,8 @@ function lfepiDoLink(){
 
 
 
+
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3029,7 +3031,8 @@ function lfescEts(pid){ return (lfEsc.E||[]).filter(function(e){ return e.pid===
 function lfescBase(r){ return lfescN(r.liq)||lfescN(r.valor); }
 function lfescPartes(r){ var b=lfescBase(r); return {LF:b*lfescN(r.pLF)/100, MATHEUS:b*lfescN(r.pM)/100, ENG:b*lfescN(r.pE)/100}; }
 function lfescRecebido(p){ return lfescRecs(p.id).reduce(function(s,r){ return s+lfescN(r.valor); },0); }
-function lfescFalta(p){ return Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))); }
+function lfescFalta(p){ if(p.sit==='BAIXADO') return 0; return Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))); }
+function lfescPerdido(p){ return p.sit==='BAIXADO' ? Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))) : 0; } // baixa sem receber o resto (11/12)
 function lfescSalvarLocal(){ try{ lfgravarLocal('lf_esc', JSON.stringify(lfEsc)); }catch(e){} }
 
 /* cronograma: prazo de cada etapa = entrega da anterior (ou prazo dela) + dias. Etapa do cliente: relógio parado. */
@@ -3070,6 +3073,7 @@ function lfescStatus(p){
 function lfescPct(c){ var t=c.lista.filter(function(o){ return !o.pul; }); if(!t.length) return 0; return Math.round(100*t.filter(function(o){ return o.e.ent; }).length/t.length); }
 /* sincronia com o Obra Prima (só Mateus/Lelis) */
 function lfescSync(p){
+  if(p.sit==='BAIXADO' && p.op && lfescN(p.opAb)>0.5) return {c:'sdf', t:'⚠ Baixado no app, mas ainda tem '+lfescM(p.opAb)+' aberto no OP · dar baixa lá'};
   var semOp=lfescRecs(p.id).filter(function(r){ return r.lop!=='SIM'; }).length;
   if(!p.op) return {c:'sno', t:'✗ Não está no Obra Prima · lançar'};
   if(p.opEm){
@@ -3104,7 +3108,7 @@ function lfescCard(p){
   var quem=(lfescN(p.pM)>0?'<span class="esp a">Matheus</span>':'')+(lfescN(p.pE)>0?'<span class="esp e">Eng. LF</span>':'');
   var falta=lfescFalta(p);
   return '<button class="esc-pj '+st.cls+'" onclick="lfescAbrir(\''+p.id+'\')"><div class="esc-h"><span class="n">'+lfesc(p.nome)+'</span><span class="v">'+lfescM(p.valor).replace(',00','')+'</span></div>'+
-    '<div class="esc-s">'+lfesc(p.obj)+(st.etapa?' · etapa: <b>'+lfesc(st.etapa)+'</b>':'')+(falta>0?' · falta <b>'+lfescM(falta)+'</b>':'')+'</div>'+
+    '<div class="esc-s">'+lfesc(p.obj)+(st.etapa?' · etapa: <b>'+lfesc(st.etapa)+'</b>':'')+(falta>0?' · falta <b>'+lfescM(falta)+'</b>':'')+(lfescPerdido(p)>0?' · <b>baixado</b> sem receber '+lfescM(lfescPerdido(p)):'')+'</div>'+
     '<div class="esc-bar"><i style="width:'+st.pct+'%"></i></div><div class="esc-pills">'+quem+st.pill+'</div>'+
     (sy?'<div class="esc-sync '+sy.c+'">'+lfesc(sy.t)+'</div>':'')+'</button>';
 }
@@ -3114,7 +3118,7 @@ function lfescLista(){
   if(parc){
     var R=lfEsc.R||[], rec=0, falta=0;
     R.forEach(function(r){ rec+=lfescN(r.minha); });
-    P.forEach(function(p){ falta+=Math.max(0, lfescN(p.minhaParte)-R.filter(function(r){ return r.pid===p.id; }).reduce(function(s,r){ return s+lfescN(r.minha); },0)); });
+    P.forEach(function(p){ if(p.sit==='BAIXADO') return; falta+=Math.max(0, lfescN(p.minhaParte)-R.filter(function(r){ return r.pid===p.id; }).reduce(function(s,r){ return s+lfescN(r.minha); },0)); });
     h+='<div class="esc-sum"><div class="g">Minha parte já recebida<b>'+lfescM(rec)+'</b></div><div class="y">Falta receber<b>'+lfescM(falta)+'</b></div></div>';
     (lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).forEach(function(a){
       h+='<div class="okbar" style="background:#fff6dc;border-color:#E0A800;color:#7a5600">✍ Acerto de '+lfescD(a.data)+' esperando sua assinatura<div style="font-weight:600;margin:4px 0">'+lfesc(a.resumo).replace(/\n/g,'<br>')+'</div><button class="btn" style="padding:10px;font-size:15px" onclick="lfescAssinarParc(\''+a.id+'\')">Ver e assinar</button></div>';
@@ -3126,7 +3130,7 @@ function lfescLista(){
     lfrender(h); return;
   }
   var and=P.filter(function(p){ return p.sit==='ANDAMENTO'; }), aRec=P.filter(function(p){ return p.sit!=='ARQUIVADO' && lfescFalta(p)>0; });
-  var conc=P.filter(function(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||(p.sit==='A RECEBER'&&lfescFalta(p)<=0); });
+  var conc=P.filter(function(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||p.sit==='BAIXADO'||(p.sit==='A RECEBER'&&lfescFalta(p)<=0); });
   var atr=and.filter(function(p){ return lfescStatus(p).cls==='r'; }).length, tot=aRec.reduce(function(s,p){ return s+lfescFalta(p); },0);
   var sy={sok:0,sdf:0,sno:0}; P.filter(function(p){ return p.sit!=='ARQUIVADO'; }).forEach(function(p){ sy[lfescSync(p).c]++; });
   var pend=lfescPendentes().length, aguard=(lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).length;
@@ -3164,7 +3168,7 @@ function lfescAbrir(id, aba){
     var sy=lfescSync(p), rec=lfescRecebido(p);
     h+='<div class="esc-hd"><span class="n">'+lfescM(p.valor)+'</span>'+(p.fech?' · fechado '+lfescD(p.fech):'')+'<br>'+
       (p.para==='LF'?'Obra da LF: <b>'+lfesc(p.obra||'sem obra ainda (PROJETOS LF)')+'</b>':'Cliente: '+lfesc(p.cliente||'-'))+'<br>'+
-      'Divisão: <b>LF '+lfescN(p.pLF)+'% · Matheus '+lfescN(p.pM)+'% · Eng. LF '+lfescN(p.pE)+'%</b><br>Recebido '+lfescM(rec)+' · falta <b>'+lfescM(lfescFalta(p))+'</b>'+
+      'Divisão: <b>LF '+lfescN(p.pLF)+'% · Matheus '+lfescN(p.pM)+'% · Eng. LF '+lfescN(p.pE)+'%</b><br>Recebido '+lfescM(rec)+(p.sit==='BAIXADO'?' · <b>baixado</b>, não vai receber '+lfescM(lfescPerdido(p)):' · falta <b>'+lfescM(lfescFalta(p))+'</b>')+
       '<div class="esc-sync '+sy.c+'" style="margin:8px -12px -10px;border-radius:0 0 12px 12px">'+lfesc(sy.t)+(p.op?'<br><small>Lançamento '+lfesc(p.op)+(p.opEm?' · OP: valor '+lfescM(p.opValor)+', recebido '+lfescM(p.opRec)+', aberto '+lfescM(p.opAb)+' · conferido '+lfesc(p.opEm):'')+'</small>':'')+'</div></div>';
   } else {
     h+='<div class="esc-hd"><span class="n">'+lfescM(p.valor)+'</span>'+(p.fech?' · fechado '+lfescD(p.fech):'')+'<br>'+(p.para==='LF'?'Obra da LF: <b>'+lfesc(p.obra||'-')+'</b>':'Cliente: '+lfesc(p.cliente||'-'))+
@@ -3306,7 +3310,8 @@ function lfescFormDesenhar(){
     L.forEach(function(x){ h+='<div class="esc-ckr'+(x.on?'':' off')+'" onclick="lfescFormMarc('+x.i+')"><i>'+(x.on?'✓':'')+'</i><span class="tt">'+lfesc(x.nome)+' <small>'+lfescNome(x.resp)+'</small></span><span class="dd">'+(x.resp==='CLIENTE'?'cliente':(x.base?x.base+' d':'—'))+'</span><span class="ww">'+(x.on?(x.resp==='CLIENTE'?'⏸':(x.fica?x.fica+' d':'—')):'—')+'</span></div>'; });
     h+='<div class="note" style="text-align:left">O app encaixa os dias-base no prazo combinado. Depois dá para criar etapa no meio, mudar dias e pular.</div>';
   } else {
-    h+='<div class="lbl">Situação</div><div class="chips">'+['ANDAMENTO','A RECEBER','CONCLUÍDO','ARQUIVADO'].map(function(s){ return '<button class="chip'+(p.sit===s?' on':'')+'" style="'+(p.sit===s?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescFormSet(\'sit\',\''+s+'\')">'+lfnomeBonito(s)+'</button>'; }).join('')+'</div>';
+    h+='<div class="lbl">Situação</div><div class="chips">'+['ANDAMENTO','A RECEBER','CONCLUÍDO','BAIXADO','ARQUIVADO'].map(function(s){ return '<button class="chip'+(p.sit===s?' on':'')+'" style="'+(p.sit===s?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescFormSet(\'sit\',\''+s+'\')">'+lfnomeBonito(s)+'</button>'; }).join('')+'</div>';
+    h+='<div class="note" style="text-align:left">'+(p.sit==='BAIXADO'?'<b>Baixado</b>: o projeto sai do "A receber" e o que faltava não entra mais na conta. Escreva o motivo na Observação (ex.: cliente desistiu). Não esqueça de dar baixa no Obra Prima também.':'Para dar baixa sem receber o resto (cliente desistiu, coisa antiga), toque em <b>Baixado</b> e escreva o motivo na Observação.')+'</div>';
   }
   h+='<div class="lbl">Nº do lançamento no Obra Prima <span class="tag">vazio = falta lançar</span></div><input id="esf_op" value="'+lfesc(p.op||'')+'" placeholder="ex.: 017083">'+
     '<div class="lbl">Observação</div><textarea id="esf_obs">'+lfesc(p.obs||'')+'</textarea><div id="esfErr"></div>'+
