@@ -3004,6 +3004,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3072,6 +3073,7 @@ function lfescCrono(p){
 }
 function lfescStatus(p){
   var c=lfescCrono(p), at=c.lista.filter(function(o){ return !o.pul && !o.e.ent && o.st==='atr'; }).length;
+  if(c.atual && /acompanhamento/i.test(c.atual.e.nome)) return {cls:'', pill:'<span class="esp pok">🏗 em obra</span>', etapa:c.atual.e.nome, pct:lfescPct(c)};
   if(at) return {cls:'r', pill:'<span class="esp late">atrasado</span>', etapa:c.atual?c.atual.e.nome:'', pct:lfescPct(c)};
   if(c.atual && c.atual.st==='vence') return {cls:'y', pill:'<span class="esp pno">vence em breve</span>', etapa:c.atual.e.nome, pct:lfescPct(c)};
   if(c.atual && c.atual.st==='cli') return {cls:'c', pill:'<span class="esp">com o cliente</span>', etapa:c.atual.e.nome, pct:lfescPct(c)};
@@ -3140,7 +3142,10 @@ function lfescLista(){
   }
   // 11/12 Mateus: todas as etapas entregues = sai do Andamento (vai p/ A receber se falta dinheiro, senão Concluídos)
   var fim=function(p){ var c=lfescCrono(p); return c.lista.length && !c.atual; };
-  var and=P.filter(function(p){ return p.sit==='ANDAMENTO' && !fim(p); }), aRec=P.filter(function(p){ return p.sit!=='ARQUIVADO' && lfescFalta(p)>0; });
+  // 11/12 Mateus: só falta o Acompanhamento de obra = aba própria "Em obra" (sai dos projetos em andamento)
+  var obra=function(p){ var c=lfescCrono(p); return c.atual && /acompanhamento/i.test(c.atual.e.nome) && c.lista.every(function(o){ return o===c.atual || o.pul || o.e.ent || /acompanhamento/i.test(o.e.nome); }); };
+  var emObra=P.filter(function(p){ return p.sit==='ANDAMENTO' && obra(p); });
+  var and=P.filter(function(p){ return p.sit==='ANDAMENTO' && !fim(p) && !obra(p); }), aRec=P.filter(function(p){ return p.sit!=='ARQUIVADO' && lfescFalta(p)>0; });
   var conc=P.filter(function(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||p.sit==='BAIXADO'||((p.sit==='A RECEBER'||(p.sit==='ANDAMENTO'&&fim(p)))&&lfescFalta(p)<=0); });
   var atr=and.filter(function(p){ return lfescStatus(p).cls==='r'; }).length, tot=aRec.reduce(function(s,p){ return s+lfescFalta(p); },0);
   var sy={sok:0,sdf:0,sno:0}; P.filter(function(p){ return p.sit!=='ARQUIVADO'; }).forEach(function(p){ sy[lfescSync(p).c]++; });
@@ -3148,8 +3153,9 @@ function lfescLista(){
   h+='<div class="esc-res"><div>Em andamento<b>'+and.length+'</b></div><div class="'+(atr?'r':'')+'">Atrasados<b>'+atr+'</b></div><div>A receber<b>'+lfescM(tot).replace(/,\d\d$/,'')+'</b></div></div>'+
     '<div class="esc-syncres">Obra Prima: <b class="g">'+sy.sok+' ✓</b> · <b class="y">'+sy.sdf+' ⚠ diferença</b> · <b class="r">'+sy.sno+' ✗ falta</b></div>'+
     '<div class="two" style="margin-bottom:10px"><button class="chip" style="flex:1" onclick="lfescForm()">+ Novo projeto</button>'+(lfescFazAcerto()?'<button class="chip" style="flex:1;position:relative" onclick="lfescAcerto()">🤝 Acerto'+(pend?' ('+pend+')':'')+(aguard?' · ✍'+aguard:'')+'</button>':'')+'</div>'+
-    '<div class="tabs"><button class="'+(lfEscAba==='and'?'on':'')+'" onclick="lftelaEsc(\'and\')">Andamento</button><button class="'+(lfEscAba==='rec'?'on':'')+'" onclick="lftelaEsc(\'rec\')">A receber</button><button class="'+(lfEscAba==='conc'?'on':'')+'" onclick="lftelaEsc(\'conc\')">Concluídos</button></div>';
-  var L = lfEscAba==='rec'?aRec:(lfEscAba==='conc'?conc:and);
+    '<div class="tabs"><button class="'+(lfEscAba==='and'?'on':'')+'" onclick="lftelaEsc(\'and\')">Andamento</button><button class="'+(lfEscAba==='obra'?'on':'')+'" onclick="lftelaEsc(\'obra\')">Em obra'+(emObra.length?' ('+emObra.length+')':'')+'</button><button class="'+(lfEscAba==='rec'?'on':'')+'" onclick="lftelaEsc(\'rec\')">A receber</button><button class="'+(lfEscAba==='conc'?'on':'')+'" onclick="lftelaEsc(\'conc\')">Concluídos</button></div>';
+  var L = lfEscAba==='rec'?aRec:(lfEscAba==='conc'?conc:(lfEscAba==='obra'?emObra:and));
+  if(lfEscAba==='obra') h+='<div class="sub" style="margin:-2px 0 8px">Projeto entregue, só falta o acompanhamento da obra.</div>';
   if(lfEscAba==='rec') h+='<div class="sub" style="margin:-2px 0 8px">Total a receber: <b>'+lfescM(tot)+'</b></div>';
   h+=L.length?L.map(lfescCard).join(''):'<div class="sub">Nada aqui.</div>';
   h+='<div class="foot">Dossiê: planilha "Escritório de projetos (dossiê do app)" · lido '+lfesc(lfEsc.lido||'')+'</div></div>';
