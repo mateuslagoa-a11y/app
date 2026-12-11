@@ -3003,6 +3003,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3137,8 +3138,10 @@ function lfescLista(){
     h+='<button class="okver" style="margin-top:10px" onclick="lfatualizarApp()">↻ Atualizar o app</button><div class="foot"><a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div></div>';
     lfrender(h); return;
   }
-  var and=P.filter(function(p){ return p.sit==='ANDAMENTO'; }), aRec=P.filter(function(p){ return p.sit!=='ARQUIVADO' && lfescFalta(p)>0; });
-  var conc=P.filter(function(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||p.sit==='BAIXADO'||(p.sit==='A RECEBER'&&lfescFalta(p)<=0); });
+  // 11/12 Mateus: todas as etapas entregues = sai do Andamento (vai p/ A receber se falta dinheiro, senão Concluídos)
+  var fim=function(p){ var c=lfescCrono(p); return c.lista.length && !c.atual; };
+  var and=P.filter(function(p){ return p.sit==='ANDAMENTO' && !fim(p); }), aRec=P.filter(function(p){ return p.sit!=='ARQUIVADO' && lfescFalta(p)>0; });
+  var conc=P.filter(function(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||p.sit==='BAIXADO'||((p.sit==='A RECEBER'||(p.sit==='ANDAMENTO'&&fim(p)))&&lfescFalta(p)<=0); });
   var atr=and.filter(function(p){ return lfescStatus(p).cls==='r'; }).length, tot=aRec.reduce(function(s,p){ return s+lfescFalta(p); },0);
   var sy={sok:0,sdf:0,sno:0}; P.filter(function(p){ return p.sit!=='ARQUIVADO'; }).forEach(function(p){ sy[lfescSync(p).c]++; });
   var pend=lfescPendentes().length, aguard=(lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).length;
