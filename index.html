@@ -566,6 +566,7 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .pg.esr h4{font-size:10.5pt;margin:5mm 0 2mm;color:#0E7C89}
 .pg.esr table{font-size:8.6pt}.pg.esr th{font-size:8pt}.pg.esr td{padding:1.2mm 1.5mm;vertical-align:top}.pg.esr th{padding:1.2mm 1.5mm}
 .esr-m{font-size:7.6pt;color:#5F6C76}
+.pg.esr td.d,.pg.esr th.d{white-space:nowrap}
 .esr-t{font-size:9.5pt}.esr-t ul{margin:1.5mm 0 0;padding-left:6mm}
 .esr-s{font-size:9.5pt;background:#e3f4ec;color:#1d6b45;border-radius:2mm;padding:2mm 3mm;font-weight:700}
 .esr-prev{font-size:9.5pt;background:#fff6dc;color:#7a5600;border-radius:2mm;padding:2mm 3mm;font-weight:700}
@@ -2986,6 +2987,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3448,12 +3450,12 @@ function lfescAcerto(){
     h+='<div class="esc-s">Eng. LF = Mateus + Lelis</div></div>';
     h+='<div class="lbl">Para fechar o acerto</div><div class="esc-res2">'+(c.linhas.length?c.linhas.map(function(l){ return '<div>➜ <b>'+lfesc(l)+'</b></div>'; }).join(''):'<div>Ninguém deve nada a ninguém.</div>')+'</div>';
     if(sel.length){
-      if(c.temMatheus) h+='<button class="okver" onclick="lfescRelAcerto(null)">📄 Prévia do relatório para o Matheus</button>';
+      h+='<button class="okver" onclick="lfescRelAcerto(null)">📄 Prévia do relatório do acerto</button>';
       if(c.temMatheus) h+='<button class="btn" style="margin-top:12px" onclick="lfescAssinar(null)">✍ Fazer acerto (Matheus assina aqui)</button><button class="okver" style="margin-top:8px" onclick="lfescAcertoPin()">📲 Ele não está junto: pedir confirmação no PIN do Matheus</button>';
       else h+='<button class="btn" style="margin-top:12px" onclick="lfescAcertoSem()">✓ Fechar acerto</button>';
     }
   }
-  var A=(lfEsc.A||[]).slice().reverse().slice(0,15);
+  var A=(lfEsc.A||[]).slice().reverse();
   if(A.length){ h+='<div class="lbl" style="margin-top:18px">Acertos feitos</div>';
     A.forEach(function(a){ h+='<div class="esc-ac"><div class="esc-ach"><span>'+lfescD(a.data)+'</span>'+lfescAssHtml(a)+'</div><div class="esc-s">'+lfesc(a.resumo).replace(/\n/g,'<br>')+'</div>'+
       (a.sit==='AGUARDANDO MATHEUS'?'<button class="okver" onclick="lfescAssinar(\''+a.id+'\')">✍ Ele está aqui: assinar agora</button>':'')+
@@ -3514,6 +3516,7 @@ function lfescCab(t, s){ return '<div class="esr-h"><img src="'+LOGO+'"><div><h1
 
 /* relatório do acerto: por que a parte do Matheus é aquele valor. acId null = prévia dos pagamentos marcados na tela de acerto */
 function lfescRelAcerto(acId){
+  if(lfEsc.adm) return lfescRelAcertoTodos(acId);
   var a = acId ? (lfEsc.A||[]).filter(function(x){ return x.id===acId; })[0] : null;
   var recs = acId ? (lfEsc.R||[]).filter(function(r){ return r.ac===acId; }) : lfescPendentes().filter(function(r){ return lfEscSel[r.id]; });
   recs = recs.filter(function(r){ return lfescN(r.pM)>0 || r.conta==='MATHEUS'; }).sort(function(x,y){ return x.data<y.data?-1:x.data>y.data?1:0; });
@@ -3543,6 +3546,37 @@ function lfescRelAcerto(acId){
     '<div class="esr-ass"><div><span>'+(a&&a.sit==='ASSINADO'?'✍ assinado no app':'&nbsp;')+'</span>Matheus</div><div><span>&nbsp;</span>Lagoa Forte Engenharia</div></div>'+
     '<div class="esr-p">Gerado pelo app Lagoa Forte em '+lfescD(lfhojeISO())+' · registro na planilha "Escritório de projetos (dossiê do app)"'+(a?' · acerto '+lfesc(a.id):'')+'</div></div>';
   lfescFolhas('Relatório do acerto', a?lfescD(a.data):'prévia', voltar, pg, 'Acerto Matheus '+(a?lfescD(a.data):lfescD(lfhojeISO())).replace(/\//g,'-'), 'Toque em Compartilhar para mandar o PDF para o Matheus no WhatsApp.');
+}
+
+/* relatório do acerto completo (Mateus/Lelis): parte de cada um, projeto por projeto, e quem está com o dinheiro */
+function lfescRelAcertoTodos(acId){
+  var a = acId ? (lfEsc.A||[]).filter(function(x){ return x.id===acId; })[0] : null;
+  var recs = (acId ? (lfEsc.R||[]).filter(function(r){ return r.ac===acId; }) : lfescPendentes().filter(function(r){ return lfEscSel[r.id]; }))
+    .sort(function(x,y){ return x.data<y.data?-1:x.data>y.data?1:0; });
+  if(!recs.length){ lfrender(lftopo('Relatório do acerto','','lfescAcerto()')+'<div class="body"><div class="sub">Este acerto não tem pagamentos.</div></div>'); return; }
+  var c=lfescCalcAcerto(recs), lin='', tv=0, tb=0, usados={}, eng={LELIS:0,MATEUS:0};
+  recs.forEach(function(r){ var p=lfescProj(r.pid)||{}, b=lfescBase(r), pt=lfescPartes(r); tv+=lfescN(r.valor); tb+=b; usados[p.obj]=1; if(eng[r.conta]!=null) eng[r.conta]+=b;
+    lin+='<tr><td>'+lfescD(r.data)+'</td><td><b>'+lfesc(p.nome||'')+'</b><br><span class="esr-m">'+lfesc(lfescObjN(p.obj))+' · LF '+lfescN(r.pLF)+'% · Matheus '+lfescN(r.pM)+'% · Eng. '+lfescN(r.pE)+'%</span></td>'+
+      '<td class="d">'+lfescM(r.valor)+(lfescN(r.liq)&&lfescN(r.liq)!==lfescN(r.valor)?'<br><span class="esr-m">líq. '+lfescM(r.liq)+(r.nf?' · NF '+lfesc(r.nf):'')+'</span>':'')+'</td>'+
+      '<td class="c">'+lfescNome(r.conta||'LF')+'</td><td class="d">'+lfescM(pt.LF)+'</td><td class="d">'+lfescM(pt.MATHEUS)+'</td><td class="d">'+lfescM(pt.ENG)+'</td></tr>'; });
+  var nm={LF:'LF',MATHEUS:'Matheus',ENG:'Engenheiros LF'}, cc='';
+  ['LF','MATHEUS','ENG'].forEach(function(k){ var s=c.saldo[k];
+    cc+='<tr><td><b>'+nm[k]+'</b>'+(k==='ENG'&&(eng.LELIS||eng.MATEUS)?'<br><span class="esr-m">'+(eng.MATEUS?'com o Mateus '+lfescM(eng.MATEUS):'')+(eng.MATEUS&&eng.LELIS?' · ':'')+(eng.LELIS?'com o Lelis '+lfescM(eng.LELIS):'')+'</span>':'')+'</td>'+
+      '<td class="d">'+lfescM(c.parte[k])+'</td><td class="d">'+lfescM(c.com[k])+'</td><td class="d"><b>'+(s>0.005?'repassa '+lfescM(s):(s<-0.005?'recebe '+lfescM(-s):'ok'))+'</b></td></tr>'; });
+  var res = a ? String(a.resumo||'').split('\n').filter(String) : c.linhas;
+  var sit = !a ? '<div class="esr-prev">PRÉVIA · acerto ainda não fechado</div>' : '<div class="'+(a.sit==='ASSINADO'?'esr-s':'esr-prev')+'">'+
+    (a.sit==='ASSINADO' ? 'Acerto '+(a.modo==='PIN'?'confirmado pelo Matheus no app (PIN)':'assinado pelo Matheus no app')+' em '+lfescD(a.assEm)+(a.assEm&&a.assEm.length>10?' às '+a.assEm.slice(11,16):'') :
+     (a.sit==='AGUARDANDO MATHEUS' ? 'Aguardando a assinatura do Matheus no app' : 'Acerto fechado'))+(a.cPor?' · feito por '+lfesc(lfnomeBonito(a.cPor)):'')+'</div>';
+  var regra = LF_ESC_OBJ.filter(function(o){ return usados[o.k]; }).map(function(o){ return lfesc(o.n)+': LF '+o.p[0]+'%, Matheus '+o.p[1]+'%, Eng. LF '+o.p[2]+'%'; }).join(' · ');
+  var pg='<div class="pg esr">'+lfescCab('ACERTO DO ESCRITÓRIO DE PROJETOS', (a?'Acerto de '+lfescDLonga(a.data):'Prévia de '+lfescDLonga(lfhojeISO()))+' · '+recs.length+' pagamento'+(recs.length>1?'s':''))+sit+
+    '<h4>1. Pagamentos acertados e a parte de cada um</h4><table><tr><th>Data</th><th>Projeto</th><th class="d">Cliente pagou</th><th class="c">Caiu na conta</th><th class="d">LF</th><th class="d">Matheus</th><th class="d">Eng. LF</th></tr>'+lin+
+    '<tr class="tot"><td colspan="2">Total</td><td class="d">'+lfescM(tv)+'</td><td></td><td class="d">'+lfescM(c.parte.LF)+'</td><td class="d">'+lfescM(c.parte.MATHEUS)+'</td><td class="d">'+lfescM(c.parte.ENG)+'</td></tr></table>'+
+    '<div class="esr-m" style="margin-top:1.5mm">Com nota fiscal, a divisão é feita sobre o valor líquido. '+regra+'.</div>'+
+    '<h4>2. Com quem está o dinheiro</h4><table class="esr-cc" style="width:100%"><tr><th></th><th class="d">Parte de cada um</th><th class="d">Já está com ele</th><th class="d">No acerto</th></tr>'+cc+'</table>'+
+    '<h4>3. Para fechar o acerto</h4><div class="esr-res" style="margin-top:0">'+(res.length?res.map(function(l){ return '➜ '+lfesc(l); }).join('<br>'):'Ninguém deve nada a ninguém.')+'</div>'+
+    '<div class="esr-ass"><div><span>'+(a&&a.sit==='ASSINADO'?'✍ assinado no app':'&nbsp;')+'</span>Matheus</div><div><span>&nbsp;</span>Lagoa Forte Engenharia</div></div>'+
+    '<div class="esr-p">Gerado pelo app Lagoa Forte em '+lfescD(lfhojeISO())+' · registro na planilha "Escritório de projetos (dossiê do app)"'+(a?' · acerto '+lfesc(a.id):'')+'</div></div>';
+  lfescFolhas('Relatório do acerto', a?lfescD(a.data):'prévia', 'lfescAcerto()', pg, 'Acerto escritorio '+(a?lfescD(a.data):lfescD(lfhojeISO())).replace(/\//g,'-'), 'Fica guardado: abra de novo quando quiser em 🤝 Acerto › Acertos feitos.');
 }
 
 /* termo de entrega: histórico do projeto para o cliente assinar no papel */
