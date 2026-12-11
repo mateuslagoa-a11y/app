@@ -3006,6 +3006,8 @@ function lfepiDoLink(){
 
 
 
+
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3115,12 +3117,13 @@ function lftelaEsc(aba){
   lfescLista();
   if(!lfEsc._fresco){ lfEsc._fresco=1; lfescBuscar(function(){ lfEsc._fresco=1; if(document.getElementById('escLista')) lfescLista(); }, function(){}); }
 }
+function lfescFim(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||p.sit==='BAIXADO'; }
 function lfescCard(p){
   var st=lfescStatus(p), parc=!lfEsc.adm, sy=parc?null:lfescSync(p);
   var quem=(lfescN(p.pM)>0?'<span class="esp a">Matheus</span>':'')+(lfescN(p.pE)>0?'<span class="esp e">Eng. LF</span>':'');
   var falta=lfescFalta(p);
   return '<button class="esc-pj '+st.cls+'" onclick="lfescAbrir(\''+p.id+'\')"><div class="esc-h"><span class="n">'+lfesc(p.nome)+'</span><span class="v">'+lfescM(p.valor).replace(',00','')+'</span></div>'+
-    '<div class="esc-s">'+lfesc(p.obj)+(st.etapa?' · etapa: <b>'+lfesc(st.etapa)+'</b>':'')+(falta>0?' · falta <b>'+lfescM(falta)+'</b>':'')+(lfescPerdido(p)>0?' · <b>baixado</b> sem receber '+lfescM(lfescPerdido(p)):'')+'</div>'+
+    '<div class="esc-s">'+lfesc(p.obj)+(p.fech?' · '+lfescD(p.fech)+(lfescFim(p)?'':' · aberto há <b>'+lfescDif(p.fech,lfhojeISO())+(lfescDif(p.fech,lfhojeISO())===1?' dia':' dias')+'</b>'):'')+(st.etapa?' · etapa: <b>'+lfesc(st.etapa)+'</b>':'')+(falta>0?' · falta <b>'+lfescM(falta)+'</b>':'')+(lfescPerdido(p)>0?' · <b>baixado</b> sem receber '+lfescM(lfescPerdido(p)):'')+'</div>'+
     '<div class="esc-bar"><i style="width:'+st.pct+'%"></i></div><div class="esc-pills">'+quem+st.pill+'</div>'+
     (sy?'<div class="esc-sync '+sy.c+'">'+lfesc(sy.t)+'</div>':'')+'</button>';
 }
