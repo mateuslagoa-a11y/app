@@ -3001,6 +3001,8 @@ function lfepiDoLink(){
 
 
 
+
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3202,6 +3204,7 @@ function lfescEtapasHtml(p){
       (e.obs?'<div class="m">📝 '+lfesc(e.obs)+'</div>':'')+(e.arq?'<div class="m">📎 '+String(e.arq).split('\n').length+' arquivo(s)</div>':'')+
       (o.st==='cli'?'<span class="esc-bresp" onclick="event.stopPropagation();lfescEntregue(\''+e.id+'\')">Cliente respondeu hoje</span>':'')+
       ((o.st==='and'||o.st==='vence'||o.st==='atr')?'<span class="esc-bresp" onclick="event.stopPropagation();lfescEntregue(\''+e.id+'\')">✓ Entregue hoje</span>':'')+
+      (/entrega/i.test(e.nome)&&!o.pul?'<span class="esc-bresp" style="background:#0E7C89" onclick="event.stopPropagation();lfEscEnt=null;lfescRelEntrega(\''+p.id+'\')">🖨 Termo de entrega</span>':'')+
       '</div></div>';
     var prox=c.lista[i+1]; var ordNova = prox ? (lfescN(e.ord)+lfescN(prox.e.ord))/2 : lfescN(e.ord)+10;
     h+='<div class="esc-plus" onclick="lfescEtapa(null,\''+p.id+'\','+ordNova+')">+ etapa aqui</div>';
@@ -3394,6 +3397,7 @@ function lfescEtapaDesenhar(){
     '<div class="lbl">Observação</div><textarea id="ese_obs" placeholder="Ex.: enviado PDF ao cliente">'+lfesc(e.obs||'')+'</textarea>'+
     (e.id?'<div class="lbl">Arquivos</div>'+(arqs||'<div class="sub">Nenhum.</div>')+'<label class="chip" style="display:inline-block;margin-top:6px">📎 Anexar arquivo ou foto<input type="file" style="display:none" onchange="lfescAnexar(this)"></label><div id="eseUp"></div>':'')+
     '<div class="lbl">Pular esta etapa?</div><div class="chips"><button class="chip" style="'+(e.pul!=='SIM'?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescEtapaSet(\'pul\',\'\')">Não</button><button class="chip" style="'+(e.pul==='SIM'?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescEtapaSet(\'pul\',\'SIM\')">Sim, não se aplica</button></div>'+
+    (e.id&&/entrega/i.test(e.nome)?'<button class="btn" style="margin-top:14px;background:#0E7C89" onclick="lfEscEnt=null;lfescRelEntrega(\''+e.pid+'\')">🖨 Termo de entrega para o cliente assinar</button>':'')+
     '<div id="eseErr"></div>'+(e.id?'<button class="okver" style="color:var(--err);margin-top:14px" onclick="lfescEtapaExcluir()">Excluir etapa</button>':'')+
     '</div><div class="btnbar"><button class="btn" onclick="lfescEtapaSalvar()">Salvar</button></div>';
   lfrender(h);
@@ -3401,6 +3405,10 @@ function lfescEtapaDesenhar(){
 function lfescEtapaSalvar(){
   lfescEtapaLer(); var e=lfEscE;
   if(!String(e.nome||'').trim()){ document.getElementById('eseErr').innerHTML='<div class="err">Escreva o nome da etapa.</div>'; return; }
+  var p=lfescProj(e.pid)||{}, errEt=function(m){ var b=document.getElementById('eseErr'); b.innerHTML='<div class="err">'+m+'</div>'; b.scrollIntoView({block:'center'}); };
+  if(e.ent && p.fech && e.ent<p.fech) return errEt('A data '+lfescD(e.ent)+' é antes do fechamento do projeto ('+lfescD(p.fech)+'). Confira a data, ou corrija o "Fechado em" na aba Dados do projeto.');
+  if(e.ent){ var antes=lfescEts(e.pid).filter(function(x){ return x.id!==e.id && x.pul!=='SIM' && x.ent && lfescN(x.ord)<lfescN(e.ord) && x.ent>e.ent; })[0];
+    if(antes) return errEt('A data '+lfescD(e.ent)+' é antes da etapa anterior ('+lfesc(antes.nome)+', '+lfescD(antes.ent)+'). Confira as datas.'); }
   var o={id:e.id||'', pid:e.pid, ord:e.ord, nome:e.nome, dias:e.resp==='CLIENTE'?0:(lfescNum(e.dias)||0), resp:e.resp, ent:e.ent||'', obs:e.obs||'', pul:e.pul||''};
   lfescAcao({tipo:'etapa', e:o}, 'Gravando…', function(){ lfescAbrir(e.pid,'et'); });
 }
@@ -3646,9 +3654,10 @@ function lfescRelEntrega(pid){
   var E=lfEscEnt, ets=lfescEts(pid).filter(function(e){ return e.pul!=='SIM' && !/acompanhamento/i.test(e.nome); }), ant=p.fech, hist='';
   ets.forEach(function(e){
     var cli=e.resp==='CLIENTE', pref=/prefeitura/i.test(e.nome), ini=ant;
-    var txt = !e.ent ? 'em andamento' : (cli ? 'Enviado ao cliente em '+lfescD(ini)+'; cliente respondeu em '+lfescD(e.ent) : (pref ? 'Levado à prefeitura em '+lfescD(ini)+'; aprovado em '+lfescD(e.ent) : 'Entregue em '+lfescD(e.ent)));
+    var ehEnt=/entrega/i.test(e.nome);
+    var txt = !e.ent ? (ehEnt?'Entrega ao cliente com a assinatura deste termo':'em andamento') : (cli ? 'Enviado ao cliente em '+lfescD(ini)+'; cliente respondeu em '+lfescD(e.ent) : (pref ? 'Levado à prefeitura em '+lfescD(ini)+'; aprovado em '+lfescD(e.ent) : 'Entregue em '+lfescD(e.ent)));
     if(e.ent) ant=e.ent;
-    hist+='<tr><td><b>'+lfesc(e.nome)+'</b></td><td>'+lfescD(ini)+'</td><td>'+(e.ent?lfescD(e.ent):'-')+'</td><td>'+txt+(e.obs?'<br><span class="esr-m">'+lfesc(e.obs)+'</span>':'')+'</td></tr>';
+    hist+='<tr><td><b>'+lfesc(e.nome)+'</b></td><td>'+lfescD(ini)+'</td><td>'+(e.ent?lfescD(e.ent):(ehEnt?'___/___/____':'-'))+'</td><td>'+txt+(e.obs?'<br><span class="esr-m">'+lfesc(e.obs)+'</span>':'')+'</td></tr>';
   });
   var vias=Object.keys(E.vias).filter(function(k){ return E.vias[k]; }); if(E.outros) vias=vias.concat(E.outros.split(/\s*[;\n]\s*/).filter(Boolean));
   var ctl='<div class="noprint"><div class="lbl">O que o cliente está recebendo</div><div class="chips">'+Object.keys(E.vias).map(function(k){ return '<button class="chip'+(E.vias[k]?' on':'')+'" onclick="lfEscEnt.vias[\''+k+'\']=!lfEscEnt.vias[\''+k+'\'];lfescRelEntrega(\''+pid+'\')">'+(E.vias[k]?'☑ ':'☐ ')+lfesc(k)+'</button>'; }).join('')+'</div>'+
