@@ -442,6 +442,9 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .esel{background:#e6f5f6;border:2px solid var(--tq2);border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:10px}
 .esel .e{font-size:28px}.esel small{display:block;font-weight:600;color:var(--sec);font-size:12px}
 .esel button{margin-left:auto;background:none;border:none;color:var(--tq2);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
+.esel+.esel{margin-top:6px}.esel .eqm{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}.esel .eqm b{min-width:22px;text-align:center;font-size:17px}
+.esel .eqm button{margin:0;width:34px;min-width:34px;height:34px;border-radius:50%;border:1.5px solid var(--tq2);background:#fff;text-decoration:none;font-family:inherit;font-size:18px;font-weight:800;line-height:1;padding:0;color:var(--tq2);display:flex;align-items:center;justify-content:center;box-shadow:none;flex:none}
+.emais{width:100%;margin-top:8px;padding:12px;border:2px dashed var(--tq2);border-radius:14px;background:#fff;color:var(--tq2);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .eseg{display:flex;background:#fff;border:1.5px solid var(--ln);border-radius:12px;padding:3px}
 .eseg button{flex:1;text-align:center;padding:9px 4px;font:inherit;font-weight:700;font-size:13.5px;border-radius:9px;border:none;background:none;color:var(--esc);cursor:pointer}
 .eseg button.on{background:var(--tq2);color:#fff}
@@ -743,7 +746,7 @@ function lftelaInicio(){
     (lfvemEpi()?'<button class="mod" id="modEpi" onclick="lftelaEpi()"><div class="ic" style="background:#E0A800">🦺</div><div><div class="n">Peguei EPI</div><div class="d">Registre o que tirou do estoque</div></div>'+(lfvemEpiAdm()&&lfEpi&&lfepiPend().n?'<span class="badge">'+lfepiPend().n+'</span>':'')+'</button>':'')+
     (lfvemEsc()?'<button class="mod" onclick="lftelaEsc()"><div class="ic" style="background:#5b2d8e">📐</div><div><div class="n">Escritório de projetos</div><div class="d">Projetos, prazos e acertos com o Matheus</div></div></button>':'')+
     '<button class="okver" style="margin-top:4px" onclick="lfatualizarApp()">↻ Atualizar o app</button>'+
-    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 11/12 12:00 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
+    '<div class="foot">Listas do Obra Prima atualizadas em '+lfesc(lfDados.atualizado||'-')+'<br>App versão 14/12 17:20 · <a href="#" onclick="lfatualizarApp();return false" style="color:var(--sec)">atualizar</a><br>'+
     '<a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div>'+
     '</div>';
   lfrender(h);
@@ -2622,8 +2625,9 @@ function lfepiGrade(pasta){
     h+='</div><button class="okver" style="margin-top:14px" onclick="lfepiGrade()">‹ Voltar para todos os itens</button></div>';
     return lfrender(h);
   }
-  h=lftopo('Peguei EPI','1 de 2 · O que você pegou?','lftelaInicio()')+'<div class="body" id="telaEpi">'+
-    (adm?'<button class="eadm" onclick="lftelaEpiAdm()">📋 Controle de EPIs'+(p.n?' · '+p.n+' para conferir':'')+'<span>›</span></button>':'')+'<div class="eig">';
+  var mais=!!(lfEpiR&&lfEpiR.add&&lfEpiR.linhas.length);
+  h=lftopo('Peguei EPI',mais?'➕ Mais um item ('+lfEpiR.linhas.length+' já escolhido'+(lfEpiR.linhas.length>1?'s':'')+')':'1 de 2 · O que você pegou?',mais?'lfepiVoltaPara()':'lftelaInicio()')+'<div class="body" id="telaEpi">'+
+    (adm&&!mais?'<button class="eadm" onclick="lftelaEpiAdm()">📋 Controle de EPIs'+(p.n?' · '+p.n+' para conferir':'')+'<span>›</span></button>':'')+'<div class="eig">';
   its.forEach(function(it){
     if(!it.grupo) return h+=tile(it);
     if(feitas[it.grupo]) return; feitas[it.grupo]=1;
@@ -2647,7 +2651,14 @@ function lfepiTocar(id){
   document.body.insertAdjacentHTML('beforeend', h);
 }
 function lfepiFechaSh(){ var s=document.getElementById('eSh'); if(s) s.remove(); }
-function lfepiEscolher(id,tam){ lfepiFechaSh(); var it=lfepiItem(id); lfEpiR.linhas=[{id:id, nome:it.nome, tam:tam, ca:it.ca, qtd:1}]; lftelaEpiPara(); }
+function lfepiPoe(l){ var r=lfEpiR;
+  if(r.add && r.linhas.length){ var j=-1; r.linhas.forEach(function(x,k){ if(x.id===l.id && x.tam===l.tam && x.id!=='NOVO') j=k; }); if(j>=0) r.linhas[j].qtd++; else r.linhas.push(l); }
+  else r.linhas=[l];
+  r.add=false; lftelaEpiPara(); }
+function lfepiEscolher(id,tam){ lfepiFechaSh(); var it=lfepiItem(id); lfepiPoe({id:id, nome:it.nome, tam:tam, ca:it.ca, qtd:1}); }
+function lfepiMais(){ lfEpiR.add=true; lfepiGrade(); }
+function lfepiVoltaPara(){ lfEpiR.add=false; lftelaEpiPara(); }
+function lfepiLQ(i,d){ var r=lfEpiR, l=r.linhas[i]; if(!l) return; l.qtd=Math.min(99,l.qtd+d); if(l.qtd<1) r.linhas.splice(i,1); if(!r.linhas.length) return lftelaEpi(); lftelaEpiPara(); }
 function lfepiNovo(){
   lfepiFechaSh(); var n=lfEpiR.novo||{nome:'',ca:'',tam:''}; lfEpiR.novo=n;
   var voz=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
@@ -2667,15 +2678,19 @@ function lfepiMic(campo, cb){
   try{ rec.start(); lfEpiRec=rec; if(bt) bt.innerHTML='🔴 Ouvindo… toque para parar'; }catch(e){}
 }
 function lfepiNovoOk(){ var n=lfEpiR.novo; if(String(n.nome).trim().length<3) return lferroEm('eNe','Escreva o nome do item.');
-  lfEpiR.linhas=[{id:'NOVO', nome:String(n.nome).trim(), tam:String(n.tam).trim(), ca:String(n.ca).trim(), qtd:1}]; lftelaEpiPara(); }
+  lfEpiR.novo=null; lfepiPoe({id:'NOVO', nome:String(n.nome).trim(), tam:String(n.tam).trim(), ca:String(n.ca).trim(), qtd:1}); }
 function lfepiNomes(){ var c=(lfDados&&lfDados.colaboradores)||[], u=(lfDados&&lfDados.usuarios)||[], l=c.slice();
   u.forEach(function(x){ if(lfsemAc(x)==='LELIS' && l.map(lfsemAc).indexOf('LELIS')<0) l.push(x); }); return l; }
 function lfepiTodos(){ var s={}, l=[]; ((lfDados&&lfDados.colaboradores)||[]).concat((lfDados&&lfDados.usuarios)||[]).forEach(function(x){ var k=lfsemAc(x); if(!s[k]){ s[k]=1; l.push(x); } }); return l; }
 function lftelaEpiPara(){
-  lfEpiRef=[]; var r=lfEpiR, l=r.linhas[0], it=lfepiItem(l.id), E=lfepiEstoque();
-  var h=lftopo('Peguei EPI','2 de 2 · '+(r.tp==='TERCEIRO'?'Terceiro / empreiteiro':'Para quem?'),'lfepiGrade()')+'<div class="body">'+
-    '<div class="esel"><span class="e">'+(it?lfepiIc(it):'🆕')+'</span><div>'+lfesc(l.nome+(l.tam?' · '+l.tam:''))+'<small>'+lfesc(it?[it.marca,it.ca?'CA '+it.ca:''].filter(String).join(' · '):'item novo'+(l.ca?' · CA '+l.ca:''))+
-    (it && r.orig==='ESTOQUE'?' · '+lfepiQtd(E,it.id,l.tam)+' no estoque':'')+'</small></div><button onclick="lfepiGrade()">trocar</button></div>';
+  lfEpiRef=[]; var r=lfEpiR, E=lfepiEstoque(), um=r.linhas.length===1;
+  var h=lftopo('Peguei EPI','2 de 2 · '+(r.tp==='TERCEIRO'?'Terceiro / empreiteiro':'Para quem?'),um?'lftelaEpi()':'lfepiMais()')+'<div class="body">'+
+    '<div class="lbl" style="margin-top:0">O que pegou'+(r.linhas.length>1?' · '+r.linhas.length+' itens':'')+'</div>'+
+    r.linhas.map(function(l,i){ var it=lfepiItem(l.id);
+      return '<div class="esel"><span class="e">'+(it?lfepiIc(it):'🆕')+'</span><div>'+lfesc(l.nome+(l.tam?' · '+l.tam:''))+'<small>'+lfesc(it?[it.ca?'CA '+it.ca:''].filter(String).join(' · '):'item novo'+(l.ca?' · CA '+l.ca:''))+
+      (it && r.orig==='ESTOQUE'?(it.ca?' · ':'')+lfepiQtd(E,it.id,l.tam)+' no estoque':'')+'</small></div>'+
+      (r.acerto?'':'<div class="eqm"><button aria-label="menos" onclick="lfepiLQ('+i+',-1)">'+(l.qtd>1?'−':'✕')+'</button><b>'+l.qtd+'</b><button aria-label="mais" onclick="lfepiLQ('+i+',1)">+</button></div>')+'</div>'; }).join('')+
+    (r.acerto?'':'<button class="emais" onclick="lfepiMais()">➕ Pegou mais alguma coisa?</button>');
   if(r.acerto) h+='<div class="enote" style="margin-top:8px">Lançando o que faltou na contagem: não mexe de novo no estoque.</div>';
   if(r.tp!=='TERCEIRO'){
     h+='<div class="lbl">Quem vai usar <span class="tag">CADASTRO</span></div><div class="chips">';
@@ -2690,7 +2705,7 @@ function lftelaEpiPara(){
       '<div class="enote">Ligado: fica em "Emprestados" até voltar. Desligado: foi dado de vez e fica no nome do empreiteiro.</div>'+
       '<button class="elink" onclick="lfEpiR.tp=\'LF\';lfEpiR.emp=\'\';lftelaEpiPara()">‹ Voltar para a equipe</button>';
   }
-  h+='<div class="lbl">Quantidade'+(r.tp!=='TERCEIRO'?' (para cada um)':'')+'</div><div class="step"><button onclick="lfepiQ(-1)">−</button><input id="eQ" inputmode="numeric" value="'+r.qtd+'" onchange="lfEpiR.qtd=Math.max(1,parseInt(this.value)||1)"><button onclick="lfepiQ(1)">+</button></div>';
+  if(r.tp!=='TERCEIRO' && r.para.length>1) h+='<div class="enote" style="margin-top:8px">Cada um dos '+r.para.length+' recebe a lista acima.</div>';
   if(!r.acerto) h+='<div class="lbl">De onde saiu</div><div class="eseg"><button class="'+(r.orig==='ESTOQUE'?'on':'')+'" onclick="lfEpiR.orig=\'ESTOQUE\';lftelaEpiPara()">📦 Do estoque</button><button class="'+(r.orig==='LOJA'?'on':'')+'" onclick="lfEpiR.orig=\'LOJA\';lftelaEpiPara()">🛒 Comprei na loja</button></div>';
   if(r.tp!=='TERCEIRO') h+='<div class="lbl">Por quê? <span style="text-transform:none;font-weight:600;color:var(--sec)">(opcional)</span></div><div class="eseg">'+
     ['PRIMEIRA','GASTOU','PERDEU','ESTRAGOU'].map(function(m){ return '<button class="'+(r.mot===m?'on':'')+'" onclick="lfEpiR.mot=(lfEpiR.mot===\''+m+'\'?\'\':\''+m+'\');lftelaEpiPara()">'+lfepiNm(m)+'</button>'; }).join('')+'</div>';
@@ -2722,13 +2737,13 @@ function lfepiEmpLista(f){
   document.getElementById('eEmpL').innerHTML=h;
 }
 function lfepiRegistrar(){
-  var r=lfEpiR, q=parseInt((document.getElementById('eQ')||{}).value)||r.qtd||1; r.qtd=Math.max(1,q);
+  var r=lfEpiR;
   var para=r.tp==='TERCEIRO'? [String(r.receb||'').trim().toUpperCase()||'(TERCEIRO)'] : r.para.slice();
   if(r.tp==='TERCEIRO' && !r.emp) return lferroEm('eEr','Escolha o empreiteiro.');
   if(!para.length) return lferroEm('eEr','Toque no nome de quem vai usar.');
   var tp=r.tp==='TERCEIRO'?'TERCEIRO':'LF';
   if(tp==='LF' && para.some(function(p){ return ((lfDados&&lfDados.colaboradores)||[]).map(lfsemAc).indexOf(lfsemAc(p))<0; })) tp=para.length===1?'OUTRO':'LF';
-  var req={cid:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), linhas:r.linhas.map(function(l){ return {id:l.id,nome:l.nome,tam:l.tam,ca:l.ca,qtd:r.qtd}; }),
+  var req={cid:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), linhas:r.linhas.map(function(l){ return {id:l.id,nome:l.nome,tam:l.tam,ca:l.ca,qtd:Math.max(1,l.qtd||1)}; }),
     para:para, tipoPessoa:tp, empreiteiro:r.emp, obra:r.obra, origem:r.acerto?'ACERTO':r.orig, motivo:r.mot, devolver:tp==='TERCEIRO'&&r.dev, acerto:r.acerto||''};
   var b=document.getElementById('eReg'); if(b){ b.disabled=true; b.textContent='Registrando…'; }
   var E0=lfepiEstoque();
@@ -2737,13 +2752,16 @@ function lfepiRegistrar(){
     lfepiFeito(req, E0);
   }, function(m){ if(b){ b.disabled=false; b.textContent='Registrar'; } lferroEm('eEr', m); });
 }
-function lfepiAcertar(i){ var c=lfEpiRef[i]; lftelaEpi(c.m.item, c.m.id, c.m.tam); if(lfEpiR) lfEpiR.qtd=c.falta; if(document.getElementById('eQ')) lftelaEpiPara(); }
+function lfepiAcertar(i){ var c=lfEpiRef[i]; lftelaEpi(c.m.item, c.m.id, c.m.tam); if(lfEpiR && lfEpiR.linhas.length){ lfEpiR.linhas[0].qtd=c.falta; lftelaEpiPara(); } }
 function lfepiFeito(req, E0){
-  var l=req.linhas[0], it=lfepiItem(l.id), E=lfepiEstoque(), an=lfepiAnalise(), al='';
-  if(req.tipoPessoa!=='TERCEIRO') req.para.forEach(function(p){ (an.alertas[p]||[]).forEach(function(a){ if(a.id===l.id) al+='<div class="ealert"><b>⚠️ '+lfesc(lfepiNm(p))+': '+a.n+'× '+lfesc(it.nome.toLowerCase())+' em 3 meses</b>'+(a.media?'O normal da equipe é 1 a cada '+lfepiTempo(a.media)+'. ':'')+'Só pra saber. A Patrícia também vai ver.</div>'; }); });
-  var est=(it && req.origem==='ESTOQUE')? '<br>Estoque de '+lfesc(it.nome.toLowerCase()+(l.tam?' '+l.tam:''))+': '+lfepiQtd(E0,it.id,l.tam)+' → '+lfepiQtd(E,it.id,l.tam) : (req.origem==='LOJA'?'<br>Comprado na loja (não mexe no estoque).':'');
-  lfrender(lftopo('Peguei EPI','Registrado','lftelaInicio()')+'<div class="body"><div class="eok">✅<b>Registrado!</b>'+lfesc((l.qtd>1?l.qtd+'× ':'')+l.nome+(l.tam?' '+l.tam:''))+' para '+lfesc(req.para.map(function(p){ return lfepiNm(p); }).join(', '))+(req.tipoPessoa==='TERCEIRO'?' ('+lfesc(req.empreiteiro)+')':'')+'.'+est+'</div>'+al+
-    '<button class="btn" style="margin-top:14px" onclick="lftelaEpi()">Pegar mais um item</button><button class="elink" onclick="lftelaInicio()">Voltar ao início</button></div>');
+  var E=lfepiEstoque(), an=lfepiAnalise(), al='', li='', est='';
+  req.linhas.forEach(function(l){ var it=lfepiItem(l.id);
+    li+='<div>• '+lfesc((l.qtd>1?l.qtd+'× ':'')+l.nome+(l.tam?' '+l.tam:''))+'</div>';
+    if(it && req.origem==='ESTOQUE') est+='<div>'+lfesc(it.nome+(l.tam?' '+l.tam:''))+': '+Math.max(0,lfepiQtd(E0,it.id,l.tam))+' → '+Math.max(0,lfepiQtd(E,it.id,l.tam))+'</div>';
+    if(req.tipoPessoa!=='TERCEIRO' && it) req.para.forEach(function(p){ (an.alertas[p]||[]).forEach(function(a){ if(a.id===l.id) al+='<div class="ealert"><b>⚠️ '+lfesc(lfepiNm(p))+': '+a.n+'× '+lfesc(it.nome.toLowerCase())+' em 3 meses</b>'+(a.media?'O normal da equipe é 1 a cada '+lfepiTempo(a.media)+'. ':'')+'Só pra saber. A Patrícia também vai ver.</div>'; }); }); });
+  if(est) est='<div style="margin-top:10px;font-size:13px;font-weight:600"><div style="font-weight:800;margin-bottom:2px">Estoque</div>'+est+'</div>'; else if(req.origem==='LOJA') est='<div style="margin-top:8px;font-size:13px">Comprado na loja (não mexe no estoque).</div>';
+  lfrender(lftopo('Peguei EPI','Registrado','lftelaInicio()')+'<div class="body"><div class="eok">✅<b>Registrado!</b><div>Para <b style="display:inline;font-size:inherit;margin:0">'+lfesc(req.para.map(function(p){ return lfepiNm(p); }).join(', '))+'</b>'+(req.tipoPessoa==='TERCEIRO'?' ('+lfesc(req.empreiteiro)+')':'')+':</div><div style="text-align:left;display:inline-block;margin-top:6px">'+li+'</div>'+est+'</div>'+al+
+    '<button class="btn" style="margin-top:14px" onclick="lftelaEpi()">Registrar para outra pessoa</button><button class="elink" onclick="lftelaInicio()">Voltar ao início</button></div>');
 }
 
 /* ----- Área de controle ----- */
