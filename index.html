@@ -648,7 +648,9 @@ function lftopo(titulo, sub, voltar){
   return '<div class="top">'+(voltar?'<button class="back" onclick="'+voltar+'" aria-label="Voltar">‹</button>':'')+
     '<img src="'+LOGO+'" alt="Lagoa Forte" onclick="lftelaInicio()" title="Tela inicial"><div><div class="t">'+lfesc(titulo)+'</div><div class="s">'+lfesc(sub||'')+'</div></div></div>';
 }
-function lfrender(html){ try{ document.body.classList.remove('lfnatal'); }catch(e){} try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){} document.getElementById('app').innerHTML = html; try{ window.scrollTo(0,0); var b=document.querySelector('.body'); if(b) b.scrollTop=0; }catch(e){} }
+function lfrender(html){ try{ document.body.classList.remove('lfnatal'); }catch(e){} try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){} var ant=lftelaChave(), y=window.pageYOffset||document.documentElement.scrollTop||0; document.getElementById('app').innerHTML = html; try{ var mesma=ant && ant===lftelaChave(); window.scrollTo(0, mesma?y:0); var b=document.querySelector('.body'); if(b && !mesma) b.scrollTop=0; }catch(e){} }
+/* Mesma tela redesenhada (ex.: saiu de um campo, marcou uma opção) fica onde estava; tela ou aba nova começa no topo */
+function lftelaChave(){ try{ var t=document.querySelector('#app .top .t'); if(!t) return ''; var k=t.textContent; var a=document.querySelectorAll('#app .tabs .on, #app .tabs4 .on'); for(var i=0;i<a.length;i++) k+='|'+a[i].textContent; return k; }catch(e){ return ''; } }
 function lfcarregando(msg){ lfrender('<div class="loading"><div class="spin"></div>'+lfesc(msg||'Carregando…')+'</div>'); }
 
 var LF_API = 'https://script.google.com/macros/s/AKfycbxMATz6AR2qW95DL-0nI3pUBQDQl78TixOtHASfH5PibAdiJF53B93w99jgc9Jd7Gl7/exec';
