@@ -3028,6 +3028,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3158,6 +3159,7 @@ function lfescLista(){
     (lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).forEach(function(a){
       h+='<div class="okbar" style="background:#fff6dc;border-color:#E0A800;color:#7a5600">✍ Acerto de '+lfescD(a.data)+' esperando sua assinatura<div style="font-weight:600;margin:4px 0">'+lfesc(a.resumo).replace(/\n/g,'<br>')+'</div><button class="btn" style="padding:10px;font-size:15px" onclick="lfescAssinarParc(\''+a.id+'\')">Ver e assinar</button></div>';
     });
+    h+='<button class="chip" style="width:100%;margin-bottom:10px" onclick="lfescForm()">+ Novo projeto</button>';
     h+='<div class="tabs"><button class="'+(lfEscAba!=='meus'?'on':'')+'" onclick="lftelaEsc(\'and\')">Meus projetos</button><button class="'+(lfEscAba==='meus'?'on':'')+'" onclick="lftelaEsc(\'meus\')">Meus acertos</button></div>';
     if(lfEscAba==='meus') h+=lfescMeusAcertos();
     else { var L=P.filter(function(p){ return p.sit!=='CONCLUÍDO'; }); h+=L.length?L.map(lfescCard).join(''):'<div class="sub">Nenhum projeto em andamento.</div>'; }
@@ -3357,20 +3359,21 @@ function lfescFormDia(i,v){ lfescFormLer(); lfEscF.dias=lfEscF.dias||{}; var n=l
 function lfescFormMarc(i){ lfescFormLer(); lfEscF.marc[i]=!lfEscF.marc[i]; lfescFormDesenhar(); }
 function lfescOp(sel,t,d,on){ return '<div class="esc-opt'+(sel?' on':'')+'" onclick="'+on+'"><i>'+(sel?'●':'')+'</i><div><b>'+t+'</b><div class="m">'+d+'</div></div></div>'; }
 function lfescFormDesenhar(){
-  var f=lfEscF, p=f.p, ehLF=p.para==='LF';
+  var f=lfEscF, p=f.p, ehLF=p.para==='LF', parc=!lfEsc.adm;
+  if(parc){ p.para='CLIENTE'; ehLF=false; if(['ARQ','ARQ+EST','ARQ+EST+CAIXA'].indexOf(p.obj)<0) p.obj='ARQ+EST'; var o0=LF_ESC_OBJ.filter(function(x){ return x.k===p.obj; })[0]; p.pLF=o0.p[0]; p.pM=o0.p[1]; p.pE=o0.p[2]; }
   var obras=(lfDados&&lfDados.obras||[]).filter(function(o){ return o && !/^(ADM|ADMINISTRA)/i.test(o); });
   var h=lftopo(f.novo?'Novo projeto':p.nome, f.novo?'Escritório de projetos':'Dados do projeto', f.novo?'lftelaEsc()':'lfescAbrir(\''+p.id+'\',\'et\')')+'<div class="body">'+
     '<div class="lbl">Nome do projeto</div><input id="esf_nome" value="'+lfesc(p.nome||'')+'" placeholder="Ex.: Residência Fulano">'+
-    '<div class="lbl">Para quem é o projeto?</div>'+
-    lfescOp(!ehLF,'Cliente externo','divisão normal',"lfescFormSet('para','CLIENTE')")+lfescOp(ehLF,'Obra da LF','Matheus passa o preço, sem 30%',"lfescFormSet('para','LF')");
+    (parc?'':'<div class="lbl">Para quem é o projeto?</div>'+
+    lfescOp(!ehLF,'Cliente externo','divisão normal',"lfescFormSet('para','CLIENTE')")+lfescOp(ehLF,'Obra da LF','Matheus passa o preço, sem 30%',"lfescFormSet('para','LF')"));
   if(ehLF){
     h+='<div class="lbl">Qual obra?</div><select id="esf_obra" class="esc-sel"><option value="">— Sem obra ainda (fica em PROJETOS LF) —</option>'+
       obras.map(function(o){ return '<option'+(o===p.obra?' selected':'')+'>'+lfesc(o)+'</option>'; }).join('')+'</select>';
   } else h+='<div class="lbl">Cliente</div><input id="esf_cliente" value="'+lfesc(p.cliente||'')+'">';
   h+='<div class="lbl">'+(ehLF?'Serviço':'Objeto')+'</div>';
-  LF_ESC_OBJ.forEach(function(o){ if(ehLF && o.k!=='ARQ' && o.k!=='OUTRO') return; h+=lfescOp(p.obj===o.k, o.n, ehLF?(o.k==='ARQ'?'Matheus':'escolhe a divisão'):o.d, "lfescFormSet('obj','"+o.k+"')"); });
-  h+='<div class="lbl">Divisão (%) <span class="tag">pode mudar</span></div><div class="esc-3">'+
-    '<label>LF<input id="esf_pLF" inputmode="decimal" value="'+lfescN(p.pLF)+'"></label><label>Matheus<input id="esf_pM" inputmode="decimal" value="'+lfescN(p.pM)+'"></label><label>Eng. LF<input id="esf_pE" inputmode="decimal" value="'+lfescN(p.pE)+'"></label></div>'+
+  LF_ESC_OBJ.forEach(function(o){ if(ehLF && o.k!=='ARQ' && o.k!=='OUTRO') return; if(parc && ['ARQ','ARQ+EST','ARQ+EST+CAIXA'].indexOf(o.k)<0) return; h+=lfescOp(p.obj===o.k, o.n, ehLF?(o.k==='ARQ'?'Matheus':'escolhe a divisão'):o.d, "lfescFormSet('obj','"+o.k+"')"); });
+  h+=(parc?'<div class="lbl">Divisão</div><div class="sub">LF '+lfescN(p.pLF)+'% · Matheus '+lfescN(p.pM)+'% · Eng. LF '+lfescN(p.pE)+'% <span class="tag">padrão</span></div>':'<div class="lbl">Divisão (%) <span class="tag">pode mudar</span></div><div class="esc-3">'+
+    '<label>LF<input id="esf_pLF" inputmode="decimal" value="'+lfescN(p.pLF)+'"></label><label>Matheus<input id="esf_pM" inputmode="decimal" value="'+lfescN(p.pM)+'"></label><label>Eng. LF<input id="esf_pE" inputmode="decimal" value="'+lfescN(p.pE)+'"></label></div>')+
     '<div class="lbl">'+(ehLF?'Preço do Matheus':'Valor do projeto')+' (R$)</div><input id="esf_valor" inputmode="decimal" value="'+(p.valor===''||p.valor==null?'':lfescN(p.valor))+'" placeholder="0,00">'+
     '<div class="two"><div style="flex:1"><div class="lbl">Fechado em</div><input type="date" id="esf_fech" value="'+lfesc(p.fech||'')+'"></div>'+
     '<div style="flex:1"><div class="lbl">Prazo (dias)</div><input id="esf_prazo" inputmode="numeric" value="'+(lfescN(p.prazo)||30)+'" '+(f.novo?'onchange="lfescFormSet(\'prazo\',this.value)"':'')+'></div></div>';
@@ -3388,7 +3391,7 @@ function lfescFormDesenhar(){
     h+='<div class="lbl">Situação</div><div class="chips">'+['ANDAMENTO','A RECEBER','CONCLUÍDO','BAIXADO','ARQUIVADO'].map(function(s){ return '<button class="chip'+(p.sit===s?' on':'')+'" style="'+(p.sit===s?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescFormSet(\'sit\',\''+s+'\')">'+lfnomeBonito(s)+'</button>'; }).join('')+'</div>';
     h+='<div class="note" style="text-align:left">'+(p.sit==='BAIXADO'?'<b>Baixado</b>: o projeto sai do "A receber" e o que faltava não entra mais na conta. Escreva o motivo na Observação (ex.: cliente desistiu). Não esqueça de dar baixa no Obra Prima também.':'Para dar baixa sem receber o resto (cliente desistiu, coisa antiga), toque em <b>Baixado</b> e escreva o motivo na Observação.')+'</div>';
   }
-  h+='<div class="lbl">Nº do lançamento no Obra Prima <span class="tag">vazio = falta lançar</span></div><input id="esf_op" value="'+lfesc(p.op||'')+'" placeholder="ex.: 017083">'+
+  h+=(parc?'':'<div class="lbl">Nº do lançamento no Obra Prima <span class="tag">vazio = falta lançar</span></div><input id="esf_op" value="'+lfesc(p.op||'')+'" placeholder="ex.: 017083">')+
     '<div class="lbl">Observação</div><textarea id="esf_obs">'+lfesc(p.obs||'')+'</textarea><div id="esfErr"></div>'+
     (f.novo?'':'<button class="okver" style="color:var(--err);margin-top:14px" onclick="lfescExcluirProj(\''+p.id+'\')">Excluir projeto (fica guardado na planilha)</button>')+
     '</div><div class="btnbar"><button class="btn" onclick="lfescFormSalvar()">'+(f.novo?'Criar projeto e cronograma':'Salvar')+'</button></div>';
