@@ -3029,6 +3029,8 @@ function lfepiDoLink(){
 
 
 
+
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3162,7 +3164,7 @@ function lfescLista(){
     h+='<button class="chip" style="width:100%;margin-bottom:10px" onclick="lfescForm()">+ Novo projeto</button>';
     h+='<div class="tabs"><button class="'+(lfEscAba!=='meus'?'on':'')+'" onclick="lftelaEsc(\'and\')">Meus projetos</button><button class="'+(lfEscAba==='meus'?'on':'')+'" onclick="lftelaEsc(\'meus\')">Meus acertos</button></div>';
     if(lfEscAba==='meus') h+=lfescMeusAcertos();
-    else { var L=P.filter(function(p){ return p.sit!=='CONCLUÍDO'; }); h+=L.length?L.map(lfescCard).join(''):'<div class="sub">Nenhum projeto em andamento.</div>'; }
+    else { var L=P.filter(function(p){ return p.sit!=='CONCLUÍDO' && p.sit!=='BAIXADO' && p.sit!=='ARQUIVADO'; }); /* 15/12: baixado some do PIN do Matheus */ h+=L.length?L.map(lfescCard).join(''):'<div class="sub">Nenhum projeto em andamento.</div>'; }
     h+='<button class="okver" style="margin-top:10px" onclick="lfatualizarApp()">↻ Atualizar o app</button><div class="foot"><a href="#" onclick="lftrocarUsuario();return false" style="color:var(--sec)">Não é '+lfesc(lfnomeBonito(lfusuario))+'? Trocar</a></div></div>';
     lfrender(h); return;
   }
