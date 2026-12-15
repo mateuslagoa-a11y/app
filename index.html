@@ -3031,6 +3031,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3324,7 +3325,7 @@ function lfescCaderno(p){
   });
   var falta=lfescFalta(p);
   h+='<div class="esc-wave"></div><div>Recebido '+lfescM(lfescRecebido(p))+' · '+(falta>0?'falta <b>'+lfescM(falta)+'</b>':'<b style="color:#1d6b45">quitado</b>')+'</div></div>';
-  if(!adm) return h;
+  if(!adm) return h+(p.sit!=='BAIXADO'&&p.sit!=='ARQUIVADO'?'<button class="btn" style="margin-top:10px" onclick="lfescRec(\''+p.id+'\')">+ Cliente pagou na minha conta</button><div class="note">Lance aqui o que o cliente depositar na sua conta. O acerto é feito pelo Mateus.</div>':'');
   h+=''+
     '<button class="btn" style="margin-top:10px" onclick="lfescRec(\''+p.id+'\')">+ Recebimento do cliente</button>'+
     '<div class="note">Toque num acerto para corrigir (conta, valor, nota, lançado no OP…). O acerto com o Matheus é feito pelo Mateus, em 🤝 Acerto, na lista de projetos.</div>';
@@ -3481,6 +3482,19 @@ function lfescRecLer(){ var r=lfEscRc; ['data','valor','nf','liq','pLF','pM','pE
 function lfescRecSet(k,v){ lfescRecLer(); lfEscRc[k]=v; lfescRecDesenhar(); }
 function lfescRecDesenhar(){
   var r=lfEscRc, p=lfescProj(r.pid)||{}, ehServ=p.para==='LF';
+  if(!lfEsc.adm){ /* 15/12: tela do Matheus — só o que caiu na conta dele, divisão do projeto */
+    r.conta='MATHEUS'; r.pLF=p.pLF; r.pM=p.pM; r.pE=p.pE;
+    lfrender(lftopo('Cliente pagou na minha conta', p.nome||'', 'lfescAbrir(\''+r.pid+'\',\'ac\')')+'<div class="body">'+
+      '<div class="two"><div style="flex:1"><div class="lbl">Data</div><input type="date" id="esr_data" value="'+lfesc(r.data||'')+'"></div><div style="flex:1"><div class="lbl">Valor (R$)</div><input id="esr_valor" inputmode="decimal" value="'+lfesc(r.valor===''?'':String(r.valor))+'" oninput="lfescRecPrev()"></div></div>'+
+      '<div class="lbl">Caiu na conta de</div><div class="sub"><b>Matheus</b></div>'+
+      '<div class="two"><div style="flex:1"><div class="lbl">Nota fiscal</div><input id="esr_nf" value="'+lfesc(r.nf||'')+'" placeholder="nº (se tiver)"></div><div style="flex:1"><div class="lbl">Líquido (se teve nota)</div><input id="esr_liq" inputmode="decimal" value="'+lfesc(r.liq===''?'':String(r.liq))+'" placeholder="= valor" oninput="lfescRecPrev()"></div></div>'+
+      '<div class="lbl">Divisão do projeto</div><div class="sub">LF '+lfescN(r.pLF)+'% · Matheus '+lfescN(r.pM)+'% · Eng. LF '+lfescN(r.pE)+'%</div>'+
+      '<div class="esc-hd" id="esrPrev" style="margin-top:8px"></div>'+
+      '<div class="lbl">Observação</div><textarea id="esr_obs" placeholder="Ex.: PIX do cliente, 2ª parcela">'+lfesc(r.obs||'')+'</textarea><div id="esrErr"></div>'+
+      '<div class="note">Depois o Mateus faz o acerto: o que está com você desconta da sua parte.</div>'+
+      '</div><div class="btnbar"><button class="btn" onclick="lfescRecSalvar()">Salvar</button></div>');
+    lfescRecPrev(); return;
+  }
   var base=lfescNum(r.liq)||lfescNum(r.valor)||0, pt={LF:base*(lfescNum(r.pLF)||0)/100, MATHEUS:base*(lfescNum(r.pM)||0)/100, ENG:base*(lfescNum(r.pE)||0)/100};
   var ac=r.ac?((lfEsc.A||[]).filter(function(a){ return a.id===r.ac; })[0]):null;
   var h=lftopo(r.id?'Recebimento '+lfescD5(r.data):(ehServ?'Serviço a pagar ao Matheus':'Novo recebimento'), p.nome||'', 'lfescAbrir(\''+r.pid+'\',\'ac\')')+'<div class="body">'+
