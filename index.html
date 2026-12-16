@@ -3058,6 +3058,10 @@ function lfepiDoLink(){
 
 
 
+
+
+
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3266,8 +3270,8 @@ function lfescEtapasHtml(p){
     h+='<div class="esc-et '+cls+'" onclick="lfescEtapa(\''+e.id+'\')"><span class="c">'+num+'</span><div style="flex:1"><div class="t">'+lfesc(e.nome)+(o.cli||o.pul?'':' <span class="esc-dpill">'+(lfescN(e.dias)?lfescN(e.dias)+(lfescN(e.dias)===1?' dia':' dias'):'sem prazo')+' ✏️</span>')+'</div>'+
       '<div class="m">'+lfescNome(e.resp)+' · '+(o.pul?'pulada':lfesc(o.txt||''))+'</div>'+
       (e.obs?'<div class="m">📝 '+lfesc(e.obs)+'</div>':'')+(e.arq?'<div class="m">📎 '+String(e.arq).split('\n').length+' arquivo(s)</div>':'')+
-      (o.st==='cli'?'<span class="esc-bresp" onclick="event.stopPropagation();lfescEntregue(\''+e.id+'\')">Cliente respondeu hoje</span>':'')+
-      ((o.st==='and'||o.st==='vence'||o.st==='atr')?'<span class="esc-bresp" onclick="event.stopPropagation();lfescEntregue(\''+e.id+'\')">✓ Entregue hoje</span>':'')+
+      (o.st==='cli'?'<span class="esc-bresp" onclick="event.stopPropagation();lfescEntregue(\''+e.id+'\')">Cliente respondeu</span>':'')+
+      ((o.st==='and'||o.st==='vence'||o.st==='atr')?'<span class="esc-bresp" onclick="event.stopPropagation();lfescEntregue(\''+e.id+'\')">✓ Entregue</span>':'')+
       (/entrega/i.test(e.nome)&&!o.pul?'<span class="esc-bresp" style="background:#0E7C89" onclick="event.stopPropagation();lfEscEnt=null;lfescRelEntrega(\''+p.id+'\')">🖨 Termo de entrega</span>':'')+
       '</div></div>';
     var prox=c.lista[i+1]; var ordNova = prox ? (lfescN(e.ord)+lfescN(prox.e.ord))/2 : lfescN(e.ord)+10;
@@ -3303,9 +3307,10 @@ function lfescDiasSalvar(pid){
   if(!lista.length){ lfescAbrir(pid,'et'); return; }
   lfescAcao({tipo:'etapas', lista:lista}, 'Gravando os dias…', function(){ lfescAbrir(pid,'et'); });
 }
+// 16/12 Mateus: entrega pode ter sido em outro dia (passado). O botão abre a etapa já com hoje, para trocar a data se precisar.
 function lfescEntregue(eid){
   var e=(lfEsc.E||[]).filter(function(x){ return x.id===eid; })[0]; if(!e) return;
-  lfescAcao({tipo:'etapa', e:{id:eid, pid:e.pid, ent:lfhojeISO()}}, 'Marcando…', function(){ lfescAbrir(e.pid,'et'); });
+  lfEscE=JSON.parse(JSON.stringify(e)); if(!lfEscE.ent) lfEscE.ent=lfhojeISO(); lfEscE._marcar=1; lfescEtapaDesenhar();
 }
 function lfescMontar(pid){
   var p=lfescProj(pid); var et=lfescEtapasPadrao(p.obj, lfescN(p.prazo)||30, null).filter(function(x){ return x.on; });
@@ -3449,7 +3454,14 @@ function lfescEtapa(eid, pid, ord){
   var e = eid ? JSON.parse(JSON.stringify((lfEsc.E||[]).filter(function(x){ return x.id===eid; })[0]||{})) : {pid:pid, ord:ord, nome:'', dias:3, resp:'MATHEUS', ent:'', obs:'', pul:''};
   lfEscE=e; lfescEtapaDesenhar();
 }
-function lfescEtapaLer(){ var e=lfEscE; ['nome','dias','ent','obs'].forEach(function(k){ var el=document.getElementById('ese_'+k); if(el) e[k]=el.value; }); }
+// 16/12 Mateus: o campo de data do navegador salvava vazio quando a data era digitada pela metade. Agora é texto dd/mm/aaaa (ou dd/mm = ano atual).
+function lfescDataTxt(t){ t=String(t||'').trim(); if(!t) return ''; var m=/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?$/.exec(t)||/^(\d{2})(\d{2})(\d{4})?$/.exec(t.replace(/\s/g,''));
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; if(!m) return null;
+  var d=+m[1], mo=+m[2], y=m[3]?+m[3]:+lfhojeISO().slice(0,4); if(y<100) y+=2000;
+  var dt=new Date(y,mo-1,d); if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return null;
+  return y+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2); }
+function lfescEtapaLer(){ var e=lfEscE; ['nome','dias','obs'].forEach(function(k){ var el=document.getElementById('ese_'+k); if(el) e[k]=el.value; });
+  var en=document.getElementById('ese_ent'); if(en){ var v=lfescDataTxt(en.value); e.entErr=(v===null)?en.value:''; e.ent=(v===null)?(e.ent||''):v; } }
 function lfescEtapaSet(k,v){ lfescEtapaLer(); lfEscE[k]=v; lfescEtapaDesenhar(); }
 function lfescEtapaDesenhar(){
   var e=lfEscE, cli=e.resp==='CLIENTE', p=lfescProj(e.pid)||{};
@@ -3458,7 +3470,7 @@ function lfescEtapaDesenhar(){
     '<div class="lbl">Etapa</div><input id="ese_nome" value="'+lfesc(e.nome)+'" placeholder="Ex.: 3º estudo">'+
     '<div class="lbl">Quem faz</div><div class="chips">'+LF_ESC_RESP.map(function(r){ return '<button class="chip" style="'+(e.resp===r?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescEtapaSet(\'resp\',\''+r+'\')">'+lfescNome(r)+'</button>'; }).join('')+'</div>'+
     (cli?'<div class="sub" style="margin-top:8px">Etapa do cliente: o relógio para e não conta como atraso.</div>':'<div class="lbl">Dias para fazer <span class="tag">0 = sem prazo</span></div><input id="ese_dias" inputmode="numeric" value="'+lfescN(e.dias)+'">')+
-    '<div class="lbl">'+(cli?'Cliente respondeu em':'Entregue em')+' <span class="tag">vazio = ainda não</span></div><div class="two"><input type="date" id="ese_ent" value="'+lfesc(e.ent||'')+'" style="flex:1"><button class="chip" onclick="document.getElementById(\'ese_ent\').value=lfhojeISO()">Hoje</button></div>'+
+    '<div class="lbl">'+(cli?'Cliente respondeu em':'Entregue em')+' <span class="tag">vazio = ainda não</span></div>'+(e._marcar?'<div class="sub" style="margin:-2px 0 6px;color:#0E7C89"><b>Foi em outro dia?</b> Troque a data aqui embaixo (pode ser no passado) e toque em Salvar.</div>':'')+'<div class="two"><input type="date" id="ese_ent" value="'+lfesc(e.ent||'')+'" max="'+lfhojeISO()+'" style="flex:1"><button class="chip" onclick="document.getElementById(\'ese_ent\').value=lfhojeISO()">Hoje</button><button class="chip" onclick="document.getElementById(\'ese_ent\').value=lfescAddDias(lfhojeISO(),-1)">Ontem</button></div>'+
     '<div class="lbl">Observação</div><textarea id="ese_obs" placeholder="Ex.: enviado PDF ao cliente">'+lfesc(e.obs||'')+'</textarea>'+
     (e.id?'<div class="lbl">Arquivos</div>'+(arqs||'<div class="sub">Nenhum.</div>')+'<label class="chip" style="display:inline-block;margin-top:6px">📎 Anexar arquivo ou foto<input type="file" style="display:none" onchange="lfescAnexar(this)"></label><div id="eseUp"></div>':'')+
     '<div class="lbl">Pular esta etapa?</div><div class="chips"><button class="chip" style="'+(e.pul!=='SIM'?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescEtapaSet(\'pul\',\'\')">Não</button><button class="chip" style="'+(e.pul==='SIM'?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescEtapaSet(\'pul\',\'SIM\')">Sim, não se aplica</button></div>'+
@@ -3471,9 +3483,12 @@ function lfescEtapaSalvar(){
   lfescEtapaLer(); var e=lfEscE;
   if(!String(e.nome||'').trim()){ document.getElementById('eseErr').innerHTML='<div class="err">Escreva o nome da etapa.</div>'; return; }
   var p=lfescProj(e.pid)||{}, errEt=function(m){ var b=document.getElementById('eseErr'); b.innerHTML='<div class="err">'+m+'</div>'; b.scrollIntoView({block:'center'}); };
-  if(e.ent && p.fech && e.ent<p.fech) return errEt('A data '+lfescD(e.ent)+' é antes do fechamento do projeto ('+lfescD(p.fech)+'). Confira a data, ou corrija o "Fechado em" na aba Dados do projeto.');
+  if(e.entErr) return errEt('Não entendi a data "'+lfesc(e.entErr)+'". Escreva assim: 04/11/2026 (ou 04/11).');
+  if(e.ent && e.ent>lfhojeISO()) return errEt('A data '+lfescD(e.ent)+' ainda não chegou. Para entrega já feita, use a data em que foi entregue.');
+  // 16/12 Mateus: data antes do fechamento ou da etapa anterior NÃO trava mais (ex. briefing feito antes de fechar); só pergunta.
+  if(e.ent && p.fech && e.ent<p.fech && !confirm('A data '+lfescD(e.ent)+' é antes do fechamento do projeto ('+lfescD(p.fech)+'). Gravar assim mesmo?')) return;
   if(e.ent){ var antes=lfescEts(e.pid).filter(function(x){ return x.id!==e.id && x.pul!=='SIM' && x.ent && lfescN(x.ord)<lfescN(e.ord) && x.ent>e.ent; })[0];
-    if(antes) return errEt('A data '+lfescD(e.ent)+' é antes da etapa anterior ('+lfesc(antes.nome)+', '+lfescD(antes.ent)+'). Confira as datas.'); }
+    if(antes && !confirm('A data '+lfescD(e.ent)+' é antes da etapa anterior ('+antes.nome+', '+lfescD(antes.ent)+'). Gravar assim mesmo?')) return; }
   var o={id:e.id||'', pid:e.pid, ord:e.ord, nome:e.nome, dias:e.resp==='CLIENTE'?0:(lfescNum(e.dias)||0), resp:e.resp, ent:e.ent||'', obs:e.obs||'', pul:e.pul||''};
   lfescAcao({tipo:'etapa', e:o}, 'Gravando…', function(){ lfescAbrir(e.pid,'et'); });
 }
