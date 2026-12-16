@@ -3062,6 +3062,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3460,8 +3461,12 @@ function lfescDataTxt(t){ t=String(t||'').trim(); if(!t) return ''; var m=/^(\d{
   var d=+m[1], mo=+m[2], y=m[3]?+m[3]:+lfhojeISO().slice(0,4); if(y<100) y+=2000;
   var dt=new Date(y,mo-1,d); if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return null;
   return y+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2); }
+// 16/12: guarda a data assim que o calendário muda (não depende de ler o campo na hora de salvar) e mostra o que vai gravar.
+function lfescEntMudou(v,poe){ if(!lfEscE) return; v=String(v||''); if(poe){ var el=document.getElementById('ese_ent'); if(el) el.value=v; }
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) lfEscE.ent=v; else if(!v) lfEscE.ent='';
+  var b=document.getElementById('eseVai'); if(b) b.textContent=lfEscE.ent?'Vai gravar: '+lfescD(lfEscE.ent):'Sem data (ainda não entregue)'; }
 function lfescEtapaLer(){ var e=lfEscE; ['nome','dias','obs'].forEach(function(k){ var el=document.getElementById('ese_'+k); if(el) e[k]=el.value; });
-  var en=document.getElementById('ese_ent'); if(en){ var v=lfescDataTxt(en.value); e.entErr=(v===null)?en.value:''; e.ent=(v===null)?(e.ent||''):v; } }
+  var en=document.getElementById('ese_ent'); if(en && en.value){ var v=lfescDataTxt(en.value); e.entErr=(v===null)?en.value:''; if(v) e.ent=v; } else if(en && !e.entLimpo){ e.entErr=''; } }
 function lfescEtapaSet(k,v){ lfescEtapaLer(); lfEscE[k]=v; lfescEtapaDesenhar(); }
 function lfescEtapaDesenhar(){
   var e=lfEscE, cli=e.resp==='CLIENTE', p=lfescProj(e.pid)||{};
@@ -3470,7 +3475,8 @@ function lfescEtapaDesenhar(){
     '<div class="lbl">Etapa</div><input id="ese_nome" value="'+lfesc(e.nome)+'" placeholder="Ex.: 3º estudo">'+
     '<div class="lbl">Quem faz</div><div class="chips">'+LF_ESC_RESP.map(function(r){ return '<button class="chip" style="'+(e.resp===r?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescEtapaSet(\'resp\',\''+r+'\')">'+lfescNome(r)+'</button>'; }).join('')+'</div>'+
     (cli?'<div class="sub" style="margin-top:8px">Etapa do cliente: o relógio para e não conta como atraso.</div>':'<div class="lbl">Dias para fazer <span class="tag">0 = sem prazo</span></div><input id="ese_dias" inputmode="numeric" value="'+lfescN(e.dias)+'">')+
-    '<div class="lbl">'+(cli?'Cliente respondeu em':'Entregue em')+' <span class="tag">vazio = ainda não</span></div>'+(e._marcar?'<div class="sub" style="margin:-2px 0 6px;color:#0E7C89"><b>Foi em outro dia?</b> Troque a data aqui embaixo (pode ser no passado) e toque em Salvar.</div>':'')+'<div class="two"><input type="date" id="ese_ent" value="'+lfesc(e.ent||'')+'" max="'+lfhojeISO()+'" style="flex:1"><button class="chip" onclick="document.getElementById(\'ese_ent\').value=lfhojeISO()">Hoje</button><button class="chip" onclick="document.getElementById(\'ese_ent\').value=lfescAddDias(lfhojeISO(),-1)">Ontem</button></div>'+
+    '<div class="lbl">'+(cli?'Cliente respondeu em':'Entregue em')+' <span class="tag">vazio = ainda não</span></div>'+(e._marcar?'<div class="sub" style="margin:-2px 0 6px;color:#0E7C89"><b>Foi em outro dia?</b> Troque a data aqui embaixo (pode ser no passado) e toque em Salvar.</div>':'')+'<div class="two"><input type="date" id="ese_ent" value="'+lfesc(e.ent||'')+'" oninput="lfescEntMudou(this.value)" onchange="lfescEntMudou(this.value)" style="flex:1"><button class="chip" onclick="lfescEntMudou(lfhojeISO(),1)">Hoje</button><button class="chip" onclick="lfescEntMudou(lfescAddDias(lfhojeISO(),-1),1)">Ontem</button></div>'+
+    '<div id="eseVai" class="sub" style="margin-top:6px;font-weight:600;color:#0E7C89">'+(e.ent?'Vai gravar: '+lfescD(e.ent):'Sem data (ainda não entregue)')+'</div>'+
     '<div class="lbl">Observação</div><textarea id="ese_obs" placeholder="Ex.: enviado PDF ao cliente">'+lfesc(e.obs||'')+'</textarea>'+
     (e.id?'<div class="lbl">Arquivos</div>'+(arqs||'<div class="sub">Nenhum.</div>')+'<label class="chip" style="display:inline-block;margin-top:6px">📎 Anexar arquivo ou foto<input type="file" style="display:none" onchange="lfescAnexar(this)"></label><div id="eseUp"></div>':'')+
     '<div class="lbl">Pular esta etapa?</div><div class="chips"><button class="chip" style="'+(e.pul!=='SIM'?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescEtapaSet(\'pul\',\'\')">Não</button><button class="chip" style="'+(e.pul==='SIM'?'background:var(--tq);color:#fff;border-color:var(--tq)':'')+'" onclick="lfescEtapaSet(\'pul\',\'SIM\')">Sim, não se aplica</button></div>'+
