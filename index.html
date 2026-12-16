@@ -3053,6 +3053,8 @@ function lfepiDoLink(){
 
 
 
+
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3750,7 +3752,7 @@ function lfescRelEntrega(pid){
 }
 
 /* ---------- caixa de projetos (16/12, só o Mateus): todas as receitas − todas as despesas da obra PROJETOS LF no Obra Prima;
-   fecha o mês, divide entre Mateus e Lelis (sugere 40% cada, editável); o que sobra fica no caixa. Linha que chega depois do fechamento cai no próximo. ---------- */
+   fecha o caixa em qualquer dia (Mateus 16/12: não amarrar ao mês), divide entre Mateus e Lelis (sugere 40% cada, editável); o que sobra fica no caixa. Linha que chega depois do fechamento cai no próximo. ---------- */
 var lfEscFx=null;
 function lfescCx(){ return (lfEsc&&lfEsc.C)||[]; }
 function lfescFs(){ return ((lfEsc&&lfEsc.F)||[]).slice().sort(function(a,b){ return a.data<b.data?-1:a.data>b.data?1:(a.cEm<b.cEm?-1:1); }); }
@@ -3776,8 +3778,8 @@ function lfescCaixa(){
   h+='<div class="esc-res"><div>Entrou<b style="color:#1d6b45">'+lfescM(c.e).replace(/,\d\d$/,'')+'</b></div><div class="r">Saiu<b>'+lfescM(c.s).replace(/,\d\d$/,'')+'</b></div><div>Resultado<b>'+lfescM(c.r).replace(/,\d\d$/,'')+'</b></div></div>'+
     '<div class="sub" style="margin:-2px 0 6px">Obra PROJETOS LF no Obra Prima'+(lido?' · lido em '+lfescD(lido)+(lido.length>10?' '+lido.slice(11,16):''):'')+'. Toque numa linha para tirar ou pôr no fechamento.</div>';
   h+=lfescCxLista(ab, true);
-  h+='<button class="btn" style="margin-top:12px" onclick="lfescFechar()">Fechar o mês</button>';
-  h+='<div class="lbl" style="margin-top:18px">Mês a mês</div><div class="esc-sum"><div class="'+(lfescCxSobra()<0?'y':'g')+'">Sobra no caixa desde '+(F[0]?lfesc(F[0].mes):'o início')+'<b>'+lfescM(lfescCxSobra())+'</b></div></div>';
+  h+='<button class="btn" style="margin-top:12px" onclick="lfescFechar()">Fechar o caixa</button><div class="sub" style="margin-top:4px">Pode fechar em qualquer dia. O que entrar ou sair depois fica para o próximo fechamento.</div>';
+  h+='<div class="lbl" style="margin-top:18px">Fechamentos</div><div class="esc-sum"><div class="'+(lfescCxSobra()<0?'y':'g')+'">Sobra no caixa desde '+(F[0]?lfesc(F[0].mes):'o início')+'<b>'+lfescM(lfescCxSobra())+'</b></div></div>';
   F.slice().reverse().forEach(function(f){
     h+='<button class="esc-mes" onclick="lfescFechVer(\''+f.id+'\')"><div class="h"><span>'+lfesc(f.mes)+'</span><span>fechado '+lfescD5(f.data)+(f.pgMat==='SIM'&&f.pgLel==='SIM'?' ✓':' · falta PG')+'</span></div>'+
       '<div class="g3"><div>Entrou<b>'+lfescM(f.ent).replace('R$ ','')+'</b></div><div>Saiu<b>'+lfescM(f.sai).replace('R$ ','')+'</b></div><div>Resultado<b>'+lfescM(f.res).replace('R$ ','')+'</b></div>'+
@@ -3787,6 +3789,7 @@ function lfescCaixa(){
   lfrender(h+'</div>');
 }
 function lfescCxFora(id, fora){ lfescAcao({tipo:'caixaFora', id:id, fora:fora}, fora?'Tirando do fechamento…':'Voltando para o fechamento…', function(){ lfescCaixa(); }); }
+function lfescPerSug(){ var F=lfescFs(), u=F[F.length-1], ini=u?lfescAddDias(String(u.data).slice(0,10),1):''; var ab=lfescCx().filter(function(x){ return !x.fech; }).map(function(x){ return x.data; }).sort(); if(!ini&&ab.length) ini=ab[0]; return (ini?lfescD5(ini)+' a ':'até ')+lfescD(lfhojeISO()); }
 function lfescMesSug(){ var F=lfescFs(), u=F[F.length-1], m0=u&&/^([^\/]+)\/(\d{4})$/.exec(String(u.mes).trim());
   if(m0){ var i=MESES.indexOf(m0[1].toLowerCase()); if(i>=0){ var y=+m0[2]; i++; if(i>11){ i=0; y++; } return MESES[i].charAt(0).toUpperCase()+MESES[i].slice(1)+'/'+y; } }
   var d=new Date(); if(d.getDate()<=20) d=new Date(d.getFullYear(), d.getMonth()-1, 1); var m=MESES[d.getMonth()]; return m.charAt(0).toUpperCase()+m.slice(1)+'/'+d.getFullYear(); }
@@ -3794,7 +3797,7 @@ function lfescFechar(){
   var ab=lfescCx().filter(function(x){ return !x.fech; }), c=lfescCxConta(ab);
   if(!ab.length){ alert('Não tem nada em aberto para fechar.'); return; }
   var div=Math.max(0, lfescR(c.r*0.4));
-  lfEscFx={mes:lfescMesSug(), data:lfhojeISO(), pMat:div, pLel:div, pgMat:false, pgLel:false, obs:''};
+  lfEscFx={mes:lfescPerSug(), data:lfhojeISO(), pMat:div, pLel:div, pgMat:false, pgLel:false, obs:''};
   lfescFecharDesenhar();
 }
 function lfescFecharLer(){ var f=lfEscFx; ['mes','data','obs'].forEach(function(k){ var el=document.getElementById('esf_'+k); if(el) f[k]=el.value; }); ['pMat','pLel'].forEach(function(k){ var el=document.getElementById('esf_'+k); if(el){ var n=lfescNum(el.value); f[k]=n===''?0:n; } }); }
@@ -3803,20 +3806,20 @@ function lfescFecharDesenhar(){
   var f=lfEscFx, c=lfescCxConta(lfescCx().filter(function(x){ return !x.fech; })), s=lfescR(c.r-lfescN(f.pMat)-lfescN(f.pLel));
   var bx=function(v){ return String(lfescR(v).toFixed(2)).replace('.',','); };
   lfrender(lftopo('Fechar o caixa','caixa de projetos','lfescCaixa()')+'<div class="body">'+
-    '<div class="lbl">Mês</div><input class="inp" id="esf_mes" value="'+lfesc(f.mes)+'">'+
+    '<div class="lbl">Período</div><input class="inp" id="esf_mes" value="'+lfesc(f.mes)+'">'+
     '<div class="esc-fb" style="margin-top:10px"><div class="rw"><span>Entrou</span><b class="g">'+lfescM(c.e)+'</b></div><div class="rw"><span>Saiu</span><b class="r">− '+lfescM(c.s)+'</b></div>'+
     '<div class="rw t"><span>Resultado</span><b>'+lfescM(c.r)+'</b></div><div class="rw"><span>Guardar 20% no caixa</span><span>'+lfescM(c.r*0.2)+'</span></div></div>'+
     '<div class="esc-fb"><div class="rw"><span>Mateus</span><span><input id="esf_pMat" inputmode="decimal" value="'+bx(f.pMat)+'" oninput="lfescFecharSobra()"> <button class="esc-pg'+(f.pgMat?' on':'')+'" onclick="lfescFecharLer();lfEscFx.pgMat=!lfEscFx.pgMat;lfescFecharDesenhar()">'+(f.pgMat?'✓ PG':'☐ PG')+'</button></span></div>'+
     '<div class="rw"><span>Lelis</span><span><input id="esf_pLel" inputmode="decimal" value="'+bx(f.pLel)+'" oninput="lfescFecharSobra()"> <button class="esc-pg'+(f.pgLel?' on':'')+'" onclick="lfescFecharLer();lfEscFx.pgLel=!lfEscFx.pgLel;lfescFecharDesenhar()">'+(f.pgLel?'✓ PG':'☐ PG')+'</button></span></div>'+
     '<div class="rw t"><span>Sobra no caixa</span><b id="esf_sobra" class="'+(s<0?'r':'g')+'">'+lfescM(s)+'</b></div>'+
-    '<div class="sub" style="margin-top:4px">Já vem 40% para cada um (80% dividido por 2). Pode mudar o valor: o que sobrar ou faltar fica no caixa.</div></div>'+
+    '<div class="sub" style="margin-top:4px">Já vem 40% do resultado para cada um (80% dividido por 2). Pode mudar o valor: o que sobrar ou faltar fica no caixa.</div></div>'+
     '<div class="lbl">Fechado em</div><input class="inp" type="date" id="esf_data" value="'+lfesc(f.data)+'">'+
     '<div class="lbl">Observação</div><input class="inp" id="esf_obs" value="'+lfesc(f.obs)+'" placeholder="(opcional)">'+
-    '<div id="esfErr"></div></div><div class="btnbar"><button class="btn" onclick="lfescFecharOk()">✓ Fechar '+lfesc(String(f.mes).split('/')[0].toLowerCase())+'</button></div>');
+    '<div id="esfErr"></div></div><div class="btnbar"><button class="btn" onclick="lfescFecharOk()">✓ Fechar o caixa</button></div>');
 }
 function lfescFecharOk(){
   lfescFecharLer(); var f=lfEscFx;
-  if(!String(f.mes).trim()){ document.getElementById('esfErr').innerHTML='<div class="err">Falta o mês.</div>'; return; }
+  if(!String(f.mes).trim()){ document.getElementById('esfErr').innerHTML='<div class="err">Falta o período.</div>'; return; }
   lfescAcao({tipo:'fechar', mes:f.mes, data:f.data, pMat:f.pMat, pLel:f.pLel, pgMat:f.pgMat, pgLel:f.pgLel, obs:f.obs}, 'Fechando o caixa…', function(r){ if(r.id) lfescFechVer(r.id); else lfescCaixa(); });
 }
 function lfescFechVer(id){
