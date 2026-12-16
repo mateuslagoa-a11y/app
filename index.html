@@ -3055,6 +3055,9 @@ function lfepiDoLink(){
 
 
 
+
+
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3773,19 +3776,24 @@ function lfescCaixa(){
   if(!lfescFazAcerto()){ lftelaEsc(); return; }
   var C=lfescCx(), ab=C.filter(function(x){ return !x.fech; }), c=lfescCxConta(ab), F=lfescFs(), ult=F[F.length-1];
   var lido=C.reduce(function(m,x){ return x.lEm>m?x.lEm:m; },'');
-  var h=lftopo('Caixa de projetos','em aberto'+(ult?' desde o fechamento de '+lfescD5(ult.data):''),'lftelaEsc()')+'<div class="body">';
+  var h=lftopo('Caixa de projetos','ainda não fechado: '+lfescPerSug(),'lftelaEsc()')+'<div class="body">';
   if(lfEsc.cErr) h+='<div class="err">'+lfesc(lfEsc.cErr)+'</div>';
+  // 16/12 Mateus: deixar claro que os quadros são do caixa ABERTO (desde o último fechamento), não do mês
+  h+='<div class="lbl">Caixa aberto · '+lfescPerSug()+'</div><div class="sub" style="margin:-4px 0 8px">Tudo que entrou e saiu depois do último fechamento'+(ult?' ('+lfesc(ult.mes)+', fechado em '+lfescD5(ult.data)+')':'')+'. Não é o mês: vale até você fechar o caixa.</div>';
   h+='<div class="esc-res"><div>Entrou<b style="color:#1d6b45">'+lfescM(c.e).replace(/,\d\d$/,'')+'</b></div><div class="r">Saiu<b>'+lfescM(c.s).replace(/,\d\d$/,'')+'</b></div><div>Resultado<b>'+lfescM(c.r).replace(/,\d\d$/,'')+'</b></div></div>'+
     '<div class="sub" style="margin:-2px 0 6px">Obra PROJETOS LF no Obra Prima'+(lido?' · lido em '+lfescD(lido)+(lido.length>10?' '+lido.slice(11,16):''):'')+'. Toque numa linha para tirar ou pôr no fechamento.</div>';
   h+=lfescCxLista(ab, true);
   h+='<button class="btn" style="margin-top:12px" onclick="lfescFechar()">Fechar o caixa</button><div class="sub" style="margin-top:4px">Pode fechar em qualquer dia. O que entrar ou sair depois fica para o próximo fechamento.</div>';
-  h+='<div class="lbl" style="margin-top:18px">Fechamentos</div><div class="esc-sum"><div class="'+(lfescCxSobra()<0?'y':'g')+'">Sobra no caixa desde '+(F[0]?lfesc(F[0].mes):'o início')+'<b>'+lfescM(lfescCxSobra())+'</b></div></div>';
+  h+='<div class="lbl" style="margin-top:18px">Fechamentos</div>';
+  // 16/12 Mateus: sobra por ANO (ano do fechamento pelo fim do período/mês; sem ano no texto, pela data de fechado)
+  var anos={}; F.forEach(function(f){ var m=/(\d{4})\s*$/.exec(String(f.mes||'')), y=m?m[1]:String(f.data||'').slice(0,4); anos[y]=(anos[y]||0)+lfescN(f.guard); });
+  Object.keys(anos).sort().reverse().forEach(function(y){ var v=lfescR(anos[y]); h+='<div class="esc-sum"><div class="'+(v<0?'y':'g')+'">Sobra no caixa '+y+'<b>'+lfescM(v)+'</b></div></div>'; });
   F.slice().reverse().forEach(function(f){
     h+='<button class="esc-mes" onclick="lfescFechVer(\''+f.id+'\')"><div class="h"><span>'+lfesc(f.mes)+'</span><span>fechado '+lfescD5(f.data)+(f.pgMat==='SIM'&&f.pgLel==='SIM'?' ✓':' · falta PG')+'</span></div>'+
       '<div class="g3"><div>Entrou<b>'+lfescM(f.ent).replace('R$ ','')+'</b></div><div>Saiu<b>'+lfescM(f.sai).replace('R$ ','')+'</b></div><div>Resultado<b>'+lfescM(f.res).replace('R$ ','')+'</b></div>'+
       '<div>Mateus<b>'+lfescM(f.pMat).replace('R$ ','')+'</b></div><div>Lelis<b>'+lfescM(f.pLel).replace('R$ ','')+'</b></div><div>Sobra no caixa<b class="'+(lfescN(f.guard)<0?'r':'g')+'">'+lfescM(f.guard).replace('R$ ','')+'</b></div></div></button>';
   });
-  h+='<div class="foot">A rotina de segunda grava o que foi pago e recebido na obra PROJETOS LF. O que pagar ou receber depois de um fechamento entra no próximo.</div>';
+  h+='<div class="foot">A rotina diária (seg a sex) grava o que foi pago e recebido na obra PROJETOS LF. O que pagar ou receber depois de um fechamento entra no próximo.</div>';
   lfrender(h+'</div>');
 }
 function lfescCxFora(id, fora){ lfescAcao({tipo:'caixaFora', id:id, fora:fora}, fora?'Tirando do fechamento…':'Voltando para o fechamento…', function(){ lfescCaixa(); }); }
