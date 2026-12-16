@@ -585,6 +585,24 @@ body.lfnatal .mod{border:none;box-shadow:0 4px 14px rgba(0,0,0,.25);position:rel
 .esc-ckr .esc-dia,input.esc-dia{width:100%;box-sizing:border-box;padding:6px 4px;margin:0;text-align:center;font-weight:800;font-size:15px;border:1.5px solid var(--tq);border-radius:8px;color:var(--tq2);background:#fff}
 .esc-tot{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:#e8f6f3;color:#1d6b45;font-size:13.5px}.esc-tot.dif{background:#fff6dc;color:#7a5600}
 .esc-dpill{display:inline-block;font-size:12px;font-weight:700;color:var(--tq2);background:#e8f6f3;border-radius:10px;padding:1px 7px;margin-left:4px}
+/* caixa de projetos (16/12) */
+.esc-cx{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;margin-bottom:5px;font-size:13.5px;cursor:pointer}
+.esc-cx .ck{width:20px;height:20px;border-radius:5px;background:var(--tq);color:#fff;font-size:13px;text-align:center;line-height:20px;flex:none;font-weight:900}
+.esc-cx.off{opacity:.5}.esc-cx.off .ck{background:#fff;border:2px solid #c7d0d6;line-height:16px}
+.esc-cx.fx{cursor:default}.esc-cx .tx{flex:1;min-width:0}.esc-cx .m{font-size:11.5px;color:var(--sec)}
+.esc-cx .vv{font-weight:800;white-space:nowrap}.esc-cx .vv.g{color:#1d6b45}.esc-cx .vv.r{color:#C62828}
+.esc-sec{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:var(--tq2);margin:12px 0 5px}
+.esc-fb{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:8px}
+.esc-fb .rw{display:flex;justify-content:space-between;padding:4px 0;gap:8px;align-items:center}.esc-fb .rw.t{border-top:1.5px solid var(--ln);margin-top:4px;padding-top:7px;font-weight:800}
+.esc-fb .rw input{width:120px;text-align:right;font-size:15px;padding:6px 8px;border:1.5px solid var(--ln);border-radius:8px;font-family:inherit}
+.esc-fb .g{color:#1d6b45}.esc-fb .r{color:#C62828}
+.esc-pg{display:inline-block;border-radius:8px;padding:5px 10px;font-weight:800;font-size:13px;cursor:pointer;border:none;font-family:inherit;background:#fff6dc;color:#7a5600}
+.esc-pg.on{background:#2E9D6A;color:#fff}
+.esc-mes{background:#fff;border:1px solid var(--ln);border-left:6px solid #2E9D6A;border-radius:12px;padding:9px 11px;margin-bottom:7px;font-size:12.5px;cursor:pointer;width:100%;text-align:left;font-family:inherit;color:inherit}
+.esc-mes.ab{border-left-color:#E0A800}
+.esc-mes .h{display:flex;justify-content:space-between;font-weight:800;font-size:14.5px}
+.esc-mes .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px;color:var(--sec)}
+.esc-mes .g3 b{display:block;color:var(--esc);font-size:13.5px}.esc-mes .g3 b.r{color:#C62828}.esc-mes .g3 b.g{color:#1d6b45}
 </style>
 </head>
 <body>
@@ -3033,6 +3051,10 @@ function lfepiDoLink(){
 
 
 
+
+
+
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3182,7 +3204,7 @@ function lfescLista(){
   var pend=lfescPendentes().length, aguard=(lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).length;
   h+='<div class="esc-res"><div>Em andamento<b>'+and.length+'</b></div><div class="'+(atr?'r':'')+'">Atrasados<b>'+atr+'</b></div><div>A receber<b>'+lfescM(tot).replace(/,\d\d$/,'')+'</b></div></div>'+
     '<div class="esc-syncres">Obra Prima: <b class="g">'+sy.sok+' ✓</b> · <b class="y">'+sy.sdf+' ⚠ diferença</b> · <b class="r">'+sy.sno+' ✗ falta</b></div>'+
-    '<div class="two" style="margin-bottom:10px"><button class="chip" style="flex:1" onclick="lfescForm()">+ Novo projeto</button>'+(lfescFazAcerto()?'<button class="chip" style="flex:1;position:relative" onclick="lfescAcerto()">🤝 Acerto'+(pend?' ('+pend+')':'')+(aguard?' · ✍'+aguard:'')+'</button>':'')+'</div>'+
+    '<div class="two" style="margin-bottom:10px"><button class="chip" style="flex:1" onclick="lfescForm()">+ Novo projeto</button>'+(lfescFazAcerto()?'<button class="chip" style="flex:1;position:relative" onclick="lfescAcerto()">🤝 Acerto'+(pend?' ('+pend+')':'')+(aguard?' · ✍'+aguard:'')+'</button>':'')+(lfescFazAcerto()?'<button class="chip" style="flex:1" onclick="lfescCaixa()">💰 Caixa</button>':'')+'</div>'+
     '<div class="tabs"><button class="'+(lfEscAba==='and'?'on':'')+'" onclick="lftelaEsc(\'and\')">Andamento</button><button class="'+(lfEscAba==='rec'?'on':'')+'" onclick="lftelaEsc(\'rec\')">A receber</button><button class="'+(lfEscAba==='conc'?'on':'')+'" onclick="lftelaEsc(\'conc\')">Concluídos</button><button class="'+(lfEscAba==='obra'?'on':'')+'" onclick="lftelaEsc(\'obra\')">Em obra'+(emObra.length?' ('+emObra.length+')':'')+'</button></div>';
   var L = lfEscAba==='rec'?aRec:(lfEscAba==='conc'?conc:(lfEscAba==='obra'?emObra:and));
   if(lfEscAba==='obra') h+='<div class="sub" style="margin:-2px 0 8px">Projeto entregue, só falta o acompanhamento da obra.</div>';
@@ -3727,6 +3749,108 @@ function lfescRelEntrega(pid){
     '<div class="esr-p">Gerado pelo app Lagoa Forte em '+lfescD(lfhojeISO())+'</div></div>';
   lfescFolhas('Termo de entrega', p.nome, 'lfescAbrir(\''+pid+'\',\'et\')', pg, 'Entrega '+p.nome, 'Escolha acima o que vai junto. Imprima em A4, escala 100%, e o cliente assina no papel.');
   var b=document.querySelector('.pgbody'); if(b) b.insertAdjacentHTML('afterbegin', ctl);
+}
+
+/* ---------- caixa de projetos (16/12, só o Mateus): todas as receitas − todas as despesas da obra PROJETOS LF no Obra Prima;
+   fecha o caixa em qualquer dia (Mateus 16/12: não amarrar ao mês), divide entre Mateus e Lelis (sugere 40% cada, editável); o que sobra fica no caixa. Linha que chega depois do fechamento cai no próximo. ---------- */
+var lfEscFx=null;
+function lfescCx(){ return (lfEsc&&lfEsc.C)||[]; }
+function lfescFs(){ return ((lfEsc&&lfEsc.F)||[]).slice().sort(function(a,b){ return a.data<b.data?-1:a.data>b.data?1:(a.cEm<b.cEm?-1:1); }); }
+function lfescCxConta(L){ var e=0,s=0; L.forEach(function(x){ if(x.fora==='SIM') return; if(x.tipo==='ENTROU') e+=lfescN(x.valor); else s+=lfescN(x.valor); }); return {e:lfescR(e), s:lfescR(s), r:lfescR(e-s)}; }
+function lfescCxOrd(L){ return L.slice().sort(function(a,b){ return a.data<b.data?-1:a.data>b.data?1:0; }); }
+function lfescCxLinha(x, mexe){
+  var off=x.fora==='SIM', g=x.tipo==='ENTROU';
+  return '<div class="esc-cx'+(off?' off':'')+(mexe?'':' fx')+'"'+(mexe?' onclick="lfescCxFora(\''+x.id+'\','+(!off)+')"':'')+'><span class="ck">'+(off?'':'✓')+'</span><div class="tx">'+lfesc(x.desc)+
+    '<div class="m">'+lfesc(x.op)+' · '+lfescD5(x.data)+(x.quem?' · '+lfesc(lfnomeBonito(x.quem)):'')+(off?' · <b>fora do fechamento</b>':'')+'</div></div><span class="vv '+(g?'g':'r')+'">'+lfescM(x.valor).replace('R$ ','')+'</span></div>';
+}
+function lfescCxLista(L, mexe){
+  var E=L.filter(function(x){ return x.tipo==='ENTROU'; }), S=L.filter(function(x){ return x.tipo!=='ENTROU'; }), c=lfescCxConta(L);
+  return '<div class="esc-sec"><span>⬇ Entrou</span><span>'+lfescM(c.e)+'</span></div>'+(E.length?lfescCxOrd(E).map(function(x){ return lfescCxLinha(x,mexe); }).join(''):'<div class="sub">Nada.</div>')+
+    '<div class="esc-sec"><span>⬆ Saiu (despesas do escritório)</span><span>'+lfescM(c.s)+'</span></div>'+(S.length?lfescCxOrd(S).map(function(x){ return lfescCxLinha(x,mexe); }).join(''):'<div class="sub">Nada.</div>');
+}
+function lfescCxSobra(){ return lfescR(lfescFs().reduce(function(s,f){ return s+lfescN(f.guard); },0)); }
+function lfescCaixa(){
+  if(!lfescFazAcerto()){ lftelaEsc(); return; }
+  var C=lfescCx(), ab=C.filter(function(x){ return !x.fech; }), c=lfescCxConta(ab), F=lfescFs(), ult=F[F.length-1];
+  var lido=C.reduce(function(m,x){ return x.lEm>m?x.lEm:m; },'');
+  var h=lftopo('Caixa de projetos','em aberto'+(ult?' desde o fechamento de '+lfescD5(ult.data):''),'lftelaEsc()')+'<div class="body">';
+  if(lfEsc.cErr) h+='<div class="err">'+lfesc(lfEsc.cErr)+'</div>';
+  h+='<div class="esc-res"><div>Entrou<b style="color:#1d6b45">'+lfescM(c.e).replace(/,\d\d$/,'')+'</b></div><div class="r">Saiu<b>'+lfescM(c.s).replace(/,\d\d$/,'')+'</b></div><div>Resultado<b>'+lfescM(c.r).replace(/,\d\d$/,'')+'</b></div></div>'+
+    '<div class="sub" style="margin:-2px 0 6px">Obra PROJETOS LF no Obra Prima'+(lido?' · lido em '+lfescD(lido)+(lido.length>10?' '+lido.slice(11,16):''):'')+'. Toque numa linha para tirar ou pôr no fechamento.</div>';
+  h+=lfescCxLista(ab, true);
+  h+='<button class="btn" style="margin-top:12px" onclick="lfescFechar()">Fechar o caixa</button><div class="sub" style="margin-top:4px">Pode fechar em qualquer dia. O que entrar ou sair depois fica para o próximo fechamento.</div>';
+  h+='<div class="lbl" style="margin-top:18px">Fechamentos</div><div class="esc-sum"><div class="'+(lfescCxSobra()<0?'y':'g')+'">Sobra no caixa desde '+(F[0]?lfesc(F[0].mes):'o início')+'<b>'+lfescM(lfescCxSobra())+'</b></div></div>';
+  F.slice().reverse().forEach(function(f){
+    h+='<button class="esc-mes" onclick="lfescFechVer(\''+f.id+'\')"><div class="h"><span>'+lfesc(f.mes)+'</span><span>fechado '+lfescD5(f.data)+(f.pgMat==='SIM'&&f.pgLel==='SIM'?' ✓':' · falta PG')+'</span></div>'+
+      '<div class="g3"><div>Entrou<b>'+lfescM(f.ent).replace('R$ ','')+'</b></div><div>Saiu<b>'+lfescM(f.sai).replace('R$ ','')+'</b></div><div>Resultado<b>'+lfescM(f.res).replace('R$ ','')+'</b></div>'+
+      '<div>Mateus<b>'+lfescM(f.pMat).replace('R$ ','')+'</b></div><div>Lelis<b>'+lfescM(f.pLel).replace('R$ ','')+'</b></div><div>Sobra no caixa<b class="'+(lfescN(f.guard)<0?'r':'g')+'">'+lfescM(f.guard).replace('R$ ','')+'</b></div></div></button>';
+  });
+  h+='<div class="foot">A rotina de segunda grava o que foi pago e recebido na obra PROJETOS LF. O que pagar ou receber depois de um fechamento entra no próximo.</div>';
+  lfrender(h+'</div>');
+}
+function lfescCxFora(id, fora){ lfescAcao({tipo:'caixaFora', id:id, fora:fora}, fora?'Tirando do fechamento…':'Voltando para o fechamento…', function(){ lfescCaixa(); }); }
+function lfescPerSug(){ var F=lfescFs(), u=F[F.length-1], ini=u?lfescAddDias(String(u.data).slice(0,10),1):''; var ab=lfescCx().filter(function(x){ return !x.fech; }).map(function(x){ return x.data; }).sort(); if(!ini&&ab.length) ini=ab[0]; return (ini?lfescD5(ini)+' a ':'até ')+lfescD(lfhojeISO()); }
+function lfescMesSug(){ var F=lfescFs(), u=F[F.length-1], m0=u&&/^([^\/]+)\/(\d{4})$/.exec(String(u.mes).trim());
+  if(m0){ var i=MESES.indexOf(m0[1].toLowerCase()); if(i>=0){ var y=+m0[2]; i++; if(i>11){ i=0; y++; } return MESES[i].charAt(0).toUpperCase()+MESES[i].slice(1)+'/'+y; } }
+  var d=new Date(); if(d.getDate()<=20) d=new Date(d.getFullYear(), d.getMonth()-1, 1); var m=MESES[d.getMonth()]; return m.charAt(0).toUpperCase()+m.slice(1)+'/'+d.getFullYear(); }
+function lfescFechar(){
+  var ab=lfescCx().filter(function(x){ return !x.fech; }), c=lfescCxConta(ab);
+  if(!ab.length){ alert('Não tem nada em aberto para fechar.'); return; }
+  var div=Math.max(0, lfescR(c.r*0.4));
+  lfEscFx={mes:lfescPerSug(), data:lfhojeISO(), pMat:div, pLel:div, pgMat:false, pgLel:false, obs:''};
+  lfescFecharDesenhar();
+}
+function lfescFecharLer(){ var f=lfEscFx; ['mes','data','obs'].forEach(function(k){ var el=document.getElementById('esf_'+k); if(el) f[k]=el.value; }); ['pMat','pLel'].forEach(function(k){ var el=document.getElementById('esf_'+k); if(el){ var n=lfescNum(el.value); f[k]=n===''?0:n; } }); }
+function lfescFecharSobra(){ lfescFecharLer(); var c=lfescCxConta(lfescCx().filter(function(x){ return !x.fech; })), s=lfescR(c.r-lfescN(lfEscFx.pMat)-lfescN(lfEscFx.pLel)); var el=document.getElementById('esf_sobra'); if(el){ el.textContent=lfescM(s); el.className=s<0?'r':'g'; } }
+function lfescFecharDesenhar(){
+  var f=lfEscFx, c=lfescCxConta(lfescCx().filter(function(x){ return !x.fech; })), s=lfescR(c.r-lfescN(f.pMat)-lfescN(f.pLel));
+  var bx=function(v){ return String(lfescR(v).toFixed(2)).replace('.',','); };
+  lfrender(lftopo('Fechar o caixa','caixa de projetos','lfescCaixa()')+'<div class="body">'+
+    '<div class="lbl">Período</div><input class="inp" id="esf_mes" value="'+lfesc(f.mes)+'">'+
+    '<div class="esc-fb" style="margin-top:10px"><div class="rw"><span>Entrou</span><b class="g">'+lfescM(c.e)+'</b></div><div class="rw"><span>Saiu</span><b class="r">− '+lfescM(c.s)+'</b></div>'+
+    '<div class="rw t"><span>Resultado</span><b>'+lfescM(c.r)+'</b></div><div class="rw"><span>Guardar 20% no caixa</span><span>'+lfescM(c.r*0.2)+'</span></div></div>'+
+    '<div class="esc-fb"><div class="rw"><span>Mateus</span><span><input id="esf_pMat" inputmode="decimal" value="'+bx(f.pMat)+'" oninput="lfescFecharSobra()"> <button class="esc-pg'+(f.pgMat?' on':'')+'" onclick="lfescFecharLer();lfEscFx.pgMat=!lfEscFx.pgMat;lfescFecharDesenhar()">'+(f.pgMat?'✓ PG':'☐ PG')+'</button></span></div>'+
+    '<div class="rw"><span>Lelis</span><span><input id="esf_pLel" inputmode="decimal" value="'+bx(f.pLel)+'" oninput="lfescFecharSobra()"> <button class="esc-pg'+(f.pgLel?' on':'')+'" onclick="lfescFecharLer();lfEscFx.pgLel=!lfEscFx.pgLel;lfescFecharDesenhar()">'+(f.pgLel?'✓ PG':'☐ PG')+'</button></span></div>'+
+    '<div class="rw t"><span>Sobra no caixa</span><b id="esf_sobra" class="'+(s<0?'r':'g')+'">'+lfescM(s)+'</b></div>'+
+    '<div class="sub" style="margin-top:4px">Já vem 40% do resultado para cada um (80% dividido por 2). Pode mudar o valor: o que sobrar ou faltar fica no caixa.</div></div>'+
+    '<div class="lbl">Fechado em</div><input class="inp" type="date" id="esf_data" value="'+lfesc(f.data)+'">'+
+    '<div class="lbl">Observação</div><input class="inp" id="esf_obs" value="'+lfesc(f.obs)+'" placeholder="(opcional)">'+
+    '<div id="esfErr"></div></div><div class="btnbar"><button class="btn" onclick="lfescFecharOk()">✓ Fechar o caixa</button></div>');
+}
+function lfescFecharOk(){
+  lfescFecharLer(); var f=lfEscFx;
+  if(!String(f.mes).trim()){ document.getElementById('esfErr').innerHTML='<div class="err">Falta o período.</div>'; return; }
+  lfescAcao({tipo:'fechar', mes:f.mes, data:f.data, pMat:f.pMat, pLel:f.pLel, pgMat:f.pgMat, pgLel:f.pgLel, obs:f.obs}, 'Fechando o caixa…', function(r){ if(r.id) lfescFechVer(r.id); else lfescCaixa(); });
+}
+function lfescFechVer(id){
+  var f=lfescFs().filter(function(x){ return x.id===id; })[0]; if(!f) return lfescCaixa();
+  var L=lfescCx().filter(function(x){ return x.fech===id; });
+  var h=lftopo(f.mes,'fechado em '+lfescD(f.data),'lfescCaixa()')+'<div class="body">'+
+    '<div class="esc-fb"><div class="rw"><span>Entrou</span><b class="g">'+lfescM(f.ent)+'</b></div><div class="rw"><span>Saiu</span><b class="r">− '+lfescM(f.sai)+'</b></div>'+
+    '<div class="rw t"><span>Resultado</span><b>'+lfescM(f.res)+'</b></div>'+
+    '<div class="rw"><span>Mateus '+lfescM(f.pMat)+'</span><button class="esc-pg'+(f.pgMat==='SIM'?' on':'')+'" onclick="lfescFechPg(\''+id+'\',\'MAT\','+(f.pgMat!=='SIM')+')">'+(f.pgMat==='SIM'?'✓ PG':'☐ PG')+'</button></div>'+
+    '<div class="rw"><span>Lelis '+lfescM(f.pLel)+'</span><button class="esc-pg'+(f.pgLel==='SIM'?' on':'')+'" onclick="lfescFechPg(\''+id+'\',\'LEL\','+(f.pgLel!=='SIM')+')">'+(f.pgLel==='SIM'?'✓ PG':'☐ PG')+'</button></div>'+
+    '<div class="rw t"><span>Sobra no caixa</span><b class="'+(lfescN(f.guard)<0?'r':'g')+'">'+lfescM(f.guard)+'</b></div></div>'+
+    (f.obs?'<div class="sub">'+lfesc(f.obs)+'</div>':'')+
+    '<button class="okver" onclick="lfescRelFech(\''+id+'\')">📄 Relatório do fechamento (PDF)</button>'+
+    lfescCxLista(L, false)+
+    '<button class="okver" style="color:var(--sec);margin-top:14px" onclick="lfescFechDesfazer(\''+id+'\')">Desfazer este fechamento</button></div>';
+  lfrender(h);
+}
+function lfescFechPg(id, q, pg){ lfescAcao({tipo:'fechPg', id:id, quem:q, pg:pg}, 'Gravando…', function(){ lfescFechVer(id); }); }
+function lfescFechDesfazer(id){ if(!confirm('Desfazer este fechamento? As linhas voltam para o caixa em aberto. Fica registrado na planilha.')) return; lfescAcao({tipo:'desfazerFech', id:id}, 'Desfazendo…', function(){ lfescCaixa(); }); }
+function lfescRelFech(id){
+  var f=lfescFs().filter(function(x){ return x.id===id; })[0]; if(!f) return lfescCaixa();
+  var L=lfescCxOrd(lfescCx().filter(function(x){ return x.fech===id; }));
+  var tab=function(tp){ var r=L.filter(function(x){ return (x.tipo==='ENTROU')===(tp==='E'); }); if(!r.length) return '<div class="esr-t">Nada.</div>';
+    return '<table><tr><th>Data</th><th>Nº OP</th><th>Descrição</th><th class="d">Valor</th></tr>'+r.map(function(x){ return '<tr'+(x.fora==='SIM'?' style="color:#9aa4ab"':'')+'><td>'+lfescD(x.data)+'</td><td>'+lfesc(x.op)+'</td><td>'+lfesc(x.desc)+(x.fora==='SIM'?' <span class="esr-m">(fora do fechamento)</span>':'')+'</td><td class="d">'+lfescM(x.valor)+'</td></tr>'; }).join('')+'</table>'; };
+  var pg='<div class="pg esr">'+lfescCab('FECHAMENTO DO CAIXA DE PROJETOS', lfesc(f.mes)+' · fechado em '+lfescD(f.data))+
+    '<h4>1. Resumo</h4><table class="esr-cc"><tr><td>Entrou</td><td class="d">'+lfescM(f.ent)+'</td></tr><tr><td>(–) Saiu</td><td class="d">'+lfescM(f.sai)+'</td></tr>'+
+    '<tr class="tot"><td>Resultado</td><td class="d">'+lfescM(f.res)+'</td></tr><tr><td>Mateus'+(f.pgMat==='SIM'?' · PG':'')+'</td><td class="d">'+lfescM(f.pMat)+'</td></tr><tr><td>Lelis'+(f.pgLel==='SIM'?' · PG':'')+'</td><td class="d">'+lfescM(f.pLel)+'</td></tr>'+
+    '<tr class="tot"><td>Sobra no caixa</td><td class="d">'+lfescM(f.guard)+'</td></tr></table>'+(f.obs?'<div class="esr-t">'+lfesc(f.obs)+'</div>':'')+
+    '<h4>2. Entrou</h4>'+tab('E')+'<h4>3. Saiu</h4>'+tab('S')+
+    '<div class="esr-p">Gerado pelo app Lagoa Forte em '+lfescD(lfhojeISO())+' · obra PROJETOS LF do Obra Prima · planilha "Escritório de projetos (dossiê do app)"</div></div>';
+  lfescFolhas('Fechamento do caixa', f.mes, 'lfescFechVer(\''+id+'\')', pg, 'Caixa projetos '+String(f.mes).replace(/\//g,'-'), '');
 }
 </script>
 </body>
