@@ -3065,6 +3065,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3183,8 +3184,9 @@ function lfescPend(p){
   (lfEsc.A||[]).forEach(function(a){ A[a.id]=a; });
   if(lfescFalta(p)>0) o.push('receber '+lfescM(lfescFalta(p)));
   if(!fora && (!p.op || R.some(function(r){ return r.lop!=='SIM'; }))) o.push('lançar no OP');
-  var semAc=R.filter(function(r){ return lfescN(r.pM)>0 && (!r.ac || (A[r.ac] && A[r.ac].sit==='AGUARDANDO MATHEUS')); });
-  if(semAc.length) o.push('acertar com o Matheus');
+  // 17/12 Mateus: todo valor que entrou do cliente tem que estar num acerto (mesmo sem parte do Matheus)
+  var semAc=R.filter(function(r){ return !r.ac || (A[r.ac] && A[r.ac].sit==='AGUARDANDO MATHEUS'); });
+  if(semAc.length) o.push('fazer o acerto ('+lfescM(semAc.reduce(function(t,r){ return t+lfescN(r.valor); },0))+')');
   // 17/12 Mateus: a parte da LF/engenheiros só está acertada quando o dinheiro entrou num FECHAMENTO do caixa (divisão com o Lelis). Só o Mateus recebe o caixa (lfEsc.C).
   if(lfEsc.C && !fora && p.op && (lfescN(p.pLF)>0 || lfescN(p.pE)>0)){
     var ops=String(p.op).split(/[^0-9]+/).filter(Boolean);
