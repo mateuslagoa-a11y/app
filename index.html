@@ -3066,6 +3066,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3179,11 +3180,12 @@ function lfescFim(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||p.sit===
 // 17/12 Mateus: CONCLUÍDO = tudo recebido + lançado no Obra Prima + acerto feito. Etapas NÃO contam (às vezes não se preenche).
 // Projeto com OBS "FORA DO OBRA PRIMA" (não passou pela LF) dispensa o OP.
 function lfescPend(p){
-  if(p.sit==='BAIXADO'||p.sit==='ARQUIVADO') return [];
+  if(p.sit==='ARQUIVADO') return []; // 17/12: BAIXADO (desconto/desistência) segue as mesmas regras sobre o que ENTROU
   var o=[], R=lfescRecs(p.id), fora=/FORA DO OBRA PRIMA/i.test(p.obs||''), A={};
   (lfEsc.A||[]).forEach(function(a){ A[a.id]=a; });
   if(lfescFalta(p)>0) o.push('receber '+lfescM(lfescFalta(p)));
   if(!fora && (!p.op || R.some(function(r){ return r.lop!=='SIM'; }))) o.push('lançar no OP');
+  if(!fora && p.sit==='BAIXADO' && p.op && lfescN(p.opAb)>0.5) o.push('baixar no OP');
   // 17/12 Mateus: todo valor que entrou do cliente tem que estar num acerto (mesmo sem parte do Matheus)
   var semAc=R.filter(function(r){ return !r.ac || (A[r.ac] && A[r.ac].sit==='AGUARDANDO MATHEUS'); });
   if(semAc.length) o.push('fazer o acerto ('+lfescM(semAc.reduce(function(t,r){ return t+lfescN(r.valor); },0))+')');
@@ -3196,7 +3198,7 @@ function lfescPend(p){
   }
   return o;
 }
-function lfescOk(p){ return p.sit==='BAIXADO'||p.sit==='ARQUIVADO'||!lfescPend(p).length; }
+function lfescOk(p){ return p.sit==='ARQUIVADO'||!lfescPend(p).length; }
 function lfescCard(p){
   var st=lfescStatus(p), parc=!lfEsc.adm, sy=parc?null:lfescSync(p);
   if(!parc && p.sit!=='BAIXADO' && p.sit!=='ARQUIVADO' && lfescOk(p)) st={cls:'', pill:'<span class="esp pok">✓ concluído</span>', etapa:'', pct:100}; // 17/12
