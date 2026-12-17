@@ -3063,6 +3063,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3173,13 +3174,27 @@ function lftelaEsc(aba){
   if(!lfEsc._fresco){ lfEsc._fresco=1; lfescBuscar(function(){ lfEsc._fresco=1; if(document.getElementById('escLista')) lfescLista(); }, function(){}); }
 }
 function lfescFim(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||p.sit==='BAIXADO'; }
+// 17/12 Mateus: CONCLUÍDO = tudo recebido + lançado no Obra Prima + acerto feito. Etapas NÃO contam (às vezes não se preenche).
+// Projeto com OBS "FORA DO OBRA PRIMA" (não passou pela LF) dispensa o OP.
+function lfescPend(p){
+  if(p.sit==='BAIXADO'||p.sit==='ARQUIVADO') return [];
+  var o=[], R=lfescRecs(p.id), fora=/FORA DO OBRA PRIMA/i.test(p.obs||''), A={};
+  (lfEsc.A||[]).forEach(function(a){ A[a.id]=a; });
+  if(lfescFalta(p)>0) o.push('receber '+lfescM(lfescFalta(p)));
+  if(!fora && (!p.op || R.some(function(r){ return r.lop!=='SIM'; }))) o.push('lançar no OP');
+  var semAc=R.filter(function(r){ return lfescN(r.pM)>0 && (!r.ac || (A[r.ac] && A[r.ac].sit==='AGUARDANDO MATHEUS')); });
+  if(semAc.length) o.push('acertar com o Matheus');
+  return o;
+}
+function lfescOk(p){ return p.sit==='BAIXADO'||p.sit==='ARQUIVADO'||!lfescPend(p).length; }
 function lfescCard(p){
   var st=lfescStatus(p), parc=!lfEsc.adm, sy=parc?null:lfescSync(p);
+  if(!parc && p.sit!=='BAIXADO' && p.sit!=='ARQUIVADO' && lfescOk(p)) st={cls:'', pill:'<span class="esp pok">✓ concluído</span>', etapa:'', pct:100}; // 17/12
   var quem=(lfescN(p.pM)>0?'<span class="esp a">Matheus</span>':'')+(lfescN(p.pE)>0?'<span class="esp e">Eng. LF</span>':'');
   var falta=lfescFalta(p);
   return '<button class="esc-pj '+st.cls+'" onclick="lfescAbrir(\''+p.id+'\')"><div class="esc-h"><span class="n">'+lfesc(p.nome)+'</span><span class="v">'+lfescM(p.valor).replace(',00','')+'</span></div>'+
-    '<div class="esc-s">'+lfesc(p.obj)+(p.fech?' · '+lfescD(p.fech)+(lfescFim(p)?'':' · aberto há <b>'+lfescDif(p.fech,lfhojeISO())+(lfescDif(p.fech,lfhojeISO())===1?' dia':' dias')+'</b>'):'')+(st.etapa?' · etapa: <b>'+lfesc(st.etapa)+'</b>':'')+(falta>0?' · falta <b>'+lfescM(falta)+'</b>':'')+(lfescPerdido(p)>0?' · <b>baixado</b> sem receber '+lfescM(lfescPerdido(p)):'')+'</div>'+
-    '<div class="esc-bar"><i style="width:'+st.pct+'%"></i></div><div class="esc-pills">'+quem+st.pill+'</div>'+
+    '<div class="esc-s">'+lfesc(p.obj)+(p.fech?' · '+lfescD(p.fech)+((lfescFim(p)||(!parc&&lfescOk(p)))?'':' · aberto há <b>'+lfescDif(p.fech,lfhojeISO())+(lfescDif(p.fech,lfhojeISO())===1?' dia':' dias')+'</b>'):'')+(st.etapa?' · etapa: <b>'+lfesc(st.etapa)+'</b>':'')+(falta>0?' · falta <b>'+lfescM(falta)+'</b>':'')+(lfescPerdido(p)>0?' · <b>baixado</b> sem receber '+lfescM(lfescPerdido(p)):'')+'</div>'+
+    '<div class="esc-bar"><i style="width:'+st.pct+'%"></i></div><div class="esc-pills">'+quem+st.pill+(function(){ if(parc) return ''; var pd=lfescPend(p).filter(function(x){ return !/^receber/.test(x); }); return pd.length?'<span class="esp pno">falta '+lfesc(pd.join(' · '))+'</span>':''; })()+'</div>'+
     (sy?'<div class="esc-sync '+sy.c+'">'+lfesc(sy.t)+'</div>':'')+'</button>';
 }
 function lfescLista(){
@@ -3204,9 +3219,11 @@ function lfescLista(){
   var fim=function(p){ var c=lfescCrono(p); return c.lista.length && !c.atual; };
   // 11/12 Mateus: só falta o Acompanhamento de obra = aba própria "Em obra" (sai dos projetos em andamento)
   var obra=function(p){ var c=lfescCrono(p); return c.atual && /acompanhamento/i.test(c.atual.e.nome) && c.lista.every(function(o){ return o===c.atual || o.pul || o.e.ent || /acompanhamento/i.test(o.e.nome); }); };
-  var emObra=P.filter(function(p){ return p.sit==='ANDAMENTO' && obra(p); });
-  var and=P.filter(function(p){ return p.sit==='ANDAMENTO' && !fim(p) && !obra(p); }), aRec=P.filter(function(p){ return p.sit!=='ARQUIVADO' && lfescFalta(p)>0; });
-  var conc=P.filter(function(p){ return p.sit==='CONCLUÍDO'||p.sit==='ARQUIVADO'||p.sit==='BAIXADO'||((p.sit==='A RECEBER'||(p.sit==='ANDAMENTO'&&fim(p)))&&lfescFalta(p)<=0); });
+  // 17/12 Mateus: Concluídos só com tudo recebido + OP + acerto (etapas não contam); o que falta fica em "A receber" com selo
+  var emObra=P.filter(function(p){ return p.sit==='ANDAMENTO' && obra(p) && !lfescOk(p); });
+  var and=P.filter(function(p){ return p.sit==='ANDAMENTO' && !fim(p) && !obra(p) && !lfescOk(p); });
+  var aRec=P.filter(function(p){ return !lfescOk(p) && (lfescFalta(p)>0 || p.sit!=='ANDAMENTO' || fim(p)); });
+  var conc=P.filter(function(p){ return lfescOk(p); });
   var atr=and.filter(function(p){ return lfescStatus(p).cls==='r'; }).length, tot=aRec.reduce(function(s,p){ return s+lfescFalta(p); },0);
   var sy={sok:0,sdf:0,sno:0}; P.filter(function(p){ return p.sit!=='ARQUIVADO'; }).forEach(function(p){ sy[lfescSync(p).c]++; });
   var pend=lfescPendentes().length, aguard=(lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).length;
@@ -3881,6 +3898,7 @@ function lfescRelFech(id){
     '<div class="esr-p">Gerado pelo app Lagoa Forte em '+lfescD(lfhojeISO())+' · obra PROJETOS LF do Obra Prima · planilha "Escritório de projetos (dossiê do app)"</div></div>';
   lfescFolhas('Fechamento do caixa', f.mes, 'lfescFechVer(\''+id+'\')', pg, 'Caixa projetos '+String(f.mes).replace(/\//g,'-'), '');
 }
+
 </script>
 </body>
 </html>
