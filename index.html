@@ -3109,9 +3109,9 @@ function lfescEts(pid){ return (lfEsc.E||[]).filter(function(e){ return e.pid===
 function lfescBase(r){ return lfescN(r.liq)||lfescN(r.valor); }
 function lfescPartes(r){ var b=lfescBase(r); return {LF:b*lfescN(r.pLF)/100, MATHEUS:b*lfescN(r.pM)/100, ENG:b*lfescN(r.pE)/100}; }
 function lfescRecebido(p){ return lfescRecs(p.id).reduce(function(s,r){ return s+lfescN(r.valor); },0); }
-function lfescQuitOp(p){ return !!(p.op && p.opEm && String(p.opValor||'')!=='' && lfescN(p.opAb)<=0.5); } // 18/12 Mateus: OP sem saldo aberto = quitado (diferença = retenção da nota)
+function lfescQuitOp(p){ return !!(p.op && p.opEm && String(p.opValor||'')!=='' && lfescN(p.opAb)<=0.5 && lfescRecebido(p)>=lfescN(p.valor)-0.5); } // 18/12 Mateus: notas (valor bruto) somam o valor fechado // 18/12 Mateus: OP sem saldo aberto = quitado (diferença = retenção da nota)
 function lfescRetido(p){ return (p.sit!=='BAIXADO' && lfescQuitOp(p)) ? Math.max(0, lfescR(lfescN(p.valor)-lfescN(p.opRec))) : 0; } // retenção de imposto na nota
-function lfescFalta(p){ if(p.sit==='BAIXADO' || lfescQuitOp(p)) return 0; return Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))); }
+function lfescFalta(p){ if(p.sit==='BAIXADO') return 0; return Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))); }
 function lfescPerdido(p){ return p.sit==='BAIXADO' ? Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))) : 0; } // baixa sem receber o resto (11/12)
 function lfescSalvarLocal(){ try{ lfgravarLocal('lf_esc', JSON.stringify(lfEsc)); }catch(e){} }
 
@@ -3163,6 +3163,7 @@ function lfescSync(p){
     var ret=lfescRetido(p); // 18/12: retenção da nota não é diferença
     if(p.opRec!=='' && Math.abs(lfescN(p.opRec)-rec)>0.5 && !(ret>0.5 && rec>=lfescN(p.opRec)-0.5)) dif.push('recebido app '+lfescM(rec)+' · OP '+lfescM(p.opRec));
     if(semOp) dif.push(semOp+' recebimento'+(semOp>1?'s':'')+' sem lançar no OP');
+    if(p.sit!=='BAIXADO' && String(p.opAb)!=='' && lfescN(p.opAb)<=0.5 && rec<lfescN(p.valor)-0.5) dif.push('OP sem saldo, mas as notas somam '+lfescM(rec)+' e o valor fechado é '+lfescM(p.valor)); // 18/12
     if(dif.length) return {c:'sdf', t:'⚠ Diferença: '+dif.join(' · ')};
     return {c:'sok', t:'✓ Sincronizado com Obra Prima'+(ret>0.5?' · quitado, retido na nota '+lfescM(ret):'')};
   }
