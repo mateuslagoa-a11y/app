@@ -3627,7 +3627,7 @@ function lfescRecExcluir(){
 }
 
 /* ---------- acerto do escritório ---------- */
-function lfescPendentes(){ return (lfEsc&&lfEsc.adm?(lfEsc.R||[]):[]).filter(function(r){ return !r.ac && lfescProj(r.pid); }); }
+function lfescPendentes(){ return (lfEsc&&lfEsc.adm?(lfEsc.R||[]):[]).filter(function(r){ return !r.ac && lfescProj(r.pid) && lfescN(r.pM)>0; }); } // 18/12 Mateus: só Eng. LF/LF = sem acerto, só fechamento do caixa
 function lfescCalcAcerto(recs){
   var parte={LF:0,MATHEUS:0,ENG:0}, com={LF:0,MATHEUS:0,ENG:0}, eng={LELIS:0,MATEUS:0};
   recs.forEach(function(r){ var pt=lfescPartes(r), base=lfescBase(r);
