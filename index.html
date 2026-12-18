@@ -1428,7 +1428,10 @@ function lfcalcResumo(r){
   var faltam=[];
   Object.keys(col).forEach(function(c){ var x=col[c]; if(x.fora) return;
     var f=uteis.filter(function(u){ return !x.dias[u]; }); if(f.length) faltam.push({nome:c,dias:f}); });
-  return {col:col, obras:obras, emps:emps, totH:totH, totE:totE, faltam:faltam, uteis:uteis, hoje:r.hoje};
+  // hoje (seg a sex, dentro do período) já lançado para todos? então o aviso diz "até hoje"
+  var dh=lfdt(r.hoje), hojeOk = r.hoje>=r.ini && r.hoje<=r.fim && dh.getDay()>=1 && dh.getDay()<=5 &&
+    Object.keys(col).every(function(c){ var x=col[c]; return x.fora || x.dias[r.hoje]; });
+  return {col:col, obras:obras, emps:emps, totH:totH, totE:totE, faltam:faltam, uteis:uteis, hoje:r.hoje, hojeOk:hojeOk};
 }
 
 /* Corrigir / apagar pelo Resumo (Mateus 01/12): qualquer lançamento do período, não só os de hoje */
@@ -1454,8 +1457,8 @@ function lfdesenharResumo(){
   var p=lfperiodo(), r=lfResCache[p.ini+'|'+p.fim], box=document.getElementById('resBox'); if(!r||!box) return;
   var R=lfcalcResumo(r), h='';
   // quem falta apontar
-  if(!R.uteis.length) h+='';
-  else if(!R.faltam.length) h+='<div class="rok">✓ Equipe toda apontada'+(p.fim>=R.hoje?' até ontem':'')+'</div>';
+  if(!R.uteis.length) h+= R.hojeOk ? '<div class="rok">✓ Equipe toda apontada até hoje</div>' : '';
+  else if(!R.faltam.length) h+='<div class="rok">✓ Equipe toda apontada'+(p.fim>=R.hoje?(R.hojeOk?' até hoje':' até ontem'):'')+'</div>';
   else {
     h+='<div class="rfalta"><div class="rft">Falta apontar</div>';
     R.faltam.forEach(function(f){
