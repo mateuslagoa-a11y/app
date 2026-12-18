@@ -3203,7 +3203,7 @@ function lfescPend(p){
     var ops=String(p.op).split(/[^0-9]+/).filter(Boolean);
     var L=lfEsc.C.filter(function(x){ return x.tipo==='ENTROU' && ops.indexOf(String(x.op))>=0; });
     var novo=R.some(function(r){ return String(r.data)>='2026-01-01'; });
-    if(L.some(function(x){ return !x.fech && x.fora!=='SIM'; }) || (!L.length && novo)) o.push('fechar o caixa (acerto com o Lelis)');
+    if(L.some(function(x){ return !x.fech && x.fora!=='SIM'; }) || (!L.length && novo)) o.push('fechar o caixa de projetos (💰 Caixa › Fechar o caixa)');
   }
   return o;
 }
