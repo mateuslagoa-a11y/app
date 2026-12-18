@@ -3069,6 +3069,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3205,8 +3206,10 @@ function lfescOk(p){ return p.sit==='ARQUIVADO'||!lfescPend(p).length; }
 function lfescAcOp(a){
   if(String(a.op||'').toUpperCase()==='FORA') return {ok:1, t:'fora do Obra Prima'};
   if(a.op) return {ok:1, t:'✓ No Obra Prima ('+a.op+')'};
-  var m=String(a.resumo||'').match(/LF paga (R\$ [\d.,]+) ao Matheus/), r=String(a.resumo||'').match(/Matheus paga (R\$ [\d.,]+) à LF/);
-  return {ok:0, t:'✗ Falta lançar no Obra Prima'+(m?': A PAGAR "ACERTO DE PROJETOS" ao Matheus '+m[1]:(r?': A RECEBER do Matheus '+r[1]:''))};
+  // 18/12 Mateus: no OP a receita entra inteira no projeto (mesmo se caiu na conta do Matheus); o acerto é SEMPRE um A PAGAR ao Matheus com a PARTE DELE (bruta), nunca um A RECEBER.
+  var ids=String(a.recs||'').split(/\s*,\s*/), tot=0;
+  (lfEsc.R||[]).forEach(function(r){ if(ids.indexOf(r.id)>=0) tot+=lfescPartes(r).MATHEUS; });
+  return {ok:0, t:'✗ Falta lançar no Obra Prima'+(tot>0.005?': A PAGAR "ACERTO DE PROJETOS" ao Matheus '+lfescM(lfescR(tot))+' (parte dele)':'')};
 }
 function lfescAcSemOp(){ return (lfEsc.A||[]).filter(function(a){ return a.sit!=='AGUARDANDO MATHEUS' && !lfescAcOp(a).ok; }); }
 function lfescCard(p){
