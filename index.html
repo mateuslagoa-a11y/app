@@ -3068,6 +3068,7 @@ function lfepiDoLink(){
 
 
 
+
 /* ================= ESCRITÓRIO DE PROJETOS (11/12/2026) =================
    Substitui o caderno de acertos com o arquiteto parceiro (Matheus, com H). Dados: planilha "Escritório de projetos (dossiê do app)".
    Mateus e Lelis (LF_ESC_ADM): tudo. Matheus (LF_ESC_PARC): só este módulo, só os projetos dele, só a parte dele.
@@ -3200,6 +3201,14 @@ function lfescPend(p){
   return o;
 }
 function lfescOk(p){ return p.sit==='ARQUIVADO'||!lfescPend(p).length; }
+// 18/12 Mateus: acerto com o Matheus tem que ser lançado no Obra Prima (A PAGAR "ACERTO DE PROJETOS"). A rotina diária confere e grava o nº do OP no acerto (col M); 'FORA' = não passa pelo OP.
+function lfescAcOp(a){
+  if(String(a.op||'').toUpperCase()==='FORA') return {ok:1, t:'fora do Obra Prima'};
+  if(a.op) return {ok:1, t:'✓ No Obra Prima ('+a.op+')'};
+  var m=String(a.resumo||'').match(/LF paga (R\$ [\d.,]+) ao Matheus/), r=String(a.resumo||'').match(/Matheus paga (R\$ [\d.,]+) à LF/);
+  return {ok:0, t:'✗ Falta lançar no Obra Prima'+(m?': A PAGAR "ACERTO DE PROJETOS" ao Matheus '+m[1]:(r?': A RECEBER do Matheus '+r[1]:''))};
+}
+function lfescAcSemOp(){ return (lfEsc.A||[]).filter(function(a){ return a.sit!=='AGUARDANDO MATHEUS' && !lfescAcOp(a).ok; }); }
 function lfescCard(p){
   var st=lfescStatus(p), parc=!lfEsc.adm, sy=parc?null:lfescSync(p);
   if(!parc && p.sit!=='BAIXADO' && p.sit!=='ARQUIVADO' && lfescOk(p)) st={cls:'', pill:'<span class="esp pok">✓ concluído</span>', etapa:'', pct:100}; // 17/12
@@ -3239,10 +3248,10 @@ function lfescLista(){
   var conc=P.filter(function(p){ return lfescOk(p); });
   var atr=and.filter(function(p){ return lfescStatus(p).cls==='r'; }).length, tot=aRec.reduce(function(s,p){ return s+lfescFalta(p); },0);
   var sy={sok:0,sdf:0,sno:0}; P.filter(function(p){ return p.sit!=='ARQUIVADO'; }).forEach(function(p){ sy[lfescSync(p).c]++; });
-  var pend=lfescPendentes().length, aguard=(lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).length;
+  var pend=lfescPendentes().length, aguard=(lfEsc.A||[]).filter(function(a){ return a.sit==='AGUARDANDO MATHEUS'; }).length; var acOp=lfescAcSemOp().length;
   h+='<div class="esc-res"><div>Em andamento<b>'+and.length+'</b></div><div class="'+(atr?'r':'')+'">Atrasados<b>'+atr+'</b></div><div>A receber<b>'+lfescM(tot).replace(/,\d\d$/,'')+'</b></div></div>'+
-    '<div class="esc-syncres">Obra Prima: <b class="g">'+sy.sok+' ✓</b> · <b class="y">'+sy.sdf+' ⚠ diferença</b> · <b class="r">'+sy.sno+' ✗ falta</b></div>'+
-    '<div class="two" style="margin-bottom:10px"><button class="chip" style="flex:1" onclick="lfescForm()">+ Novo projeto</button>'+(lfescFazAcerto()?'<button class="chip" style="flex:1;position:relative" onclick="lfescAcerto()">🤝 Acerto'+(pend?' ('+pend+')':'')+(aguard?' · ✍'+aguard:'')+'</button>':'')+(lfescFazAcerto()?'<button class="chip" style="flex:1" onclick="lfescCaixa()">💰 Caixa</button>':'')+'</div>'+
+    '<div class="esc-syncres">Obra Prima: <b class="g">'+sy.sok+' ✓</b> · <b class="y">'+sy.sdf+' ⚠ diferença</b> · <b class="r">'+sy.sno+' ✗ falta</b>'+(acOp?' · <b class="r">'+acOp+' acerto'+(acOp>1?'s':'')+' sem lançar</b>':'')+'</div>'+
+    '<div class="two" style="margin-bottom:10px"><button class="chip" style="flex:1" onclick="lfescForm()">+ Novo projeto</button>'+(lfescFazAcerto()?'<button class="chip" style="flex:1;position:relative" onclick="lfescAcerto()">🤝 Acerto'+(pend?' ('+pend+')':'')+(aguard?' · ✍'+aguard:'')+(acOp?' · ⚠'+acOp+' OP':'')+'</button>':'')+(lfescFazAcerto()?'<button class="chip" style="flex:1" onclick="lfescCaixa()">💰 Caixa</button>':'')+'</div>'+
     '<div class="tabs"><button class="'+(lfEscAba==='and'?'on':'')+'" onclick="lftelaEsc(\'and\')">Andamento</button><button class="'+(lfEscAba==='rec'?'on':'')+'" onclick="lftelaEsc(\'rec\')">A receber</button><button class="'+(lfEscAba==='conc'?'on':'')+'" onclick="lftelaEsc(\'conc\')">Concluídos</button><button class="'+(lfEscAba==='obra'?'on':'')+'" onclick="lftelaEsc(\'obra\')">Em obra'+(emObra.length?' ('+emObra.length+')':'')+'</button></div>';
   var L = lfEscAba==='rec'?aRec:(lfEscAba==='conc'?conc:(lfEscAba==='obra'?emObra:and));
   if(lfEscAba==='obra') h+='<div class="sub" style="margin:-2px 0 8px">Projeto entregue, só falta o acompanhamento da obra.</div>';
@@ -3648,7 +3657,8 @@ function lfescAcerto(){
   }
   var A=(lfEsc.A||[]).slice().reverse();
   if(A.length){ h+='<div class="lbl" style="margin-top:18px">Acertos feitos</div>';
-    A.forEach(function(a){ h+='<div class="esc-ac"><div class="esc-ach"><span>'+lfescD(a.data)+'</span>'+lfescAssHtml(a)+'</div><div class="esc-s">'+lfesc(a.resumo).replace(/\n/g,'<br>')+'</div>'+
+    A.forEach(function(a){ var ao=lfescAcOp(a); h+='<div class="esc-ac"><div class="esc-ach"><span>'+lfescD(a.data)+'</span>'+lfescAssHtml(a)+'</div><div class="esc-s">'+lfesc(a.resumo).replace(/\n/g,'<br>')+'</div>'+
+      '<div class="esc-sync '+(ao.ok?'sok':'sno')+'" style="margin:6px 0">'+lfesc(ao.t)+(ao.ok?'':'<br><small>A conferência diária procura no OP e marca sozinha.</small>')+'</div>'+
       (a.sit==='AGUARDANDO MATHEUS'?'<button class="okver" onclick="lfescAssinar(\''+a.id+'\')">✍ Ele está aqui: assinar agora</button>':'')+
       '<button class="okver" onclick="lfescRelAcerto(\''+a.id+'\')">📄 Relatório do acerto (PDF)</button>'+
       '<button class="okver" style="color:var(--sec)" onclick="lfescDesfazer(\''+a.id+'\')">Desfazer este acerto</button></div>'; }); }
