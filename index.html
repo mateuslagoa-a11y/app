@@ -3109,7 +3109,9 @@ function lfescEts(pid){ return (lfEsc.E||[]).filter(function(e){ return e.pid===
 function lfescBase(r){ return lfescN(r.liq)||lfescN(r.valor); }
 function lfescPartes(r){ var b=lfescBase(r); return {LF:b*lfescN(r.pLF)/100, MATHEUS:b*lfescN(r.pM)/100, ENG:b*lfescN(r.pE)/100}; }
 function lfescRecebido(p){ return lfescRecs(p.id).reduce(function(s,r){ return s+lfescN(r.valor); },0); }
-function lfescFalta(p){ if(p.sit==='BAIXADO') return 0; return Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))); }
+function lfescQuitOp(p){ return !!(p.op && p.opEm && String(p.opValor||'')!=='' && lfescN(p.opAb)<=0.5); } // 18/12 Mateus: OP sem saldo aberto = quitado (diferença = retenção da nota)
+function lfescRetido(p){ return (p.sit!=='BAIXADO' && lfescQuitOp(p)) ? Math.max(0, lfescR(lfescN(p.valor)-lfescN(p.opRec))) : 0; } // retenção de imposto na nota
+function lfescFalta(p){ if(p.sit==='BAIXADO' || lfescQuitOp(p)) return 0; return Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))); }
 function lfescPerdido(p){ return p.sit==='BAIXADO' ? Math.max(0, lfescR(lfescN(p.valor)-lfescRecebido(p))) : 0; } // baixa sem receber o resto (11/12)
 function lfescSalvarLocal(){ try{ lfgravarLocal('lf_esc', JSON.stringify(lfEsc)); }catch(e){} }
 
@@ -3158,10 +3160,11 @@ function lfescSync(p){
   if(p.opEm){
     var rec=lfescRecebido(p), dif=[];
     if(lfescN(p.opValor) && Math.abs(lfescN(p.opValor)-lfescN(p.valor))>0.5) dif.push('valor app '+lfescM(p.valor)+' · OP '+lfescM(p.opValor));
-    if(p.opRec!=='' && Math.abs(lfescN(p.opRec)-rec)>0.5) dif.push('recebido app '+lfescM(rec)+' · OP '+lfescM(p.opRec));
+    var ret=lfescRetido(p); // 18/12: retenção da nota não é diferença
+    if(p.opRec!=='' && Math.abs(lfescN(p.opRec)-rec)>0.5 && !(ret>0.5 && rec>=lfescN(p.opRec)-0.5)) dif.push('recebido app '+lfescM(rec)+' · OP '+lfescM(p.opRec));
     if(semOp) dif.push(semOp+' recebimento'+(semOp>1?'s':'')+' sem lançar no OP');
     if(dif.length) return {c:'sdf', t:'⚠ Diferença: '+dif.join(' · ')};
-    return {c:'sok', t:'✓ Sincronizado com Obra Prima'};
+    return {c:'sok', t:'✓ Sincronizado com Obra Prima'+(ret>0.5?' · quitado, retido na nota '+lfescM(ret):'')};
   }
   if(semOp) return {c:'sdf', t:'⚠ '+semOp+' recebimento'+(semOp>1?'s':'')+' sem lançar no OP'};
   return {c:'sok', t:'✓ No Obra Prima ('+p.op+') · conferência da rotina pendente'};
@@ -3290,7 +3293,7 @@ function lfescAbrir(id, aba){
     var sy=lfescSync(p), rec=lfescRecebido(p);
     h+='<div class="esc-hd"><span class="n">'+lfescM(p.valor)+'</span>'+(p.fech?' · fechado '+lfescD(p.fech):'')+'<br>'+
       (p.para==='LF'?'Obra da LF: <b>'+lfesc(p.obra||'sem obra ainda (PROJETOS LF)')+'</b>':'Cliente: '+lfesc(p.cliente||'-'))+'<br>'+
-      'Divisão: <b>LF '+lfescN(p.pLF)+'% · Matheus '+lfescN(p.pM)+'% · Eng. LF '+lfescN(p.pE)+'%</b><br>Recebido '+lfescM(rec)+(p.sit==='BAIXADO'?' · <b>baixado</b>, não vai receber '+lfescM(lfescPerdido(p)):' · falta <b>'+lfescM(lfescFalta(p))+'</b>')+
+      'Divisão: <b>LF '+lfescN(p.pLF)+'% · Matheus '+lfescN(p.pM)+'% · Eng. LF '+lfescN(p.pE)+'%</b><br>Recebido '+lfescM(rec)+(p.sit==='BAIXADO'?' · <b>baixado</b>, não vai receber '+lfescM(lfescPerdido(p)):(lfescRetido(p)>0.5?' · <b>quitado</b> no OP (retido na nota '+lfescM(lfescRetido(p))+')':' · falta <b>'+lfescM(lfescFalta(p))+'</b>'))+
       '<div class="esc-sync '+sy.c+'" style="margin:8px -12px -10px;border-radius:0 0 12px 12px">'+lfesc(sy.t)+(p.op?'<br><small>Lançamento '+lfesc(p.op)+(p.opEm?' · OP: valor '+lfescM(p.opValor)+', recebido '+lfescM(p.opRec)+', aberto '+lfescM(p.opAb)+' · conferido '+lfesc(p.opEm):'')+'</small>':'')+'</div></div>';
   } else {
     h+='<div class="esc-hd"><span class="n">'+lfescM(p.valor)+'</span>'+(p.fech?' · fechado '+lfescD(p.fech):'')+'<br>'+(p.para==='LF'?'Obra da LF: <b>'+lfesc(p.obra||'-')+'</b>':'Cliente: '+lfesc(p.cliente||'-'))+
